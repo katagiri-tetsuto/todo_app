@@ -143,6 +143,40 @@ function deleteTask(id) {
   renderTasks();
 }
 
+// サブタスクを追加
+function addSubtask(parentId) {
+  const parentIndex = tasks.findIndex((t) => t.id === parentId);
+  if (parentIndex === -1) return;
+
+  const parentTask = tasks[parentIndex];
+  const subtask = {
+    id: Date.now(),
+    name: "新しいサブタスク",
+    dueDate: parentTask.dueDate,
+    priority: parentTask.priority,
+    progress: "notStarted",
+    link: "",
+    completed: false,
+    createdAt: new Date().toISOString(),
+    parentId: parentId,
+  };
+
+  // 親タスクの直後に挿入
+  tasks.splice(parentIndex + 1, 0, subtask);
+  saveTasks();
+  renderTasks();
+
+  // 新しいサブタスクの名前をすぐに編集モードにする
+  setTimeout(() => {
+    const newCell = document.querySelector(
+      `.task-name[data-id="${subtask.id}"]`
+    );
+    if (newCell) {
+      startInlineEdit(newCell);
+    }
+  }, 50);
+}
+
 // 期限のステータスを取得
 function getDueStatus(dueDate) {
   const today = new Date();
@@ -185,13 +219,19 @@ function renderTasks() {
       const dueStatus = getDueStatus(task.dueDate);
       const priority = PRIORITIES[task.priority];
       const progress = PROGRESS[task.progress];
+      const isSubtask = task.parentId ? true : false;
 
       return `
-      <div class="task-row" data-id="${task.id}">
+      <div class="task-row ${isSubtask ? "subtask" : ""}" data-id="${task.id}">
         <div class="task-checkbox">
           <input type="checkbox" ${
             task.completed ? "checked" : ""
           } onchange="toggleTask(${task.id})">
+        </div>
+        <div class="subtask-btn-container">
+          <button class="subtask-btn" onclick="addSubtask(${
+            task.id
+          })" title="サブタスクを追加">＋</button>
         </div>
         <div class="task-name editable ${
           task.completed ? "completed" : ""

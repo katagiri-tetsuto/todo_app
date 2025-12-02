@@ -230,6 +230,15 @@ body {
   background: var(--bg-hover);
 }
 
+.task-row.subtask {
+  padding-left: 24px;
+}
+
+.task-row.subtask .task-name::before {
+  content: "└ ";
+  color: var(--text-muted);
+}
+
 .task-checkbox {
   width: 32px;
   display: flex;
@@ -242,6 +251,37 @@ body {
   height: 16px;
   cursor: pointer;
   accent-color: var(--accent-purple);
+}
+
+.subtask-btn-container {
+  width: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.subtask-btn {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--accent-blue);
+  border-radius: 3px;
+  color: var(--accent-blue);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.task-row:hover .subtask-btn {
+  opacity: 1;
+}
+
+.subtask-btn:hover {
+  background: var(--accent-blue);
+  color: var(--bg-primary);
 }
 
 .task-name {
