@@ -951,6 +951,7 @@ function startInlineEdit(cell) {
     const select = document.createElement("select");
     select.className = "inline-select";
     select.innerHTML = `
+      <option value="" ${!task.priority ? "selected" : ""}>-</option>
       <option value="high" ${
         task.priority === "high" ? "selected" : ""
       }>重要</option>
