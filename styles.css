@@ -572,6 +572,23 @@ body {
   border-color: var(--accent-blue);
 }
 
+.inline-select-open {
+  position: absolute;
+  z-index: 100;
+  min-width: 80px;
+}
+
+.inline-select-open option {
+  padding: 4px 8px;
+  background: var(--bg-tertiary);
+  cursor: pointer;
+}
+
+.inline-select-open option:hover,
+.inline-select-open option:checked {
+  background: var(--accent-purple);
+}
+
 .task-name.editable {
   padding: 2px 4px;
 }
@@ -580,4 +597,5 @@ body {
 .task-priority.editable,
 .task-progress.editable {
   padding: 2px 4px;
+  position: relative;
 }

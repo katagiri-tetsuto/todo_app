@@ -290,6 +290,14 @@ function startInlineEdit(cell) {
     cell.innerHTML = "";
     cell.appendChild(input);
     input.focus();
+    // カレンダーピッカーを自動で表示
+    setTimeout(() => {
+      try {
+        input.showPicker();
+      } catch (e) {
+        // showPickerがサポートされていない場合は無視
+      }
+    }, 0);
 
     input.addEventListener("blur", saveInlineEdit);
     input.addEventListener("keydown", handleInlineKeydown);
@@ -310,6 +318,16 @@ function startInlineEdit(cell) {
     cell.innerHTML = "";
     cell.appendChild(select);
     select.focus();
+    // ドロップダウンを自動で開く
+    setTimeout(() => {
+      try {
+        select.showPicker();
+      } catch (e) {
+        // showPickerがサポートされていない場合はクリックをシミュレート
+        const event = new MouseEvent('mousedown', { bubbles: true });
+        select.dispatchEvent(event);
+      }
+    }, 0);
 
     select.addEventListener("change", saveInlineEdit);
     select.addEventListener("blur", saveInlineEdit);
@@ -331,6 +349,16 @@ function startInlineEdit(cell) {
     cell.innerHTML = "";
     cell.appendChild(select);
     select.focus();
+    // ドロップダウンを自動で開く
+    setTimeout(() => {
+      try {
+        select.showPicker();
+      } catch (e) {
+        // showPickerがサポートされていない場合はクリックをシミュレート
+        const event = new MouseEvent('mousedown', { bubbles: true });
+        select.dispatchEvent(event);
+      }
+    }, 0);
 
     select.addEventListener("change", saveInlineEdit);
     select.addEventListener("blur", saveInlineEdit);
