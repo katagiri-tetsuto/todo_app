@@ -535,13 +535,6 @@ function addNewSection() {
 
 // セクションを削除
 function deleteSection(sectionId) {
-  // デフォルトセクションは削除できない
-  const section = sections.find((s) => s.id === sectionId);
-  if (section && section.isDefault) {
-    alert("デフォルトセクションは削除できません。");
-    return;
-  }
-
   // セクション内のタスクも削除するか確認
   const sectionTasks = tasks.filter((t) => t.sectionId === sectionId);
   if (sectionTasks.length > 0) {
@@ -584,9 +577,6 @@ function startSectionNameEdit(cell) {
   const sectionId = parseInt(cell.dataset.sectionId);
   const section = sections.find((s) => s.id === sectionId);
   if (!section) return;
-
-  // デフォルトセクションは編集できない
-  if (section.isDefault) return;
 
   cell.classList.add("editing");
 
@@ -644,7 +634,6 @@ function renderSections() {
       );
       const allSectionTasks = tasks.filter((t) => t.sectionId === section.id);
       const isCollapsed = collapsedSections.has(section.id);
-      const isDefault = section.isDefault;
 
       return `
         <div class="section" data-section-id="${section.id}">
@@ -656,20 +645,16 @@ function renderSections() {
             }" onclick="event.stopPropagation(); toggleSectionCollapse(${
         section.id
       })">▼</button>
-            <span class="section-name ${
-              isDefault ? "" : "editable"
-            }" data-section-id="${section.id}" ${
-        isDefault
-          ? ""
-          : `onclick="event.stopPropagation(); startSectionNameEdit(this)"`
-      }>${escapeHtml(section.name) || "無題のセクション"}</span>
+            <span class="section-name editable" data-section-id="${
+              section.id
+            }" onclick="event.stopPropagation(); startSectionNameEdit(this)">${
+        escapeHtml(section.name) || "無題のセクション"
+      }</span>
             <span class="section-task-count">${allSectionTasks.length}</span>
             <div class="section-actions">
-              ${
-                isDefault
-                  ? ""
-                  : `<button class="section-action-btn delete" onclick="event.stopPropagation(); deleteSection(${section.id})" title="セクションを削除">×</button>`
-              }
+              <button class="section-action-btn delete" onclick="event.stopPropagation(); deleteSection(${
+                section.id
+              })" title="セクションを削除">×</button>
             </div>
           </div>
           <div class="section-content ${
