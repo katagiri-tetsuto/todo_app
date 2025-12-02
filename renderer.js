@@ -54,11 +54,11 @@ function renderFilterTabs() {
     .join("");
 
   filterTabsContainer.innerHTML = `
+    <button class="add-section-btn" onclick="addNewSection()">＋ セクションを追加</button>
     <button class="filter-tab${
       currentSectionFilter === "all" ? " active" : ""
     }" data-filter="all" onclick="filterBySection('all')">すべて</button>
     ${sectionTabs}
-    <button class="add-section-btn" onclick="addNewSection()">＋ セクションを追加</button>
   `;
 }
 
