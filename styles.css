@@ -523,6 +523,22 @@ body {
   box-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
 }
 
+.progress-slider.readonly,
+.progress-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.progress-slider.readonly::-webkit-slider-thumb,
+.progress-slider:disabled::-webkit-slider-thumb {
+  display: none;
+}
+
+.progress-slider.readonly::-moz-range-thumb,
+.progress-slider:disabled::-moz-range-thumb {
+  display: none;
+}
+
 .progress-value {
   font-size: 11px;
   color: var(--text-secondary);

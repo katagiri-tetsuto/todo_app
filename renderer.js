@@ -423,13 +423,13 @@ function renderTasks() {
     .map((task, index) => {
       const dueStatus = getDueStatus(task.dueDate);
       const priority = PRIORITIES[task.priority];
-      const progressValue =
-        typeof task.progress === "number" ? task.progress : 0;
       const isSubtask = task.parentId ? true : false;
       const taskDepth = getTaskDepth(task);
       const taskHasSubtasks = hasSubtasks(task.id);
       const isCollapsed = collapsedTasks.has(task.id);
       const rowsToParent = getRowsToParent(task, index);
+      // 子タスクがある場合は計算値、ない場合は自身の値を使用
+      const progressValue = getTaskProgress(task);
 
       // ボタンの種類を決定
       let buttonHtml;
@@ -486,11 +486,15 @@ function renderTasks() {
           </div>
           <div class="task-progress" data-field="progress" data-id="${task.id}">
             <div class="progress-bar-container">
-              <input type="range" class="progress-slider" min="0" max="100" value="${progressValue}" data-id="${
+              <input type="range" class="progress-slider${
+                taskHasSubtasks ? " readonly" : ""
+              }" min="0" max="100" value="${progressValue}" data-id="${
         task.id
-      }" onchange="updateProgress(${
-        task.id
-      }, this.value)" oninput="updateProgressDisplay(this)">
+      }"${
+        taskHasSubtasks
+          ? " disabled"
+          : ` onchange="updateProgress(${task.id}, this.value)" oninput="updateProgressDisplay(this)"`
+      }>
               <span class="progress-value${
                 progressValue === 100 ? " completed" : ""
               }">${progressValue}%</span>
