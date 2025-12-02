@@ -141,6 +141,9 @@ function toggleTask(id) {
     }
     updateDescendants(id, newCompletedState);
 
+    // 親タスクの完了状態も更新（子タスクがすべて完了したら親も完了）
+    updateParentCompletedState(task.parentId);
+
     saveTasks();
     renderTasks();
   }
@@ -766,9 +769,28 @@ function updateProgress(id, value) {
     task.progress = parseInt(value);
     // 100%の場合は完了状態にする
     task.completed = task.progress === 100;
+
+    // 親タスクの完了状態も更新
+    updateParentCompletedState(task.parentId);
+
     saveTasks();
     renderTasks();
   }
+}
+
+// 親タスクの完了状態を子タスクの進捗から更新
+function updateParentCompletedState(parentId) {
+  if (!parentId) return;
+
+  const parent = tasks.find((t) => t.id === parentId);
+  if (!parent) return;
+
+  // 親の進捗を計算
+  const parentProgress = calculateParentProgress(parentId);
+  parent.completed = parentProgress === 100;
+
+  // さらに上の親も更新
+  updateParentCompletedState(parent.parentId);
 }
 
 // スライダー操作中の表示更新（リアルタイム）
