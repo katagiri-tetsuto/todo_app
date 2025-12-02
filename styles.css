@@ -245,6 +245,9 @@ body {
   gap: 4px;
   opacity: 0;
   transition: opacity 0.2s;
+  width: 28px;
+  min-width: 28px;
+  justify-content: flex-end;
 }
 
 .section-header:hover .section-actions {

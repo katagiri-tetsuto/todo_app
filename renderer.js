@@ -602,15 +602,13 @@ function renderSections() {
           : `onclick="event.stopPropagation(); startSectionNameEdit(this)"`
       }>${escapeHtml(section.name) || "無題のセクション"}</span>
             <span class="section-task-count">${allSectionTasks.length}</span>
-            ${
-              isDefault
-                ? ""
-                : `
             <div class="section-actions">
-              <button class="section-action-btn delete" onclick="event.stopPropagation(); deleteSection(${section.id})" title="セクションを削除">×</button>
+              ${
+                isDefault
+                  ? ""
+                  : `<button class="section-action-btn delete" onclick="event.stopPropagation(); deleteSection(${section.id})" title="セクションを削除">×</button>`
+              }
             </div>
-            `
-            }
           </div>
           <div class="section-content ${
             isCollapsed ? "collapsed" : ""
