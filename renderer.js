@@ -213,7 +213,15 @@ function renderTasks() {
           <span>○ ${progress}</span>
         </div>
         <div class="task-link editable" data-field="link" data-id="${task.id}">
-          ${task.link ? `<a href="${escapeHtml(task.link)}" target="_blank" onclick="event.stopPropagation()">${escapeHtml(task.link)}</a>` : ''}
+          ${
+            task.link
+              ? `<a href="${escapeHtml(
+                  task.link
+                )}" target="_blank" onclick="event.stopPropagation()">${escapeHtml(
+                  task.link
+                )}</a>`
+              : ""
+          }
         </div>
         <div class="task-actions">
           <button class="action-btn delete" onclick="deleteTask(${
