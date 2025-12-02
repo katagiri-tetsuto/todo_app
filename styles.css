@@ -306,7 +306,7 @@ body {
   bottom: 50%;
   width: 1px;
   /* 1行の高さは約28px（padding 3px × 2 + コンテンツ約22px） */
-  height: calc((var(--rows-to-parent) - 1) * 28px + 24px);
+  height: calc((var(--rows-to-parent) - 1) * 28px + 15px);
   background: var(--text-muted);
 }
 
@@ -606,14 +606,14 @@ body {
 }
 
 .delete-btn {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   background: transparent;
   border: none;
   border-radius: 50%;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: 12px;
   line-height: 1;
   cursor: pointer;
   display: flex;
