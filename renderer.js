@@ -503,17 +503,17 @@ function renderTasks() {
               }">${progressValue}%</span>
             </div>
           </div>
-          <div class="task-link editable" data-field="link" data-id="${
-            task.id
-          }">
+          <div class="task-link" data-field="link" data-id="${task.id}">
             ${
               task.link
                 ? `<a href="${escapeHtml(
                     task.link
-                  )}" target="_blank" onclick="event.stopPropagation()">${escapeHtml(
+                  )}" target="_blank" class="link-icon" onclick="event.stopPropagation()" title="${escapeHtml(
                     task.link
-                  )}</a>`
-                : ""
+                  )}">🔗</a><span class="link-edit editable" data-field="link" data-id="${
+                    task.id
+                  }">${escapeHtml(task.link)}</span>`
+                : `<span class="link-edit editable link-empty" data-field="link" data-id="${task.id}">+ リンク追加</span>`
             }
           </div>
           <div class="task-actions">
