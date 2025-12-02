@@ -9,6 +9,9 @@ const filterTabs = document.querySelectorAll(".filter-tab");
 // 現在のフィルター
 let currentFilter = "private";
 
+// 現在編集中のセル
+let editingCell = null;
+
 // タスク配列
 let tasks = [];
 
@@ -139,103 +142,6 @@ function deleteTask(id) {
   renderTasks();
 }
 
-// タスクを編集
-function editTask(id) {
-  const task = tasks.find((t) => t.id === id);
-  if (!task) return;
-
-  showEditModal(task);
-}
-
-// 編集モーダルを表示
-function showEditModal(task) {
-  const modal = document.createElement("div");
-  modal.className = "modal-overlay";
-  modal.innerHTML = `
-    <div class="modal">
-      <div class="modal-header">
-        <h2 class="modal-title">タスクを編集</h2>
-        <button class="modal-close" onclick="closeModal()">×</button>
-      </div>
-      <div class="form-group">
-        <label>タスク名</label>
-        <input type="text" id="editName" value="${escapeHtml(task.name)}">
-      </div>
-      <div class="form-group">
-        <label>期限</label>
-        <input type="date" id="editDueDate" value="${task.dueDate.replace(
-          /\//g,
-          "-"
-        )}">
-      </div>
-      <div class="form-group">
-        <label>優先度</label>
-        <select id="editPriority">
-          <option value="high" ${
-            task.priority === "high" ? "selected" : ""
-          }>重要</option>
-          <option value="medium" ${
-            task.priority === "medium" ? "selected" : ""
-          }>中</option>
-          <option value="low" ${
-            task.priority === "low" ? "selected" : ""
-          }>低</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>進捗</label>
-        <select id="editProgress">
-          <option value="notStarted" ${
-            task.progress === "notStarted" ? "selected" : ""
-          }>開始前</option>
-          <option value="inProgress" ${
-            task.progress === "inProgress" ? "selected" : ""
-          }>進行中</option>
-          <option value="completed" ${
-            task.progress === "completed" ? "selected" : ""
-          }>完了</option>
-        </select>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
-        <button class="btn btn-primary" onclick="saveTask(${
-          task.id
-        })">保存</button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(modal);
-
-  // モーダル外クリックで閉じる
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) closeModal();
-  });
-}
-
-// モーダルを閉じる
-function closeModal() {
-  const modal = document.querySelector(".modal-overlay");
-  if (modal) modal.remove();
-}
-
-// タスクを保存
-function saveTask(id) {
-  const task = tasks.find((t) => t.id === id);
-  if (task) {
-    task.name = document.getElementById("editName").value;
-    task.dueDate = document
-      .getElementById("editDueDate")
-      .value.replace(/-/g, "/");
-    task.priority = document.getElementById("editPriority").value;
-    task.progress = document.getElementById("editProgress").value;
-    task.completed = task.progress === "completed";
-
-    saveTasks();
-    renderTasks();
-    closeModal();
-  }
-}
-
 // 期限のステータスを取得
 function getDueStatus(dueDate) {
   const today = new Date();
@@ -286,24 +192,26 @@ function renderTasks() {
             task.completed ? "checked" : ""
           } onchange="toggleTask(${task.id})">
         </div>
-        <div class="task-name ${
+        <div class="task-name editable ${
           task.completed ? "completed" : ""
-        }">${escapeHtml(task.name)}</div>
-        <div class="task-due">
+        }" data-field="name" data-id="${task.id}">${escapeHtml(task.name)}</div>
+        <div class="task-due editable" data-field="dueDate" data-id="${
+          task.id
+        }">
           <span class="due-badge ${dueStatus}">${task.dueDate}</span>
-          <span class="refresh-icon">🔄</span>
         </div>
-        <div class="task-priority">
+        <div class="task-priority editable" data-field="priority" data-id="${
+          task.id
+        }">
           <span class="priority-dot ${priority.dot}"></span>
           <span>${priority.label}</span>
         </div>
-        <div class="task-progress">
+        <div class="task-progress editable" data-field="progress" data-id="${
+          task.id
+        }">
           <span>○ ${progress}</span>
         </div>
         <div class="task-actions">
-          <button class="action-btn" onclick="editTask(${
-            task.id
-          })">編集</button>
           <button class="action-btn delete" onclick="deleteTask(${
             task.id
           })">削除</button>
@@ -312,6 +220,145 @@ function renderTasks() {
     `;
     })
     .join("");
+
+  // インライン編集のイベントリスナーを設定
+  document.querySelectorAll(".task-row .editable").forEach((cell) => {
+    cell.addEventListener("click", (e) => {
+      e.stopPropagation();
+      startInlineEdit(cell);
+    });
+  });
+}
+
+// インライン編集を開始
+function startInlineEdit(cell) {
+  if (editingCell) {
+    saveInlineEdit();
+  }
+
+  const field = cell.dataset.field;
+  const id = parseInt(cell.dataset.id);
+  const task = tasks.find((t) => t.id === id);
+  if (!task) return;
+
+  editingCell = { cell, field, id, originalValue: task[field] };
+  cell.classList.add("editing");
+
+  if (field === "name") {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "inline-input";
+    input.value = task.name;
+    cell.innerHTML = "";
+    cell.appendChild(input);
+    input.focus();
+    input.select();
+
+    input.addEventListener("blur", saveInlineEdit);
+    input.addEventListener("keydown", handleInlineKeydown);
+  } else if (field === "dueDate") {
+    const input = document.createElement("input");
+    input.type = "date";
+    input.className = "inline-input";
+    input.value = task.dueDate.replace(/\//g, "-");
+    cell.innerHTML = "";
+    cell.appendChild(input);
+    input.focus();
+
+    input.addEventListener("blur", saveInlineEdit);
+    input.addEventListener("keydown", handleInlineKeydown);
+  } else if (field === "priority") {
+    const select = document.createElement("select");
+    select.className = "inline-select";
+    select.innerHTML = `
+      <option value="high" ${
+        task.priority === "high" ? "selected" : ""
+      }>重要</option>
+      <option value="medium" ${
+        task.priority === "medium" ? "selected" : ""
+      }>中</option>
+      <option value="low" ${
+        task.priority === "low" ? "selected" : ""
+      }>低</option>
+    `;
+    cell.innerHTML = "";
+    cell.appendChild(select);
+    select.focus();
+
+    select.addEventListener("change", saveInlineEdit);
+    select.addEventListener("blur", saveInlineEdit);
+    select.addEventListener("keydown", handleInlineKeydown);
+  } else if (field === "progress") {
+    const select = document.createElement("select");
+    select.className = "inline-select";
+    select.innerHTML = `
+      <option value="notStarted" ${
+        task.progress === "notStarted" ? "selected" : ""
+      }>開始前</option>
+      <option value="inProgress" ${
+        task.progress === "inProgress" ? "selected" : ""
+      }>進行中</option>
+      <option value="completed" ${
+        task.progress === "completed" ? "selected" : ""
+      }>完了</option>
+    `;
+    cell.innerHTML = "";
+    cell.appendChild(select);
+    select.focus();
+
+    select.addEventListener("change", saveInlineEdit);
+    select.addEventListener("blur", saveInlineEdit);
+    select.addEventListener("keydown", handleInlineKeydown);
+  }
+}
+
+// キーボードイベント処理
+function handleInlineKeydown(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    saveInlineEdit();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    cancelInlineEdit();
+  }
+}
+
+// インライン編集を保存
+function saveInlineEdit() {
+  if (!editingCell) return;
+
+  const { cell, field, id } = editingCell;
+  const task = tasks.find((t) => t.id === id);
+  if (!task) {
+    editingCell = null;
+    return;
+  }
+
+  const input = cell.querySelector("input, select");
+  if (input) {
+    let newValue = input.value;
+
+    if (field === "dueDate") {
+      newValue = newValue.replace(/-/g, "/");
+    }
+
+    if (field === "name" && newValue.trim() === "") {
+      newValue = editingCell.originalValue;
+    }
+
+    task[field] = newValue;
+    saveTasks();
+  }
+
+  editingCell = null;
+  renderTasks();
+}
+
+// インライン編集をキャンセル
+function cancelInlineEdit() {
+  if (!editingCell) return;
+  editingCell = null;
+  renderTasks();
 }
 
 // HTMLエスケープ

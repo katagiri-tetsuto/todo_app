@@ -522,3 +522,62 @@ body {
 .btn-secondary:hover {
   background: var(--bg-hover);
 }
+
+/* インライン編集 */
+.editable {
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  transition: background 0.2s;
+}
+
+.editable:hover {
+  background: var(--bg-tertiary);
+}
+
+.editable.editing {
+  background: var(--bg-tertiary);
+}
+
+.inline-input {
+  width: 100%;
+  padding: 2px 4px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--accent-purple);
+  border-radius: 3px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.inline-input:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+}
+
+.inline-select {
+  padding: 2px 4px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--accent-purple);
+  border-radius: 3px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.inline-select:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+}
+
+.task-name.editable {
+  padding: 2px 4px;
+}
+
+.task-due.editable,
+.task-priority.editable,
+.task-progress.editable {
+  padding: 2px 4px;
+}
