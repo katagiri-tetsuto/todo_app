@@ -725,6 +725,16 @@ function saveInlineEdit() {
     }
 
     if (field === "name" && newValue.trim() === "") {
+      // 元の値も空白の場合（新規タスク）は削除する
+      if (editingCell.originalValue.trim() === "") {
+        tasks = tasks.filter((t) => t.id !== id);
+        saveTasks();
+        editingCell = null;
+        renderTasks();
+        isSaving = false;
+        pendingEditCell = null;
+        return;
+      }
       newValue = editingCell.originalValue;
     }
 
