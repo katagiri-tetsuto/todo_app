@@ -324,7 +324,7 @@ function startInlineEdit(cell) {
         select.showPicker();
       } catch (e) {
         // showPickerがサポートされていない場合はクリックをシミュレート
-        const event = new MouseEvent('mousedown', { bubbles: true });
+        const event = new MouseEvent("mousedown", { bubbles: true });
         select.dispatchEvent(event);
       }
     }, 0);
@@ -355,7 +355,7 @@ function startInlineEdit(cell) {
         select.showPicker();
       } catch (e) {
         // showPickerがサポートされていない場合はクリックをシミュレート
-        const event = new MouseEvent('mousedown', { bubbles: true });
+        const event = new MouseEvent("mousedown", { bubbles: true });
         select.dispatchEvent(event);
       }
     }, 0);

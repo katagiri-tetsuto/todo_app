@@ -190,19 +190,17 @@ body {
 }
 
 .col-priority {
-  width: 100px;
+  width: 80px;
   cursor: pointer;
 }
 
 .col-progress {
-  width: 120px;
+  width: 100px;
   cursor: pointer;
 }
 
-.col-add {
+.col-actions {
   width: 100px;
-  color: var(--accent-blue);
-  cursor: pointer;
 }
 
 .sort-icon {
@@ -232,7 +230,7 @@ body {
   width: 32px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .task-checkbox input {
@@ -258,6 +256,7 @@ body {
   width: 120px;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 6px;
 }
 
@@ -293,6 +292,7 @@ body {
   width: 80px;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 4px;
   font-size: 12px;
 }
@@ -319,11 +319,13 @@ body {
   width: 100px;
   font-size: 12px;
   color: var(--text-secondary);
+  text-align: left;
 }
 
 .task-actions {
   width: 100px;
   display: flex;
+  justify-content: flex-start;
   gap: 8px;
   opacity: 0;
   transition: opacity 0.2s;
@@ -598,4 +600,5 @@ body {
 .task-progress.editable {
   padding: 2px 4px;
   position: relative;
+  margin-left: 8px;
 }
