@@ -132,8 +132,22 @@ function addTask(name) {
 function toggleTask(id) {
   const task = tasks.find((t) => t.id === id);
   if (task) {
-    task.completed = !task.completed;
-    task.progress = task.completed ? "completed" : "notStarted";
+    const newCompletedState = !task.completed;
+    task.completed = newCompletedState;
+    task.progress = newCompletedState ? "completed" : "notStarted";
+
+    // 下位階層のタスクも同じ状態に変更
+    function updateDescendants(parentId, completed) {
+      tasks
+        .filter((t) => t.parentId === parentId)
+        .forEach((child) => {
+          child.completed = completed;
+          child.progress = completed ? "completed" : "notStarted";
+          updateDescendants(child.id, completed);
+        });
+    }
+    updateDescendants(id, newCompletedState);
+
     saveTasks();
     renderTasks();
   }
