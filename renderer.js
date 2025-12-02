@@ -1,183 +1,300 @@
 // ローカルストレージのキー
-const STORAGE_KEY = "todos";
+const STORAGE_KEY = 'tasks';
 
 // DOM要素
-const todoInput = document.getElementById("todoInput");
-const addBtn = document.getElementById("addBtn");
-const todoList = document.getElementById("todoList");
-const totalCount = document.getElementById("totalCount");
-const clearCompleted = document.getElementById("clearCompleted");
-const filterBtns = document.querySelectorAll(".filter-btn");
+const taskList = document.getElementById('taskList');
+const newTaskInput = document.getElementById('newTaskInput');
+const filterTabs = document.querySelectorAll('.filter-tab');
 
 // 現在のフィルター
-let currentFilter = "all";
+let currentFilter = 'private';
 
-// Todo配列
-let todos = [];
+// タスク配列
+let tasks = [];
+
+// 優先度の定義
+const PRIORITIES = {
+  high: { label: '重要', dot: 'high' },
+  medium: { label: '中', dot: 'medium' },
+  low: { label: '低', dot: 'low' }
+};
+
+// 進捗の定義
+const PROGRESS = {
+  notStarted: '開始前',
+  inProgress: '進行中',
+  completed: '完了'
+};
 
 // 初期化
 function init() {
-  loadTodos();
-  renderTodos();
-  updateStats();
+  loadTasks();
+  renderTasks();
 
-  // イベントリスナー
-  addBtn.addEventListener("click", addTodo);
-  todoInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") addTodo();
+  // 新しいタスク追加
+  newTaskInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && newTaskInput.value.trim()) {
+      addTask(newTaskInput.value.trim());
+      newTaskInput.value = '';
+    }
   });
-  clearCompleted.addEventListener("click", clearCompletedTodos);
 
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      filterBtns.forEach((b) => b.classList.remove("active"));
-      e.target.classList.add("active");
+  // フィルタータブ
+  filterTabs.forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      filterTabs.forEach(t => t.classList.remove('active'));
+      e.target.classList.add('active');
       currentFilter = e.target.dataset.filter;
-      renderTodos();
+      renderTasks();
     });
   });
 }
 
 // ローカルストレージから読み込み
-function loadTodos() {
+function loadTasks() {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) {
-    todos = JSON.parse(stored);
+    tasks = JSON.parse(stored);
+  } else {
+    // デモデータ
+    tasks = [
+      {
+        id: 1,
+        name: 'タイムシート',
+        dueDate: '2025/11/25',
+        priority: 'high',
+        progress: 'notStarted',
+        completed: false,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 2,
+        name: '勤務実績申請',
+        dueDate: '2025/11/24',
+        priority: 'high',
+        progress: 'notStarted',
+        completed: false,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 3,
+        name: '週報と1on1セッティング',
+        dueDate: '2025/11/21',
+        priority: 'medium',
+        progress: 'notStarted',
+        completed: false,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 4,
+        name: '交通費申請',
+        dueDate: '2025/11/03',
+        priority: 'high',
+        progress: 'notStarted',
+        completed: false,
+        createdAt: new Date().toISOString()
+      }
+    ];
+    saveTasks();
   }
 }
 
 // ローカルストレージに保存
-function saveTodos() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+function saveTasks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
-// Todoを追加
-function addTodo() {
-  const text = todoInput.value.trim();
-
-  if (text === "") {
-    todoInput.focus();
-    return;
-  }
-
-  const todo = {
+// タスクを追加
+function addTask(name) {
+  const task = {
     id: Date.now(),
-    text: text,
+    name: name,
+    dueDate: formatDate(new Date()),
+    priority: 'medium',
+    progress: 'notStarted',
     completed: false,
-    createdAt: new Date().toISOString(),
+    createdAt: new Date().toISOString()
   };
 
-  todos.unshift(todo);
-  saveTodos();
-  renderTodos();
-  updateStats();
-
-  todoInput.value = "";
-  todoInput.focus();
+  tasks.unshift(task);
+  saveTasks();
+  renderTasks();
 }
 
-// Todoの完了状態を切り替え
-function toggleTodo(id) {
-  const todo = todos.find((t) => t.id === id);
-  if (todo) {
-    todo.completed = !todo.completed;
-    saveTodos();
-    renderTodos();
-    updateStats();
+// タスクの完了状態を切り替え
+function toggleTask(id) {
+  const task = tasks.find(t => t.id === id);
+  if (task) {
+    task.completed = !task.completed;
+    task.progress = task.completed ? 'completed' : 'notStarted';
+    saveTasks();
+    renderTasks();
   }
 }
 
-// Todoを削除
-function deleteTodo(id) {
-  todos = todos.filter((t) => t.id !== id);
-  saveTodos();
-  renderTodos();
-  updateStats();
+// タスクを削除
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks();
+  renderTasks();
 }
 
-// 完了済みTodoをすべて削除
-function clearCompletedTodos() {
-  todos = todos.filter((t) => !t.completed);
-  saveTodos();
-  renderTodos();
-  updateStats();
+// タスクを編集
+function editTask(id) {
+  const task = tasks.find(t => t.id === id);
+  if (!task) return;
+
+  showEditModal(task);
 }
 
-// フィルター適用
-function getFilteredTodos() {
-  switch (currentFilter) {
-    case "active":
-      return todos.filter((t) => !t.completed);
-    case "completed":
-      return todos.filter((t) => t.completed);
-    default:
-      return todos;
+// 編集モーダルを表示
+function showEditModal(task) {
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">タスクを編集</h2>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="form-group">
+        <label>タスク名</label>
+        <input type="text" id="editName" value="${escapeHtml(task.name)}">
+      </div>
+      <div class="form-group">
+        <label>期限</label>
+        <input type="date" id="editDueDate" value="${task.dueDate.replace(/\//g, '-')}">
+      </div>
+      <div class="form-group">
+        <label>優先度</label>
+        <select id="editPriority">
+          <option value="high" ${task.priority === 'high' ? 'selected' : ''}>重要</option>
+          <option value="medium" ${task.priority === 'medium' ? 'selected' : ''}>中</option>
+          <option value="low" ${task.priority === 'low' ? 'selected' : ''}>低</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>進捗</label>
+        <select id="editProgress">
+          <option value="notStarted" ${task.progress === 'notStarted' ? 'selected' : ''}>開始前</option>
+          <option value="inProgress" ${task.progress === 'inProgress' ? 'selected' : ''}>進行中</option>
+          <option value="completed" ${task.progress === 'completed' ? 'selected' : ''}>完了</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+        <button class="btn btn-primary" onclick="saveTask(${task.id})">保存</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  // モーダル外クリックで閉じる
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+}
+
+// モーダルを閉じる
+function closeModal() {
+  const modal = document.querySelector('.modal-overlay');
+  if (modal) modal.remove();
+}
+
+// タスクを保存
+function saveTask(id) {
+  const task = tasks.find(t => t.id === id);
+  if (task) {
+    task.name = document.getElementById('editName').value;
+    task.dueDate = document.getElementById('editDueDate').value.replace(/-/g, '/');
+    task.priority = document.getElementById('editPriority').value;
+    task.progress = document.getElementById('editProgress').value;
+    task.completed = task.progress === 'completed';
+
+    saveTasks();
+    renderTasks();
+    closeModal();
   }
 }
 
-// Todoリストをレンダリング
-function renderTodos() {
-  const filteredTodos = getFilteredTodos();
+// 期限のステータスを取得
+function getDueStatus(dueDate) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  
+  const due = new Date(dueDate.replace(/\//g, '-'));
+  due.setHours(0, 0, 0, 0);
+  
+  const diffDays = Math.floor((due - today) / (1000 * 60 * 60 * 24));
+  
+  if (diffDays < 0) return 'overdue';
+  if (diffDays <= 7) return 'soon';
+  return 'normal';
+}
 
-  if (filteredTodos.length === 0) {
-    todoList.innerHTML = `
+// 日付をフォーマット
+function formatDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}/${m}/${d}`;
+}
+
+// タスクリストをレンダリング
+function renderTasks() {
+  const filteredTasks = tasks; // フィルターは将来拡張用
+
+  if (filteredTasks.length === 0) {
+    taskList.innerHTML = `
       <div class="empty-state">
-        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-icon">📋</div>
         <div class="empty-state-text">タスクがありません</div>
       </div>
     `;
     return;
   }
 
-  todoList.innerHTML = filteredTodos
-    .map((todo) => {
-      const date = new Date(todo.createdAt);
-      const dateStr = `${
-        date.getMonth() + 1
-      }/${date.getDate()} ${date.getHours()}:${String(
-        date.getMinutes()
-      ).padStart(2, "0")}`;
+  taskList.innerHTML = filteredTasks.map(task => {
+    const dueStatus = getDueStatus(task.dueDate);
+    const priority = PRIORITIES[task.priority];
+    const progress = PROGRESS[task.progress];
 
-      return `
-      <li class="todo-item ${todo.completed ? "completed" : ""}" data-id="${
-        todo.id
-      }">
-        <input 
-          type="checkbox" 
-          class="todo-checkbox" 
-          ${todo.completed ? "checked" : ""}
-          onchange="toggleTodo(${todo.id})"
-        >
-        <span class="todo-text">${escapeHtml(todo.text)}</span>
-        <span class="todo-date">${dateStr}</span>
-        <button class="delete-btn" onclick="deleteTodo(${
-          todo.id
-        })">削除</button>
-      </li>
+    return `
+      <div class="task-row" data-id="${task.id}">
+        <div class="task-checkbox">
+          <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id})">
+        </div>
+        <div class="task-name ${task.completed ? 'completed' : ''}">${escapeHtml(task.name)}</div>
+        <div class="task-due">
+          <span class="due-badge ${dueStatus}">${task.dueDate}</span>
+          <span class="refresh-icon">🔄</span>
+        </div>
+        <div class="task-priority">
+          <span class="priority-dot ${priority.dot}"></span>
+          <span>${priority.label}</span>
+        </div>
+        <div class="task-progress">
+          <span>○ ${progress}</span>
+        </div>
+        <div class="task-actions">
+          <button class="action-btn" onclick="editTask(${task.id})">編集</button>
+          <button class="action-btn delete" onclick="deleteTask(${task.id})">削除</button>
+        </div>
+      </div>
     `;
-    })
-    .join("");
-}
-
-// 統計を更新
-function updateStats() {
-  const total = todos.length;
-  const completed = todos.filter((t) => t.completed).length;
-
-  totalCount.textContent = total;
-  clearCompleted.disabled = completed === 0;
+  }).join('');
 }
 
 // HTMLエスケープ
 function escapeHtml(text) {
   const map = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;",
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
   };
-  return text.replace(/[&<>"']/g, (m) => map[m]);
+  return text.replace(/[&<>"']/g, m => map[m]);
 }
 
 // アプリを初期化

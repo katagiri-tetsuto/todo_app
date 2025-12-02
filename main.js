@@ -17,6 +17,9 @@ function createWindow() {
     autoHideMenuBar: true,
   });
 
+  // 起動時に全画面化
+  mainWindow.maximize();
+
   mainWindow.loadFile("index.html");
 
   // 開発時はDevToolsを開く
