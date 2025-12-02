@@ -368,8 +368,20 @@ function renderTasks() {
     return !isAncestorCollapsed(task); // 祖先が折りたたまれていなければ表示
   });
 
+  // 親タスクまでの行数を計算する関数
+  function getRowsToParent(task, index) {
+    if (!task.parentId) return 0;
+    // 親タスクを見つける
+    for (let i = index - 1; i >= 0; i--) {
+      if (visibleTasks[i].id === task.parentId) {
+        return index - i;
+      }
+    }
+    return 1;
+  }
+
   taskList.innerHTML = visibleTasks
-    .map((task) => {
+    .map((task, index) => {
       const dueStatus = getDueStatus(task.dueDate);
       const priority = PRIORITIES[task.priority];
       const progress = PROGRESS[task.progress];
@@ -377,6 +389,7 @@ function renderTasks() {
       const taskDepth = getTaskDepth(task);
       const taskHasSubtasks = hasSubtasks(task.id);
       const isCollapsed = collapsedTasks.has(task.id);
+      const rowsToParent = getRowsToParent(task, index);
 
       // ボタンの種類を決定
       let buttonHtml;
@@ -404,7 +417,9 @@ function renderTasks() {
         <div class="task-row" data-id="${task.id}" style="padding-left: ${
         taskDepth * 22
       }px;">
-          <div class="subtask-marker">${taskDepth > 0 ? "└" : ""}</div>
+          <div class="subtask-marker ${
+            taskDepth > 0 ? "has-parent" : ""
+          }" style="--rows-to-parent: ${rowsToParent};"></div>
           <div class="task-checkbox">
             <input type="checkbox" ${
               task.completed ? "checked" : ""

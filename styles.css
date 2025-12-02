@@ -295,6 +295,30 @@ body {
   justify-content: center;
   position: relative;
   left: -12px;
+  --rows-to-parent: 1;
+}
+
+/* 子タスクマークの縦線（親とつながる線） */
+.subtask-marker.has-parent::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 50%;
+  width: 1px;
+  /* 1行の高さは約28px（padding 3px × 2 + コンテンツ約22px） */
+  height: calc((var(--rows-to-parent) - 1) * 28px + 24px);
+  background: var(--text-muted);
+}
+
+/* 子タスクマークの横線 */
+.subtask-marker.has-parent::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 13px;
+  height: 1px;
+  background: var(--text-muted);
 }
 
 .task-checkbox {
