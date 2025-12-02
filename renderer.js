@@ -173,6 +173,38 @@ function hasSubtasks(taskId) {
   return tasks.some((t) => t.parentId === taskId);
 }
 
+// 子タスクの進捗率から親タスクの進捗を計算
+function calculateParentProgress(taskId) {
+  const children = tasks.filter((t) => t.parentId === taskId);
+  if (children.length === 0) return null;
+
+  let totalProgress = 0;
+  children.forEach((child) => {
+    // 子タスクがさらに子を持つ場合は再帰的に計算
+    if (hasSubtasks(child.id)) {
+      const childProgress = calculateParentProgress(child.id);
+      totalProgress +=
+        childProgress !== null
+          ? childProgress
+          : typeof child.progress === "number"
+          ? child.progress
+          : 0;
+    } else {
+      totalProgress += typeof child.progress === "number" ? child.progress : 0;
+    }
+  });
+
+  return Math.round(totalProgress / children.length);
+}
+
+// タスクの進捗を取得（子タスクがある場合は計算値を返す）
+function getTaskProgress(task) {
+  if (hasSubtasks(task.id)) {
+    return calculateParentProgress(task.id);
+  }
+  return typeof task.progress === "number" ? task.progress : 0;
+}
+
 // タスクの深さを計算（ルートは0、サブタスクは1、サブサブタスクは2...）
 function getTaskDepth(task) {
   let depth = 0;
@@ -459,7 +491,9 @@ function renderTasks() {
       }" onchange="updateProgress(${
         task.id
       }, this.value)" oninput="updateProgressDisplay(this)">
-              <span class="progress-value">${progressValue}%</span>
+              <span class="progress-value${
+                progressValue === 100 ? " completed" : ""
+              }">${progressValue}%</span>
             </div>
           </div>
           <div class="task-link editable" data-field="link" data-id="${
@@ -738,6 +772,12 @@ function updateProgressDisplay(slider) {
   const valueSpan = slider.parentElement.querySelector(".progress-value");
   if (valueSpan) {
     valueSpan.textContent = slider.value + "%";
+    // 100%のときは緑色に
+    if (parseInt(slider.value) === 100) {
+      valueSpan.classList.add("completed");
+    } else {
+      valueSpan.classList.remove("completed");
+    }
   }
   // スライダーの塗りつぶしを更新
   const percentage = slider.value;

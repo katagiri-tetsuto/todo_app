@@ -530,6 +530,11 @@ body {
   text-align: left;
 }
 
+.progress-value.completed {
+  color: #4caf50;
+  font-weight: 600;
+}
+
 .task-link {
   width: 120px;
   font-size: 12px;
