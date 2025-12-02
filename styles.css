@@ -275,7 +275,7 @@ body {
 .task-row {
   display: flex;
   align-items: center;
-  padding: 3px 0;
+  height: 32px;
   border-bottom: 1px solid var(--border-color);
   transition: background 0.2s;
 }
@@ -633,7 +633,7 @@ body {
 .add-task-row {
   display: flex;
   align-items: center;
-  padding: 3px 0;
+  height: 32px;
   border-bottom: 1px solid var(--border-color);
 }
 
