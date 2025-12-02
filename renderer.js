@@ -22,13 +22,6 @@ const PRIORITIES = {
   low: { label: "低", dot: "low" },
 };
 
-// 進捗の定義
-const PROGRESS = {
-  notStarted: "開始前",
-  inProgress: "進行中",
-  completed: "完了",
-};
-
 // 折りたたみ状態を管理（親タスクIDをキーとして保存）
 let collapsedTasks = new Set();
 
@@ -69,7 +62,7 @@ function loadTasks() {
         name: "タイムシート",
         dueDate: "2025/11/25",
         priority: "high",
-        progress: "notStarted",
+        progress: 0,
         completed: false,
         createdAt: new Date().toISOString(),
       },
@@ -78,7 +71,7 @@ function loadTasks() {
         name: "勤務実績申請",
         dueDate: "2025/11/24",
         priority: "high",
-        progress: "notStarted",
+        progress: 0,
         completed: false,
         createdAt: new Date().toISOString(),
       },
@@ -87,7 +80,7 @@ function loadTasks() {
         name: "週報と1on1セッティング",
         dueDate: "2025/11/21",
         priority: "medium",
-        progress: "notStarted",
+        progress: 0,
         completed: false,
         createdAt: new Date().toISOString(),
       },
@@ -96,7 +89,7 @@ function loadTasks() {
         name: "交通費申請",
         dueDate: "2025/11/03",
         priority: "high",
-        progress: "notStarted",
+        progress: 0,
         completed: false,
         createdAt: new Date().toISOString(),
       },
@@ -117,7 +110,7 @@ function addTask(name) {
     name: name,
     dueDate: formatDate(new Date()),
     priority: "medium",
-    progress: "notStarted",
+    progress: 0,
     link: "",
     completed: false,
     createdAt: new Date().toISOString(),
@@ -134,7 +127,7 @@ function toggleTask(id) {
   if (task) {
     const newCompletedState = !task.completed;
     task.completed = newCompletedState;
-    task.progress = newCompletedState ? "completed" : "notStarted";
+    task.progress = newCompletedState ? 100 : 0;
 
     // 下位階層のタスクも同じ状態に変更
     function updateDescendants(parentId, completed) {
@@ -142,7 +135,7 @@ function toggleTask(id) {
         .filter((t) => t.parentId === parentId)
         .forEach((child) => {
           child.completed = completed;
-          child.progress = completed ? "completed" : "notStarted";
+          child.progress = completed ? 100 : 0;
           updateDescendants(child.id, completed);
         });
     }
@@ -264,7 +257,7 @@ function addSubtask(parentId) {
     name: "新しいサブタスク",
     dueDate: parentTask.dueDate,
     priority: parentTask.priority,
-    progress: "notStarted",
+    progress: 0,
     link: "",
     completed: false,
     createdAt: new Date().toISOString(),
@@ -303,7 +296,7 @@ function addTaskAt(referenceId, position, parentId) {
     name: "新しいタスク",
     dueDate: formatDate(new Date()),
     priority: "medium",
-    progress: "notStarted",
+    progress: 0,
     link: "",
     completed: false,
     createdAt: new Date().toISOString(),
@@ -398,7 +391,8 @@ function renderTasks() {
     .map((task, index) => {
       const dueStatus = getDueStatus(task.dueDate);
       const priority = PRIORITIES[task.priority];
-      const progress = PROGRESS[task.progress];
+      const progressValue =
+        typeof task.progress === "number" ? task.progress : 0;
       const isSubtask = task.parentId ? true : false;
       const taskDepth = getTaskDepth(task);
       const taskHasSubtasks = hasSubtasks(task.id);
@@ -458,10 +452,15 @@ function renderTasks() {
             <span class="priority-dot ${priority.dot}"></span>
             <span>${priority.label}</span>
           </div>
-          <div class="task-progress editable" data-field="progress" data-id="${
-            task.id
-          }">
-            <span>○ ${progress}</span>
+          <div class="task-progress" data-field="progress" data-id="${task.id}">
+            <div class="progress-bar-container">
+              <input type="range" class="progress-slider" min="0" max="100" value="${progressValue}" data-id="${
+        task.id
+      }" onchange="updateProgress(${
+        task.id
+      }, this.value)" oninput="updateProgressDisplay(this)">
+              <span class="progress-value">${progressValue}%</span>
+            </div>
           </div>
           <div class="task-link editable" data-field="link" data-id="${
             task.id
@@ -511,6 +510,12 @@ function renderTasks() {
         startInlineEdit(cell);
       }
     });
+  });
+
+  // スライダーの初期表示を更新
+  document.querySelectorAll(".progress-slider").forEach((slider) => {
+    const percentage = slider.value;
+    slider.style.background = `linear-gradient(to right, var(--accent-purple) ${percentage}%, var(--bg-tertiary) ${percentage}%)`;
   });
 }
 
@@ -585,37 +590,6 @@ function startInlineEdit(cell) {
       <option value="low" ${
         task.priority === "low" ? "selected" : ""
       }>低</option>
-    `;
-    cell.innerHTML = "";
-    cell.appendChild(select);
-    select.focus();
-    // ドロップダウンを自動で開く
-    setTimeout(() => {
-      try {
-        select.showPicker();
-      } catch (e) {
-        // showPickerがサポートされていない場合はクリックをシミュレート
-        const event = new MouseEvent("mousedown", { bubbles: true });
-        select.dispatchEvent(event);
-      }
-    }, 0);
-
-    select.addEventListener("change", saveInlineEdit);
-    select.addEventListener("blur", saveInlineEdit);
-    select.addEventListener("keydown", handleInlineKeydown);
-  } else if (field === "progress") {
-    const select = document.createElement("select");
-    select.className = "inline-select";
-    select.innerHTML = `
-      <option value="notStarted" ${
-        task.progress === "notStarted" ? "selected" : ""
-      }>開始前</option>
-      <option value="inProgress" ${
-        task.progress === "inProgress" ? "selected" : ""
-      }>進行中</option>
-      <option value="completed" ${
-        task.progress === "completed" ? "selected" : ""
-      }>完了</option>
     `;
     cell.innerHTML = "";
     cell.appendChild(select);
@@ -745,6 +719,29 @@ function escapeHtml(text) {
     "'": "&#039;",
   };
   return text.replace(/[&<>"']/g, (m) => map[m]);
+}
+
+// 進捗を更新
+function updateProgress(id, value) {
+  const task = tasks.find((t) => t.id === id);
+  if (task) {
+    task.progress = parseInt(value);
+    // 100%の場合は完了状態にする
+    task.completed = task.progress === 100;
+    saveTasks();
+    renderTasks();
+  }
+}
+
+// スライダー操作中の表示更新（リアルタイム）
+function updateProgressDisplay(slider) {
+  const valueSpan = slider.parentElement.querySelector(".progress-value");
+  if (valueSpan) {
+    valueSpan.textContent = slider.value + "%";
+  }
+  // スライダーの塗りつぶしを更新
+  const percentage = slider.value;
+  slider.style.background = `linear-gradient(to right, var(--accent-purple) ${percentage}%, var(--bg-tertiary) ${percentage}%)`;
 }
 
 // アプリを初期化
