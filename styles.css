@@ -291,7 +291,8 @@ body {
   width: 32px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-left: 2px;
 }
 
 .task-checkbox input {
@@ -305,7 +306,8 @@ body {
   width: 20px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  margin-left: -6px;
 }
 
 .subtask-btn {
