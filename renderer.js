@@ -31,6 +31,10 @@ let collapsedTasks = new Set();
 // セクションの折りたたみ状態を管理
 let collapsedSections = new Set();
 
+// 「すべて」表示時の折りたたみ状態を保存（フィルター切り替え時に復元用）
+let savedCollapsedTasks = new Set();
+let savedCollapsedSections = new Set();
+
 // 初期化
 function init() {
   loadSections();
@@ -64,6 +68,18 @@ function renderFilterTabs() {
 
 // セクションでフィルター
 function filterBySection(sectionId) {
+  // 「すべて」から他のフィルターに切り替える場合、現在の折りたたみ状態を保存
+  if (currentSectionFilter === "all" && sectionId !== "all") {
+    savedCollapsedTasks = new Set(collapsedTasks);
+    savedCollapsedSections = new Set(collapsedSections);
+  }
+
+  // 「すべて」に戻る場合、保存していた折りたたみ状態を復元
+  if (sectionId === "all" && currentSectionFilter !== "all") {
+    collapsedTasks = new Set(savedCollapsedTasks);
+    collapsedSections = new Set(savedCollapsedSections);
+  }
+
   currentSectionFilter = sectionId;
 
   // 「すべて」以外のフィルターの場合、対象セクションとすべてのタスクを展開
