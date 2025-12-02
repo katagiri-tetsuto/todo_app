@@ -116,7 +116,7 @@ function addTask(name) {
 function addNewTaskAndEdit() {
   const task = {
     id: Date.now(),
-    name: "新しいタスク",
+    name: "",
     dueDate: formatDate(new Date()),
     priority: "medium",
     progress: 0,
@@ -307,7 +307,7 @@ function addSubtask(parentId) {
   const parentTask = tasks[parentIndex];
   const subtask = {
     id: Date.now(),
-    name: "新しいサブタスク",
+    name: "",
     dueDate: parentTask.dueDate,
     priority: parentTask.priority,
     progress: 0,
@@ -346,7 +346,7 @@ function addTaskAt(referenceId, position, parentId) {
 
   const newTask = {
     id: Date.now(),
-    name: "新しいタスク",
+    name: "",
     dueDate: formatDate(new Date()),
     priority: "medium",
     progress: 0,
@@ -358,7 +358,6 @@ function addTaskAt(referenceId, position, parentId) {
   // サブタスクとして追加する場合
   if (parentId) {
     newTask.parentId = parentId;
-    newTask.name = "新しいサブタスク";
     newTask.dueDate = referenceTask.dueDate;
     newTask.priority = referenceTask.priority;
   }
