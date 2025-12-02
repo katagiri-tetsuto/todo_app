@@ -152,6 +152,44 @@ function hasSubtasks(taskId) {
   return tasks.some((t) => t.parentId === taskId);
 }
 
+// タスクの深さを計算（ルートは0、サブタスクは1、サブサブタスクは2...）
+function getTaskDepth(task) {
+  let depth = 0;
+  let currentTask = task;
+  while (currentTask.parentId) {
+    depth++;
+    currentTask = tasks.find((t) => t.id === currentTask.parentId);
+    if (!currentTask) break;
+  }
+  return depth;
+}
+
+// ルートの親タスクIDを取得（折りたたみ判定用）
+function getRootParentId(task) {
+  if (!task.parentId) return null;
+  let currentTask = task;
+  while (currentTask.parentId) {
+    const parent = tasks.find((t) => t.id === currentTask.parentId);
+    if (!parent) break;
+    if (!parent.parentId) return parent.id;
+    currentTask = parent;
+  }
+  return currentTask.parentId;
+}
+
+// 任意の祖先が折りたたまれているか確認
+function isAncestorCollapsed(task) {
+  if (!task.parentId) return false;
+  let currentParentId = task.parentId;
+  while (currentParentId) {
+    if (collapsedTasks.has(currentParentId)) return true;
+    const parent = tasks.find((t) => t.id === currentParentId);
+    if (!parent) break;
+    currentParentId = parent.parentId;
+  }
+  return false;
+}
+
 // 折りたたみ状態を切り替え
 function toggleCollapse(taskId) {
   if (collapsedTasks.has(taskId)) {
@@ -285,7 +323,7 @@ function renderTasks() {
   // 折りたたまれた親タスクのサブタスクをフィルタリング
   const visibleTasks = filteredTasks.filter((task) => {
     if (!task.parentId) return true; // 親タスクは常に表示
-    return !collapsedTasks.has(task.parentId); // 親が折りたたまれていなければ表示
+    return !isAncestorCollapsed(task); // 祖先が折りたたまれていなければ表示
   });
 
   taskList.innerHTML = visibleTasks
@@ -294,6 +332,7 @@ function renderTasks() {
       const priority = PRIORITIES[task.priority];
       const progress = PROGRESS[task.progress];
       const isSubtask = task.parentId ? true : false;
+      const taskDepth = getTaskDepth(task);
       const taskHasSubtasks = hasSubtasks(task.id);
       const isCollapsed = collapsedTasks.has(task.id);
 
@@ -306,26 +345,23 @@ function renderTasks() {
         }" onclick="toggleCollapse(${task.id})" title="${
           isCollapsed ? "サブタスクを表示" : "サブタスクを非表示"
         }">▼</button>`;
-      } else if (!isSubtask) {
-        // 親タスクでサブタスクがない場合は追加ボタン
-        buttonHtml = `<button class="subtask-btn" onclick="addSubtask(${task.id})" title="サブタスクを追加">＋</button>`;
       } else {
-        // サブタスクの場合は空
-        buttonHtml = "";
+        // サブタスクがない場合は追加ボタン（親タスクもサブタスクも表示）
+        buttonHtml = `<button class="subtask-btn" onclick="addSubtask(${task.id})" title="サブタスクを追加">＋</button>`;
       }
 
       return `
-      <div class="task-row-wrapper ${isSubtask ? "subtask" : ""}" data-id="${
+      <div class="task-row-wrapper" data-id="${
         task.id
-      }">
-        <div class="add-task-above">
+      }" data-depth="${taskDepth}">
+        <div class="add-task-above" style="left: ${2 + taskDepth * 24}px;">
           <button class="add-row-btn" onclick="addTaskAt(${task.id}, 'above', ${
         isSubtask ? task.parentId : "null"
       })" title="上にタスクを追加">＋</button>
         </div>
-        <div class="task-row ${isSubtask ? "subtask" : ""}" data-id="${
-        task.id
-      }">
+        <div class="task-row" data-id="${task.id}" style="padding-left: ${
+        taskDepth * 24
+      }px;">
           <div class="task-checkbox">
             <input type="checkbox" ${
               task.completed ? "checked" : ""
@@ -336,9 +372,9 @@ function renderTasks() {
           </div>
           <div class="task-name editable ${
             task.completed ? "completed" : ""
-          }" data-field="name" data-id="${task.id}">${escapeHtml(
-        task.name
-      )}</div>
+          }" data-field="name" data-id="${task.id}">${
+        taskDepth > 0 ? "└ " : ""
+      }${escapeHtml(task.name)}</div>
           <div class="task-due editable" data-field="dueDate" data-id="${
             task.id
           }">
@@ -374,7 +410,7 @@ function renderTasks() {
             })">削除</button>
           </div>
         </div>
-        <div class="add-task-below">
+        <div class="add-task-below" style="left: ${2 + taskDepth * 24}px;">
           <button class="add-row-btn" onclick="addTaskAt(${task.id}, 'below', ${
         isSubtask ? task.parentId : "null"
       })" title="下にタスクを追加">＋</button>

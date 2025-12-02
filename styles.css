@@ -271,10 +271,7 @@ body {
   transform: scale(1.2);
 }
 
-.task-row-wrapper.subtask .add-task-above,
-.task-row-wrapper.subtask .add-task-below {
-  left: 26px;
-}
+/* 追加ボタンのleftはインラインスタイルで動的に設定 */
 
 .task-row {
   display: flex;
@@ -288,14 +285,7 @@ body {
   background: var(--bg-hover);
 }
 
-.task-row.subtask {
-  padding-left: 24px;
-}
-
-.task-row.subtask .task-name::before {
-  content: "└ ";
-  color: var(--text-muted);
-}
+/* サブタスクのインデントはインラインスタイルで動的に設定 */
 
 .task-checkbox {
   width: 32px;
