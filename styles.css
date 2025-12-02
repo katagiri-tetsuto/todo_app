@@ -225,24 +225,23 @@ body {
 .add-task-above,
 .add-task-below {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 12px;
+  left: 2px;
+  width: 12px;
+  height: 10px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  padding-left: 8px;
+  justify-content: center;
   opacity: 0;
   transition: opacity 0.2s;
   z-index: 5;
 }
 
 .add-task-above {
-  top: -6px;
+  top: -5px;
 }
 
 .add-task-below {
-  bottom: -6px;
+  bottom: -5px;
 }
 
 .task-row-wrapper:hover .add-task-above,
@@ -251,14 +250,14 @@ body {
 }
 
 .add-row-btn {
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   padding: 0;
   background: var(--accent-purple);
   border: none;
   border-radius: 50%;
   color: white;
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -274,7 +273,7 @@ body {
 
 .task-row-wrapper.subtask .add-task-above,
 .task-row-wrapper.subtask .add-task-below {
-  padding-left: 32px;
+  left: 26px;
 }
 
 .task-row {
