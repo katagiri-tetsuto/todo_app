@@ -291,7 +291,7 @@ body {
   width: 32px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 .task-checkbox input {
@@ -309,18 +309,21 @@ body {
 }
 
 .subtask-btn {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   background: transparent;
   border: 1px solid var(--accent-blue);
   border-radius: 3px;
   color: var(--accent-blue);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1;
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.2s, background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .task-row:hover .subtask-btn {
@@ -333,8 +336,8 @@ body {
 }
 
 .collapse-btn {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   background: transparent;
   border: none;
@@ -343,6 +346,9 @@ body {
   line-height: 1;
   cursor: pointer;
   transition: transform 0.2s, color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .collapse-btn:hover {
