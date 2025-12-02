@@ -517,9 +517,9 @@ function renderTasks() {
             }
           </div>
           <div class="task-actions">
-            <button class="delete-btn" onclick="deleteTask(${
+            <button class="action-btn delete" onclick="deleteTask(${
               task.id
-            })" title="削除">&#10005;</button>
+            })">削除</button>
           </div>
         </div>
         <div class="add-task-below" style="left: ${-2 + taskDepth * 22}px;">

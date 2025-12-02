@@ -306,7 +306,7 @@ body {
   bottom: 50%;
   width: 1px;
   /* 1行の高さは約28px（padding 3px × 2 + コンテンツ約22px） */
-  height: calc((var(--rows-to-parent) - 1) * 28px + 15px);
+  height: calc((var(--rows-to-parent) - 1) * 28px + 24px);
   background: var(--text-muted);
 }
 
@@ -597,34 +597,34 @@ body {
 }
 
 .task-actions {
-  width: 40px;
+  width: 100px;
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  margin-left: auto;
-  padding-right: 10px;
+  justify-content: flex-start;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s;
 }
 
-.delete-btn {
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  background: transparent;
+.task-row:hover .task-actions {
+  opacity: 1;
+}
+
+.action-btn {
+  padding: 4px 8px;
+  background: var(--bg-tertiary);
   border: none;
-  border-radius: 50%;
-  color: var(--text-muted);
+  border-radius: 4px;
+  color: var(--text-secondary);
   font-size: 12px;
-  line-height: 1;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s, background 0.2s;
 }
 
-.delete-btn:hover {
+.action-btn:hover {
+  background: var(--bg-hover);
+}
+
+.action-btn.delete {
   color: var(--priority-high);
-  background: rgba(244, 67, 54, 0.1);
 }
 
 /* �V�����^�X�N�ǉ��s */
