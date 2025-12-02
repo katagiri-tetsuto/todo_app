@@ -164,9 +164,9 @@ body {
 .grid-header {
   display: flex;
   align-items: center;
-  padding: 12px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--border-color);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
   position: sticky;
   top: 0;
@@ -175,7 +175,7 @@ body {
 }
 
 .col-checkbox {
-  width: 40px;
+  width: 32px;
 }
 
 .col-name {
@@ -219,7 +219,7 @@ body {
 .task-row {
   display: flex;
   align-items: center;
-  padding: 12px 0;
+  padding: 6px 0;
   border-bottom: 1px solid var(--border-color);
   transition: background 0.2s;
 }
@@ -229,15 +229,15 @@ body {
 }
 
 .task-checkbox {
-  width: 40px;
+  width: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .task-checkbox input {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   cursor: pointer;
   accent-color: var(--accent-purple);
 }
@@ -246,7 +246,7 @@ body {
   flex: 1;
   min-width: 200px;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .task-name.completed {
@@ -262,9 +262,9 @@ body {
 }
 
 .due-badge {
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
   font-weight: 500;
 }
 
@@ -290,16 +290,16 @@ body {
 }
 
 .task-priority {
-  width: 100px;
+  width: 80px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 4px;
+  font-size: 12px;
 }
 
 .priority-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
 }
 
@@ -316,8 +316,8 @@ body {
 }
 
 .task-progress {
-  width: 120px;
-  font-size: 13px;
+  width: 100px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -355,15 +355,15 @@ body {
 .add-task-row {
   display: flex;
   align-items: center;
-  padding: 12px 0;
-  gap: 12px;
+  padding: 6px 0;
+  gap: 8px;
 }
 
 .add-icon {
-  width: 40px;
+  width: 32px;
   text-align: center;
   color: var(--accent-blue);
-  font-size: 18px;
+  font-size: 14px;
 }
 
 #newTaskInput {
