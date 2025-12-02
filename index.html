@@ -32,6 +32,9 @@
               <button class="filter-tab active" data-filter="all">
                 すべて
               </button>
+              <button class="add-section-btn" onclick="addNewSection()">
+                ＋ セクションを追加
+              </button>
             </div>
           </div>
           <div class="filter-right">
@@ -39,32 +42,9 @@
           </div>
         </div>
 
-        <!-- タスクグリッド -->
-        <div class="task-grid">
-          <div class="grid-header">
-            <div class="col-checkbox"></div>
-            <div class="col-name">
-              タスクの名前 <span class="sort-icon">▼</span>
-            </div>
-            <div class="col-due">期限 <span class="sort-icon">▼</span></div>
-            <div class="col-priority">
-              優先度 <span class="sort-icon">▼</span>
-            </div>
-            <div class="col-progress">
-              進捗 <span class="sort-icon">▼</span>
-            </div>
-            <div class="col-link">リンク</div>
-            <div class="col-actions"></div>
-          </div>
-
-          <div class="task-list" id="taskList">
-            <!-- タスクはJSで動的に生成 -->
-          </div>
-
-          <div class="add-task-row" onclick="addNewTaskAndEdit()">
-            <span class="add-icon">＋</span>
-            <span class="add-task-text">新しいタスクの追加</span>
-          </div>
+        <!-- セクションコンテナ -->
+        <div class="sections-container" id="sectionsContainer">
+          <!-- セクションはJSで動的に生成 -->
         </div>
       </main>
     </div>

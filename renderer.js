@@ -1,8 +1,9 @@
 // ローカルストレージのキー
 const STORAGE_KEY = "tasks";
+const SECTIONS_STORAGE_KEY = "sections";
 
 // DOM要素
-const taskList = document.getElementById("taskList");
+const sectionsContainer = document.getElementById("sectionsContainer");
 const filterTabs = document.querySelectorAll(".filter-tab");
 
 // 現在のフィルター
@@ -14,6 +15,9 @@ let editingCell = null;
 // タスク配列
 let tasks = [];
 
+// セクション配列
+let sections = [];
+
 // 優先度の定義
 const PRIORITIES = {
   high: { label: "重要", dot: "high" },
@@ -24,10 +28,14 @@ const PRIORITIES = {
 // 折りたたみ状態を管理（親タスクIDをキーとして保存）
 let collapsedTasks = new Set();
 
+// セクションの折りたたみ状態を管理
+let collapsedSections = new Set();
+
 // 初期化
 function init() {
+  loadSections();
   loadTasks();
-  renderTasks();
+  renderSections();
 
   // フィルタータブ
   filterTabs.forEach((tab) => {
@@ -35,9 +43,32 @@ function init() {
       filterTabs.forEach((t) => t.classList.remove("active"));
       e.target.classList.add("active");
       currentFilter = e.target.dataset.filter;
-      renderTasks();
+      renderSections();
     });
   });
+}
+
+// セクションをローカルストレージから読み込み
+function loadSections() {
+  const stored = localStorage.getItem(SECTIONS_STORAGE_KEY);
+  if (stored) {
+    sections = JSON.parse(stored);
+  } else {
+    // デフォルトセクション
+    sections = [
+      {
+        id: 1,
+        name: "デフォルトセクション",
+        createdAt: new Date().toISOString(),
+      },
+    ];
+    saveSections();
+  }
+}
+
+// セクションをローカルストレージに保存
+function saveSections() {
+  localStorage.setItem(SECTIONS_STORAGE_KEY, JSON.stringify(sections));
 }
 
 // ローカルストレージから読み込み
@@ -45,8 +76,16 @@ function loadTasks() {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) {
     tasks = JSON.parse(stored);
+    // 既存タスクにsectionIdがない場合、デフォルトセクションに割り当て
+    tasks.forEach((task) => {
+      if (!task.sectionId && sections.length > 0) {
+        task.sectionId = sections[0].id;
+      }
+    });
+    saveTasks();
   } else {
     // デモデータ
+    const defaultSectionId = sections.length > 0 ? sections[0].id : 1;
     tasks = [
       {
         id: 1,
@@ -56,6 +95,7 @@ function loadTasks() {
         progress: 0,
         completed: false,
         createdAt: new Date().toISOString(),
+        sectionId: defaultSectionId,
       },
       {
         id: 2,
@@ -65,6 +105,7 @@ function loadTasks() {
         progress: 0,
         completed: false,
         createdAt: new Date().toISOString(),
+        sectionId: defaultSectionId,
       },
       {
         id: 3,
@@ -74,6 +115,7 @@ function loadTasks() {
         progress: 0,
         completed: false,
         createdAt: new Date().toISOString(),
+        sectionId: defaultSectionId,
       },
       {
         id: 4,
@@ -83,6 +125,7 @@ function loadTasks() {
         progress: 0,
         completed: false,
         createdAt: new Date().toISOString(),
+        sectionId: defaultSectionId,
       },
     ];
     saveTasks();
@@ -95,7 +138,7 @@ function saveTasks() {
 }
 
 // タスクを追加
-function addTask(name) {
+function addTask(name, sectionId) {
   const task = {
     id: Date.now(),
     name: name,
@@ -105,15 +148,16 @@ function addTask(name) {
     link: "",
     completed: false,
     createdAt: new Date().toISOString(),
+    sectionId: sectionId || (sections.length > 0 ? sections[0].id : null),
   };
 
   tasks.unshift(task);
   saveTasks();
-  renderTasks();
+  renderSections();
 }
 
 // 新しいタスクを一番下に追加してすぐに編集モードにする
-function addNewTaskAndEdit() {
+function addNewTaskAndEdit(sectionId) {
   const task = {
     id: Date.now(),
     name: "",
@@ -123,12 +167,13 @@ function addNewTaskAndEdit() {
     link: "",
     completed: false,
     createdAt: new Date().toISOString(),
+    sectionId: sectionId || (sections.length > 0 ? sections[0].id : null),
   };
 
   // 一番下に追加（ルートレベルのタスク）
   tasks.push(task);
   saveTasks();
-  renderTasks();
+  renderSections();
 
   // 新しいタスクの名前をすぐに編集モードにする
   setTimeout(() => {
@@ -163,7 +208,7 @@ function toggleTask(id) {
     updateParentCompletedState(task.parentId);
 
     saveTasks();
-    renderTasks();
+    renderSections();
   }
 }
 
@@ -186,7 +231,7 @@ function deleteTask(id) {
   // 収集したIDのタスクをすべて削除
   tasks = tasks.filter((t) => !idsToDelete.has(t.id));
   saveTasks();
-  renderTasks();
+  renderSections();
 }
 
 // タスクがサブタスクを持つかどうかを判定
@@ -296,7 +341,7 @@ function toggleCollapse(taskId) {
   } else {
     collapsedTasks.add(taskId);
   }
-  renderTasks();
+  renderSections();
 }
 
 // サブタスクを追加
@@ -315,6 +360,7 @@ function addSubtask(parentId) {
     completed: false,
     createdAt: new Date().toISOString(),
     parentId: parentId,
+    sectionId: parentTask.sectionId,
   };
 
   // 親タスクの直後に挿入
@@ -324,7 +370,7 @@ function addSubtask(parentId) {
   collapsedTasks.delete(parentId);
 
   saveTasks();
-  renderTasks();
+  renderSections();
 
   // 新しいサブタスクの名前をすぐに編集モードにする
   setTimeout(() => {
@@ -338,7 +384,7 @@ function addSubtask(parentId) {
 }
 
 // 指定位置にタスクを追加（上または下）
-function addTaskAt(referenceId, position, parentId) {
+function addTaskAt(referenceId, position, parentId, sectionId) {
   const referenceIndex = tasks.findIndex((t) => t.id === referenceId);
   if (referenceIndex === -1) return;
 
@@ -353,6 +399,7 @@ function addTaskAt(referenceId, position, parentId) {
     link: "",
     completed: false,
     createdAt: new Date().toISOString(),
+    sectionId: sectionId || referenceTask.sectionId,
   };
 
   // サブタスクとして追加する場合
@@ -368,7 +415,7 @@ function addTaskAt(referenceId, position, parentId) {
   tasks.splice(insertIndex, 0, newTask);
 
   saveTasks();
-  renderTasks();
+  renderSections();
 
   // 新しいタスクの名前をすぐに編集モードにする
   setTimeout(() => {
@@ -404,157 +451,154 @@ function formatDate(date) {
   return `${y}/${m}/${d}`;
 }
 
-// タスクリストをレンダリング
-function renderTasks() {
-  const filteredTasks = tasks; // フィルターは将来拡張用
+// 新しいセクションを追加
+function addNewSection() {
+  const section = {
+    id: Date.now(),
+    name: "",
+    createdAt: new Date().toISOString(),
+  };
 
-  if (filteredTasks.length === 0) {
-    taskList.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-state-icon">📋</div>
-        <div class="empty-state-text">タスクがありません</div>
-      </div>
-    `;
-    return;
-  }
+  sections.push(section);
+  saveSections();
+  renderSections();
 
-  // タスクを階層構造で並べ替える
-  const sortedTasks = sortTasksHierarchically(filteredTasks);
-
-  // 折りたたまれた親タスクのサブタスクをフィルタリング
-  const visibleTasks = sortedTasks.filter((task) => {
-    if (!task.parentId) return true; // 親タスクは常に表示
-    return !isAncestorCollapsed(task); // 祖先が折りたたまれていなければ表示
-  });
-
-  // 親タスクまでの行数を計算する関数
-  function getRowsToParent(task, index) {
-    if (!task.parentId) return 0;
-    // 親タスクを見つける
-    for (let i = index - 1; i >= 0; i--) {
-      if (visibleTasks[i].id === task.parentId) {
-        return index - i;
-      }
+  // 新しいセクションの名前をすぐに編集モードにする
+  setTimeout(() => {
+    const newCell = document.querySelector(
+      `.section-name[data-section-id="${section.id}"]`
+    );
+    if (newCell) {
+      startSectionNameEdit(newCell);
     }
-    return 1;
+  }, 50);
+}
+
+// セクションを削除
+function deleteSection(sectionId) {
+  // セクション内のタスクも削除するか確認
+  const sectionTasks = tasks.filter((t) => t.sectionId === sectionId);
+  if (sectionTasks.length > 0) {
+    if (
+      !confirm(
+        `このセクションには ${sectionTasks.length} 個のタスクがあります。セクションとタスクをすべて削除しますか？`
+      )
+    ) {
+      return;
+    }
+    // セクション内のタスクを削除
+    tasks = tasks.filter((t) => t.sectionId !== sectionId);
+    saveTasks();
   }
 
-  taskList.innerHTML = visibleTasks
-    .map((task, index) => {
-      const dueStatus = getDueStatus(task.dueDate);
-      const priority = PRIORITIES[task.priority];
-      const isSubtask = task.parentId ? true : false;
-      const taskDepth = getTaskDepth(task);
-      const taskHasSubtasks = hasSubtasks(task.id);
-      const isCollapsed = collapsedTasks.has(task.id);
-      const rowsToParent = getRowsToParent(task, index);
-      // 子タスクがある場合は計算値、ない場合は自身の値を使用
-      const progressValue = getTaskProgress(task);
+  sections = sections.filter((s) => s.id !== sectionId);
+  saveSections();
+  renderSections();
+}
 
-      // ボタンの種類を決定
-      let buttonHtml;
-      if (taskHasSubtasks) {
-        // サブタスクがある場合は折りたたみボタン
-        buttonHtml = `<button class="collapse-btn ${
-          isCollapsed ? "collapsed" : ""
-        }" onclick="toggleCollapse(${task.id})" title="${
-          isCollapsed ? "サブタスクを表示" : "サブタスクを非表示"
-        }">▼</button>`;
-      } else {
-        // サブタスクがない場合は追加ボタン（親タスクもサブタスクも表示）
-        buttonHtml = `<button class="subtask-btn" onclick="addSubtask(${task.id})" title="サブタスクを追加">＋</button>`;
+// セクションの折りたたみを切り替え
+function toggleSectionCollapse(sectionId) {
+  if (collapsedSections.has(sectionId)) {
+    collapsedSections.delete(sectionId);
+  } else {
+    collapsedSections.add(sectionId);
+  }
+  renderSections();
+}
+
+// セクション名の編集を開始
+function startSectionNameEdit(cell) {
+  const sectionId = parseInt(cell.dataset.sectionId);
+  const section = sections.find((s) => s.id === sectionId);
+  if (!section) return;
+
+  cell.classList.add("editing");
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "inline-input";
+  input.value = section.name;
+  input.placeholder = "セクション名を入力";
+  cell.innerHTML = "";
+  cell.appendChild(input);
+  input.focus();
+  input.select();
+
+  const saveEdit = () => {
+    const newName = input.value.trim();
+    if (newName === "" && section.name === "") {
+      // 新規セクションで名前が空の場合は削除
+      sections = sections.filter((s) => s.id !== sectionId);
+    } else {
+      section.name = newName || section.name || "無題のセクション";
+    }
+    saveSections();
+    renderSections();
+  };
+
+  input.addEventListener("blur", saveEdit);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      input.blur();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      if (section.name === "") {
+        sections = sections.filter((s) => s.id !== sectionId);
+        saveSections();
       }
+      renderSections();
+    }
+  });
+}
+
+// セクションをレンダリング
+function renderSections() {
+  sectionsContainer.innerHTML = sections
+    .map((section) => {
+      const sectionTasks = tasks.filter(
+        (t) => t.sectionId === section.id && !t.parentId
+      );
+      const allSectionTasks = tasks.filter((t) => t.sectionId === section.id);
+      const isCollapsed = collapsedSections.has(section.id);
 
       return `
-      <div class="task-row-wrapper" data-id="${
-        task.id
-      }" data-depth="${taskDepth}">
-        <div class="add-task-above" style="left: ${-2 + taskDepth * 22}px;">
-          <button class="add-row-btn" onclick="addTaskAt(${task.id}, 'above', ${
-        isSubtask ? task.parentId : "null"
-      })" title="上にタスクを追加">＋</button>
-        </div>
-        <div class="task-row" data-id="${task.id}" style="padding-left: ${
-        taskDepth * 22
-      }px;">
-          <div class="subtask-marker ${
-            taskDepth > 0 ? "has-parent" : ""
-          }" style="--rows-to-parent: ${rowsToParent};"></div>
-          <div class="task-checkbox">
-            <input type="checkbox" ${
-              task.completed ? "checked" : ""
-            } onchange="toggleTask(${task.id})">
-          </div>
-          <div class="subtask-btn-container">
-            ${buttonHtml}
-          </div>
-          <div class="task-name editable ${
-            task.completed ? "completed" : ""
-          }" data-field="name" data-id="${task.id}">${escapeHtml(
-        task.name
-      )}</div>
-          <div class="task-due editable" data-field="dueDate" data-id="${
-            task.id
-          }">
-            <span class="due-badge ${dueStatus}">${task.dueDate}</span>
-          </div>
-          <div class="task-priority editable" data-field="priority" data-id="${
-            task.id
-          }">
-            <span class="priority-dot ${priority.dot}"></span>
-            <span>${priority.label}</span>
-          </div>
-          <div class="task-progress" data-field="progress" data-id="${task.id}">
-            <div class="progress-bar-container">
-              <input type="range" class="progress-slider${
-                taskHasSubtasks ? " readonly" : ""
-              }" min="0" max="100" value="${progressValue}" data-id="${
-        task.id
-      }"${
-        taskHasSubtasks
-          ? " disabled"
-          : ` onchange="updateProgress(${task.id}, this.value)" oninput="updateProgressDisplay(this)"`
-      }>
-              <span class="progress-value${
-                progressValue === 100 ? " completed" : ""
-              }">${progressValue}%</span>
+        <div class="section" data-section-id="${section.id}">
+          <div class="section-header" onclick="toggleSectionCollapse(${
+            section.id
+          })">
+            <button class="section-collapse-btn ${
+              isCollapsed ? "collapsed" : ""
+            }" onclick="event.stopPropagation(); toggleSectionCollapse(${
+        section.id
+      })">▼</button>
+            <span class="section-name editable" data-section-id="${
+              section.id
+            }" onclick="event.stopPropagation(); startSectionNameEdit(this)">${
+        escapeHtml(section.name) || "無題のセクション"
+      }</span>
+            <span class="section-task-count">${allSectionTasks.length}</span>
+            <div class="section-actions">
+              <button class="section-action-btn delete" onclick="event.stopPropagation(); deleteSection(${
+                section.id
+              })" title="セクションを削除">×</button>
             </div>
           </div>
-          <div class="task-link" data-field="link" data-id="${task.id}">
-            ${
-              task.link
-                ? `<a href="${escapeHtml(
-                    task.link
-                  )}" target="_blank" class="link-icon" onclick="event.stopPropagation()" title="${escapeHtml(
-                    task.link
-                  )}">🔗</a><span class="link-edit editable" data-field="link" data-id="${
-                    task.id
-                  }">${escapeHtml(task.link)}</span>`
-                : `<span class="link-edit editable link-empty" data-field="link" data-id="${task.id}">+ リンク追加</span>`
-            }
-          </div>
-          <div class="task-actions">
-            <button class="action-btn delete" onclick="deleteTask(${
-              task.id
-            })" title="削除">×</button>
+          <div class="section-content ${
+            isCollapsed ? "collapsed" : ""
+          }" style="max-height: ${isCollapsed ? "0" : "none"};">
+            ${renderTaskGrid(section.id, sectionTasks)}
           </div>
         </div>
-        <div class="add-task-below" style="left: ${-2 + taskDepth * 22}px;">
-          <button class="add-row-btn" onclick="addTaskAt(${task.id}, 'below', ${
-        isSubtask ? task.parentId : "null"
-      })" title="下にタスクを追加">＋</button>
-        </div>
-      </div>
-    `;
+      `;
     })
     .join("");
 
   // インライン編集のイベントリスナーを設定
   document.querySelectorAll(".task-row .editable").forEach((cell) => {
-    // mousedownでblurより先に次の編集セルを記録
     cell.addEventListener("mousedown", (e) => {
       if (editingCell && editingCell.cell !== cell) {
-        e.preventDefault(); // blurを防ぐ
+        e.preventDefault();
         pendingEditCell = {
           field: cell.dataset.field,
           id: parseInt(cell.dataset.id),
@@ -575,6 +619,196 @@ function renderTasks() {
     const percentage = slider.value;
     slider.style.background = `linear-gradient(to right, var(--accent-purple) ${percentage}%, var(--bg-tertiary) ${percentage}%)`;
   });
+}
+
+// タスクグリッドをレンダリング（セクションごと）
+function renderTaskGrid(sectionId, sectionRootTasks) {
+  // このセクションのすべてのタスク（サブタスク含む）を取得
+  const allSectionTasks = tasks.filter((t) => t.sectionId === sectionId);
+
+  if (allSectionTasks.length === 0) {
+    return `
+      <div class="task-grid">
+        <div class="grid-header">
+          <div class="col-checkbox"></div>
+          <div class="col-name">タスクの名前 <span class="sort-icon">▼</span></div>
+          <div class="col-due">期限 <span class="sort-icon">▼</span></div>
+          <div class="col-priority">優先度 <span class="sort-icon">▼</span></div>
+          <div class="col-progress">進捗 <span class="sort-icon">▼</span></div>
+          <div class="col-link">リンク</div>
+          <div class="col-actions"></div>
+        </div>
+        <div class="task-list">
+          <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <div class="empty-state-text">タスクがありません</div>
+          </div>
+        </div>
+        <div class="add-task-row" onclick="addNewTaskAndEdit(${sectionId})">
+          <span class="add-icon">＋</span>
+          <span class="add-task-text">新しいタスクの追加</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // タスクを階層構造で並べ替える
+  const sortedTasks = sortTasksHierarchically(allSectionTasks);
+
+  // 折りたたまれた親タスクのサブタスクをフィルタリング
+  const visibleTasks = sortedTasks.filter((task) => {
+    if (!task.parentId) return true;
+    return !isAncestorCollapsed(task);
+  });
+
+  // 親タスクまでの行数を計算する関数
+  function getRowsToParent(task, index) {
+    if (!task.parentId) return 0;
+    for (let i = index - 1; i >= 0; i--) {
+      if (visibleTasks[i].id === task.parentId) {
+        return index - i;
+      }
+    }
+    return 1;
+  }
+
+  const taskRowsHtml = visibleTasks
+    .map((task, index) => {
+      const dueStatus = getDueStatus(task.dueDate);
+      const priority = PRIORITIES[task.priority];
+      const isSubtask = task.parentId ? true : false;
+      const taskDepth = getTaskDepth(task);
+      const taskHasSubtasks = hasSubtasks(task.id);
+      const isCollapsed = collapsedTasks.has(task.id);
+      const rowsToParent = getRowsToParent(task, index);
+      const progressValue = getTaskProgress(task);
+
+      let buttonHtml;
+      if (taskHasSubtasks) {
+        buttonHtml = `<button class="collapse-btn ${
+          isCollapsed ? "collapsed" : ""
+        }" onclick="toggleCollapse(${task.id})" title="${
+          isCollapsed ? "サブタスクを表示" : "サブタスクを非表示"
+        }">▼</button>`;
+      } else {
+        buttonHtml = `<button class="subtask-btn" onclick="addSubtask(${task.id})" title="サブタスクを追加">＋</button>`;
+      }
+
+      return `
+        <div class="task-row-wrapper" data-id="${
+          task.id
+        }" data-depth="${taskDepth}">
+          <div class="add-task-above" style="left: ${-2 + taskDepth * 22}px;">
+            <button class="add-row-btn" onclick="addTaskAt(${
+              task.id
+            }, 'above', ${
+        isSubtask ? task.parentId : "null"
+      }, ${sectionId})" title="上にタスクを追加">＋</button>
+          </div>
+          <div class="task-row" data-id="${task.id}" style="padding-left: ${
+        taskDepth * 22
+      }px;">
+            <div class="subtask-marker ${
+              taskDepth > 0 ? "has-parent" : ""
+            }" style="--rows-to-parent: ${rowsToParent};"></div>
+            <div class="task-checkbox">
+              <input type="checkbox" ${
+                task.completed ? "checked" : ""
+              } onchange="toggleTask(${task.id})">
+            </div>
+            <div class="subtask-btn-container">
+              ${buttonHtml}
+            </div>
+            <div class="task-name editable ${
+              task.completed ? "completed" : ""
+            }" data-field="name" data-id="${task.id}">${escapeHtml(
+        task.name
+      )}</div>
+            <div class="task-due editable" data-field="dueDate" data-id="${
+              task.id
+            }">
+              <span class="due-badge ${dueStatus}">${task.dueDate}</span>
+            </div>
+            <div class="task-priority editable" data-field="priority" data-id="${
+              task.id
+            }">
+              <span class="priority-dot ${priority.dot}"></span>
+              <span>${priority.label}</span>
+            </div>
+            <div class="task-progress" data-field="progress" data-id="${
+              task.id
+            }">
+              <div class="progress-bar-container">
+                <input type="range" class="progress-slider${
+                  taskHasSubtasks ? " readonly" : ""
+                }" min="0" max="100" value="${progressValue}" data-id="${
+        task.id
+      }"${
+        taskHasSubtasks
+          ? " disabled"
+          : ` onchange="updateProgress(${task.id}, this.value)" oninput="updateProgressDisplay(this)"`
+      }>
+                <span class="progress-value${
+                  progressValue === 100 ? " completed" : ""
+                }">${progressValue}%</span>
+              </div>
+            </div>
+            <div class="task-link" data-field="link" data-id="${task.id}">
+              ${
+                task.link
+                  ? `<a href="${escapeHtml(
+                      task.link
+                    )}" target="_blank" class="link-icon" onclick="event.stopPropagation()" title="${escapeHtml(
+                      task.link
+                    )}">🔗</a><span class="link-edit editable" data-field="link" data-id="${
+                      task.id
+                    }">${escapeHtml(task.link)}</span>`
+                  : `<span class="link-edit editable link-empty" data-field="link" data-id="${task.id}">+ リンク追加</span>`
+              }
+            </div>
+            <div class="task-actions">
+              <button class="action-btn delete" onclick="deleteTask(${
+                task.id
+              })" title="削除">×</button>
+            </div>
+          </div>
+          <div class="add-task-below" style="left: ${-2 + taskDepth * 22}px;">
+            <button class="add-row-btn" onclick="addTaskAt(${
+              task.id
+            }, 'below', ${
+        isSubtask ? task.parentId : "null"
+      }, ${sectionId})" title="下にタスクを追加">＋</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  return `
+    <div class="task-grid">
+      <div class="grid-header">
+        <div class="col-checkbox"></div>
+        <div class="col-name">タスクの名前 <span class="sort-icon">▼</span></div>
+        <div class="col-due">期限 <span class="sort-icon">▼</span></div>
+        <div class="col-priority">優先度 <span class="sort-icon">▼</span></div>
+        <div class="col-progress">進捗 <span class="sort-icon">▼</span></div>
+        <div class="col-link">リンク</div>
+        <div class="col-actions"></div>
+      </div>
+      <div class="task-list">
+        ${taskRowsHtml}
+      </div>
+      <div class="add-task-row" onclick="addNewTaskAndEdit(${sectionId})">
+        <span class="add-icon">＋</span>
+        <span class="add-task-text">新しいタスクの追加</span>
+      </div>
+    </div>
+  `;
+}
+
+// タスクリストをレンダリング（互換性のため残す）
+function renderTasks() {
+  renderSections();
 }
 
 // インライン編集を開始
@@ -801,7 +1035,7 @@ function updateProgress(id, value) {
     updateParentCompletedState(task.parentId);
 
     saveTasks();
-    renderTasks();
+    renderSections();
   }
 }
 
