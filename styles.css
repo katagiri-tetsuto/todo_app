@@ -65,26 +65,36 @@ body {
   font-weight: 600;
 }
 
-.header-tabs {
+/* ビュータブ */
+.view-tabs {
   display: flex;
-  gap: 8px;
+  gap: 0;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border-color);
 }
 
-.tab-btn {
-  padding: 6px 16px;
+.view-tab {
+  padding: 12px 20px;
   background: transparent;
   border: none;
+  border-bottom: 2px solid transparent;
   color: var(--text-secondary);
   font-size: 14px;
   cursor: pointer;
-  border-radius: 4px;
+  transition: all 0.2s;
 }
 
-.tab-btn:hover {
+.view-tab:hover {
+  color: var(--text-primary);
   background: var(--bg-hover);
 }
 
-/* �t�B���^�[�o�[ */
+.view-tab.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-purple);
+}
+
+/* フィルターバー */
 .filter-bar {
   padding: 12px 24px;
   display: flex;
