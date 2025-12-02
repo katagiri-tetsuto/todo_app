@@ -223,14 +223,29 @@ function renderTasks() {
 
   // インライン編集のイベントリスナーを設定
   document.querySelectorAll(".task-row .editable").forEach((cell) => {
+    // mousedownでblurより先に次の編集セルを記録
+    cell.addEventListener("mousedown", (e) => {
+      if (editingCell && editingCell.cell !== cell) {
+        e.preventDefault(); // blurを防ぐ
+        pendingEditCell = {
+          field: cell.dataset.field,
+          id: parseInt(cell.dataset.id),
+        };
+        saveInlineEdit();
+      }
+    });
     cell.addEventListener("click", (e) => {
       e.stopPropagation();
-      startInlineEdit(cell);
+      if (!editingCell) {
+        startInlineEdit(cell);
+      }
     });
   });
 }
 
 // インライン編集を開始
+let pendingEditCell = null;
+
 function startInlineEdit(cell) {
   // 既に同じセルを編集中の場合は何もしない
   if (editingCell && editingCell.cell === cell) {
@@ -238,7 +253,13 @@ function startInlineEdit(cell) {
   }
 
   if (editingCell) {
+    // 別のセルの情報を保存して、保存後に編集を開始する
+    pendingEditCell = {
+      field: cell.dataset.field,
+      id: parseInt(cell.dataset.id),
+    };
     saveInlineEdit();
+    return;
   }
 
   const field = cell.dataset.field;
@@ -348,6 +369,7 @@ function saveInlineEdit() {
   if (!task) {
     editingCell = null;
     isSaving = false;
+    pendingEditCell = null;
     return;
   }
 
@@ -369,6 +391,18 @@ function saveInlineEdit() {
   editingCell = null;
   renderTasks();
   isSaving = false;
+
+  // 保留中の編集があれば開始
+  if (pendingEditCell) {
+    const { field: pendingField, id: pendingId } = pendingEditCell;
+    pendingEditCell = null;
+    const newCell = document.querySelector(
+      `.editable[data-field="${pendingField}"][data-id="${pendingId}"]`
+    );
+    if (newCell) {
+      startInlineEdit(newCell);
+    }
+  }
 }
 
 // インライン編集をキャンセル
