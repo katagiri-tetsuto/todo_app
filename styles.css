@@ -43,7 +43,7 @@ body {
 }
 
 .main-header {
-  padding: 16px 24px;
+  padding: 8px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -53,15 +53,15 @@ body {
 .header-title {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .header-icon {
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .header-title h1 {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -74,12 +74,12 @@ body {
 }
 
 .view-tab {
-  padding: 12px 20px;
+  padding: 6px 16px;
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -96,7 +96,7 @@ body {
 
 /* フィルターバー */
 .filter-bar {
-  padding: 12px 24px;
+  padding: 6px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -106,16 +106,16 @@ body {
 .filter-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .search-btn {
-  padding: 6px 10px;
+  padding: 4px 8px;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .filter-tabs {
@@ -164,9 +164,9 @@ body {
 .grid-header {
   display: flex;
   align-items: center;
-  padding: 8px 0;
+  padding: 4px 0;
   border-bottom: 1px solid var(--border-color);
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
   position: sticky;
   top: 0;
@@ -219,7 +219,7 @@ body {
 .task-row {
   display: flex;
   align-items: center;
-  padding: 6px 0;
+  padding: 3px 0;
   border-bottom: 1px solid var(--border-color);
   transition: background 0.2s;
 }
