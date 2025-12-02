@@ -29,6 +29,9 @@ const PROGRESS = {
   completed: "完了",
 };
 
+// 折りたたみ状態を管理（親タスクIDをキーとして保存）
+let collapsedTasks = new Set();
+
 // 初期化
 function init() {
   loadTasks();
@@ -138,8 +141,24 @@ function toggleTask(id) {
 
 // タスクを削除
 function deleteTask(id) {
-  tasks = tasks.filter((t) => t.id !== id);
+  // サブタスクも一緒に削除
+  tasks = tasks.filter((t) => t.id !== id && t.parentId !== id);
   saveTasks();
+  renderTasks();
+}
+
+// タスクがサブタスクを持つかどうかを判定
+function hasSubtasks(taskId) {
+  return tasks.some((t) => t.parentId === taskId);
+}
+
+// 折りたたみ状態を切り替え
+function toggleCollapse(taskId) {
+  if (collapsedTasks.has(taskId)) {
+    collapsedTasks.delete(taskId);
+  } else {
+    collapsedTasks.add(taskId);
+  }
   renderTasks();
 }
 
@@ -163,6 +182,10 @@ function addSubtask(parentId) {
 
   // 親タスクの直後に挿入
   tasks.splice(parentIndex + 1, 0, subtask);
+
+  // 折りたたみを解除
+  collapsedTasks.delete(parentId);
+
   saveTasks();
   renderTasks();
 
@@ -214,12 +237,37 @@ function renderTasks() {
     return;
   }
 
-  taskList.innerHTML = filteredTasks
+  // 折りたたまれた親タスクのサブタスクをフィルタリング
+  const visibleTasks = filteredTasks.filter((task) => {
+    if (!task.parentId) return true; // 親タスクは常に表示
+    return !collapsedTasks.has(task.parentId); // 親が折りたたまれていなければ表示
+  });
+
+  taskList.innerHTML = visibleTasks
     .map((task) => {
       const dueStatus = getDueStatus(task.dueDate);
       const priority = PRIORITIES[task.priority];
       const progress = PROGRESS[task.progress];
       const isSubtask = task.parentId ? true : false;
+      const taskHasSubtasks = hasSubtasks(task.id);
+      const isCollapsed = collapsedTasks.has(task.id);
+
+      // ボタンの種類を決定
+      let buttonHtml;
+      if (taskHasSubtasks) {
+        // サブタスクがある場合は折りたたみボタン
+        buttonHtml = `<button class="collapse-btn ${
+          isCollapsed ? "collapsed" : ""
+        }" onclick="toggleCollapse(${task.id})" title="${
+          isCollapsed ? "サブタスクを表示" : "サブタスクを非表示"
+        }">▼</button>`;
+      } else if (!isSubtask) {
+        // 親タスクでサブタスクがない場合は追加ボタン
+        buttonHtml = `<button class="subtask-btn" onclick="addSubtask(${task.id})" title="サブタスクを追加">＋</button>`;
+      } else {
+        // サブタスクの場合は空
+        buttonHtml = "";
+      }
 
       return `
       <div class="task-row ${isSubtask ? "subtask" : ""}" data-id="${task.id}">
@@ -229,9 +277,7 @@ function renderTasks() {
           } onchange="toggleTask(${task.id})">
         </div>
         <div class="subtask-btn-container">
-          <button class="subtask-btn" onclick="addSubtask(${
-            task.id
-          })" title="サブタスクを追加">＋</button>
+          ${buttonHtml}
         </div>
         <div class="task-name editable ${
           task.completed ? "completed" : ""

@@ -284,6 +284,27 @@ body {
   color: var(--bg-primary);
 }
 
+.collapse-btn {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.collapse-btn:hover {
+  color: var(--accent-blue);
+}
+
+.collapse-btn.collapsed {
+  transform: rotate(-90deg);
+}
+
 .task-name {
   flex: 1;
   min-width: 200px;
