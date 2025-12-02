@@ -287,6 +287,17 @@ body {
 
 /* サブタスクのインデントはインラインスタイルで動的に設定 */
 
+.subtask-marker {
+  width: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  left: -12px;
+}
+
 .task-checkbox {
   width: 32px;
   display: flex;

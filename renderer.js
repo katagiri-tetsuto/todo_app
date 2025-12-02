@@ -141,8 +141,22 @@ function toggleTask(id) {
 
 // タスクを削除
 function deleteTask(id) {
-  // サブタスクも一緒に削除
-  tasks = tasks.filter((t) => t.id !== id && t.parentId !== id);
+  // 削除対象のIDを収集（再帰的にすべての子孫を含む）
+  const idsToDelete = new Set();
+
+  function collectDescendants(taskId) {
+    idsToDelete.add(taskId);
+    tasks
+      .filter((t) => t.parentId === taskId)
+      .forEach((child) => {
+        collectDescendants(child.id);
+      });
+  }
+
+  collectDescendants(id);
+
+  // 収集したIDのタスクをすべて削除
+  tasks = tasks.filter((t) => !idsToDelete.has(t.id));
   saveTasks();
   renderTasks();
 }
@@ -188,6 +202,31 @@ function isAncestorCollapsed(task) {
     currentParentId = parent.parentId;
   }
   return false;
+}
+
+// タスクを階層構造で並べ替える（親の直後に子を配置）
+function sortTasksHierarchically(taskList) {
+  const result = [];
+  const taskMap = new Map();
+
+  // タスクをIDでマップ化
+  taskList.forEach((task) => taskMap.set(task.id, task));
+
+  // ルートタスク（parentIdがないタスク）を取得
+  const rootTasks = taskList.filter((t) => !t.parentId);
+
+  // 再帰的に子タスクを追加する関数
+  function addTaskWithChildren(task) {
+    result.push(task);
+    // このタスクの子タスクを取得
+    const children = taskList.filter((t) => t.parentId === task.id);
+    children.forEach((child) => addTaskWithChildren(child));
+  }
+
+  // ルートタスクから順番に追加
+  rootTasks.forEach((rootTask) => addTaskWithChildren(rootTask));
+
+  return result;
 }
 
 // 折りたたみ状態を切り替え
@@ -320,8 +359,11 @@ function renderTasks() {
     return;
   }
 
+  // タスクを階層構造で並べ替える
+  const sortedTasks = sortTasksHierarchically(filteredTasks);
+
   // 折りたたまれた親タスクのサブタスクをフィルタリング
-  const visibleTasks = filteredTasks.filter((task) => {
+  const visibleTasks = sortedTasks.filter((task) => {
     if (!task.parentId) return true; // 親タスクは常に表示
     return !isAncestorCollapsed(task); // 祖先が折りたたまれていなければ表示
   });
@@ -362,6 +404,7 @@ function renderTasks() {
         <div class="task-row" data-id="${task.id}" style="padding-left: ${
         taskDepth * 24
       }px;">
+          <div class="subtask-marker">${taskDepth > 0 ? "└" : ""}</div>
           <div class="task-checkbox">
             <input type="checkbox" ${
               task.completed ? "checked" : ""
@@ -372,9 +415,9 @@ function renderTasks() {
           </div>
           <div class="task-name editable ${
             task.completed ? "completed" : ""
-          }" data-field="name" data-id="${task.id}">${
-        taskDepth > 0 ? "└ " : ""
-      }${escapeHtml(task.name)}</div>
+          }" data-field="name" data-id="${task.id}">${escapeHtml(
+        task.name
+      )}</div>
           <div class="task-due editable" data-field="dueDate" data-id="${
             task.id
           }">
