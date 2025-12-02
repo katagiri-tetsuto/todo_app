@@ -65,6 +65,16 @@ function renderFilterTabs() {
 // セクションでフィルター
 function filterBySection(sectionId) {
   currentSectionFilter = sectionId;
+
+  // 「すべて」以外のフィルターの場合、対象セクションとすべてのタスクを展開
+  if (sectionId !== "all") {
+    collapsedSections.delete(sectionId);
+    // セクション内のすべてのタスクの折りたたみを解除
+    tasks
+      .filter((t) => t.sectionId === sectionId)
+      .forEach((t) => collapsedTasks.delete(t.id));
+  }
+
   renderFilterTabs();
   renderSections();
 }
