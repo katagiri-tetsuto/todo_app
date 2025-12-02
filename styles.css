@@ -629,28 +629,29 @@ body {
   color: var(--priority-high);
 }
 
-/* �V�����^�X�N�ǉ��s */
+/* 新しいタスク追加行 */
 .add-task-row {
   display: flex;
   align-items: center;
-  padding: 6px 0;
-  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .add-icon {
   width: 32px;
   text-align: center;
   color: var(--accent-blue);
-  font-size: 14px;
+  font-size: 13px;
+  padding-left: 2px;
 }
 
 #newTaskInput {
   flex: 1;
-  padding: 8px 12px;
+  padding: 2px 4px;
   background: transparent;
   border: none;
   color: var(--accent-blue);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 #newTaskInput::placeholder {
