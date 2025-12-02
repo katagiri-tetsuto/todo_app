@@ -396,7 +396,7 @@ function renderTasks() {
       <div class="task-row-wrapper" data-id="${
         task.id
       }" data-depth="${taskDepth}">
-        <div class="add-task-above" style="left: ${4 + taskDepth * 24}px;">
+        <div class="add-task-above" style="left: ${-2 + taskDepth * 24}px;">
           <button class="add-row-btn" onclick="addTaskAt(${task.id}, 'above', ${
         isSubtask ? task.parentId : "null"
       })" title="上にタスクを追加">＋</button>
@@ -453,7 +453,7 @@ function renderTasks() {
             })">削除</button>
           </div>
         </div>
-        <div class="add-task-below" style="left: ${4 + taskDepth * 24}px;">
+        <div class="add-task-below" style="left: ${-2 + taskDepth * 24}px;">
           <button class="add-row-btn" onclick="addTaskAt(${task.id}, 'below', ${
         isSubtask ? task.parentId : "null"
       })" title="下にタスクを追加">＋</button>

@@ -226,27 +226,20 @@ body {
 .add-task-below {
   position: absolute;
   left: 2px;
-  width: 12px;
-  height: 10px;
+  width: 24px;
+  height: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
-  transition: opacity 0.2s;
   z-index: 5;
 }
 
 .add-task-above {
-  top: -5px;
+  top: -8px;
 }
 
 .add-task-below {
-  bottom: -5px;
-}
-
-.task-row-wrapper:hover .add-task-above,
-.task-row-wrapper:hover .add-task-below {
-  opacity: 1;
+  bottom: -8px;
 }
 
 .add-row-btn {
@@ -263,7 +256,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s, background 0.2s;
+  transition: transform 0.2s, background 0.2s, opacity 0.2s;
+  opacity: 0;
+}
+
+.add-task-above:hover .add-row-btn,
+.add-task-below:hover .add-row-btn {
+  opacity: 1;
 }
 
 .add-row-btn:hover {
@@ -339,11 +338,8 @@ body {
   justify-content: center;
 }
 
-.task-row:hover .subtask-btn {
-  opacity: 1;
-}
-
 .subtask-btn:hover {
+  opacity: 1;
   background: var(--accent-blue);
   color: var(--bg-primary);
 }
