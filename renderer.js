@@ -200,8 +200,8 @@ function addTask(name, sectionId) {
   const task = {
     id: Date.now(),
     name: name,
-    dueDate: formatDate(new Date()),
-    priority: "medium",
+    dueDate: "",
+    priority: "",
     progress: 0,
     link: "",
     completed: false,
@@ -219,8 +219,8 @@ function addNewTaskAndEdit(sectionId) {
   const task = {
     id: Date.now(),
     name: "",
-    dueDate: formatDate(new Date()),
-    priority: "medium",
+    dueDate: "",
+    priority: "",
     progress: 0,
     link: "",
     completed: false,
@@ -451,8 +451,8 @@ function addTaskAt(referenceId, position, parentId, sectionId) {
   const newTask = {
     id: Date.now(),
     name: "",
-    dueDate: formatDate(new Date()),
-    priority: "medium",
+    dueDate: "",
+    priority: "",
     progress: 0,
     link: "",
     completed: false,
@@ -488,6 +488,8 @@ function addTaskAt(referenceId, position, parentId, sectionId) {
 
 // 期限のステータスを取得
 function getDueStatus(dueDate) {
+  if (!dueDate) return "none";
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -796,13 +798,20 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
             <div class="task-due editable" data-field="dueDate" data-id="${
               task.id
             }">
-              <span class="due-badge ${dueStatus}">${task.dueDate}</span>
+              ${
+                task.dueDate
+                  ? `<span class="due-badge ${dueStatus}">${task.dueDate}</span>`
+                  : `<span class="due-badge none">-</span>`
+              }
             </div>
             <div class="task-priority editable" data-field="priority" data-id="${
               task.id
             }">
-              <span class="priority-dot ${priority.dot}"></span>
-              <span>${priority.label}</span>
+              ${
+                task.priority && priority
+                  ? `<span class="priority-dot ${priority.dot}"></span><span>${priority.label}</span>`
+                  : `<span>-</span>`
+              }
             </div>
             <div class="task-progress" data-field="progress" data-id="${
               task.id

@@ -568,6 +568,11 @@ body {
   color: var(--text-secondary);
 }
 
+.due-badge.none {
+  background: transparent;
+  color: var(--text-muted);
+}
+
 .refresh-icon {
   color: var(--text-muted);
   font-size: 14px;
