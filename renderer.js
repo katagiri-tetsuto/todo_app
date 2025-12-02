@@ -665,10 +665,6 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
           <div class="col-actions"></div>
         </div>
         <div class="task-list">
-          <div class="empty-state">
-            <div class="empty-state-icon">📋</div>
-            <div class="empty-state-text">タスクがありません</div>
-          </div>
         </div>
         <div class="add-task-row" onclick="addNewTaskAndEdit(${sectionId})">
           <span class="add-icon">＋</span>
