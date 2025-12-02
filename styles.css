@@ -212,10 +212,69 @@ body {
   margin-left: 4px;
 }
 
-/* �^�X�N���X�g */
+/* タスクリスト */
 .task-list {
   display: flex;
   flex-direction: column;
+}
+
+.task-row-wrapper {
+  position: relative;
+}
+
+.add-task-above,
+.add-task-below {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 8px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 5;
+}
+
+.add-task-above {
+  top: -6px;
+}
+
+.add-task-below {
+  bottom: -6px;
+}
+
+.task-row-wrapper:hover .add-task-above,
+.task-row-wrapper:hover .add-task-below {
+  opacity: 1;
+}
+
+.add-row-btn {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  background: var(--accent-purple);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.add-row-btn:hover {
+  background: var(--accent-blue);
+  transform: scale(1.2);
+}
+
+.task-row-wrapper.subtask .add-task-above,
+.task-row-wrapper.subtask .add-task-below {
+  padding-left: 32px;
 }
 
 .task-row {

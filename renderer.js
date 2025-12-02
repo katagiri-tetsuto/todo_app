@@ -200,6 +200,51 @@ function addSubtask(parentId) {
   }, 50);
 }
 
+// 指定位置にタスクを追加（上または下）
+function addTaskAt(referenceId, position, parentId) {
+  const referenceIndex = tasks.findIndex((t) => t.id === referenceId);
+  if (referenceIndex === -1) return;
+
+  const referenceTask = tasks[referenceIndex];
+
+  const newTask = {
+    id: Date.now(),
+    name: "新しいタスク",
+    dueDate: formatDate(new Date()),
+    priority: "medium",
+    progress: "notStarted",
+    link: "",
+    completed: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  // サブタスクとして追加する場合
+  if (parentId) {
+    newTask.parentId = parentId;
+    newTask.name = "新しいサブタスク";
+    newTask.dueDate = referenceTask.dueDate;
+    newTask.priority = referenceTask.priority;
+  }
+
+  // 挿入位置を計算
+  const insertIndex =
+    position === "above" ? referenceIndex : referenceIndex + 1;
+  tasks.splice(insertIndex, 0, newTask);
+
+  saveTasks();
+  renderTasks();
+
+  // 新しいタスクの名前をすぐに編集モードにする
+  setTimeout(() => {
+    const newCell = document.querySelector(
+      `.task-name[data-id="${newTask.id}"]`
+    );
+    if (newCell) {
+      startInlineEdit(newCell);
+    }
+  }, 50);
+}
+
 // 期限のステータスを取得
 function getDueStatus(dueDate) {
   const today = new Date();
@@ -270,49 +315,69 @@ function renderTasks() {
       }
 
       return `
-      <div class="task-row ${isSubtask ? "subtask" : ""}" data-id="${task.id}">
-        <div class="task-checkbox">
-          <input type="checkbox" ${
-            task.completed ? "checked" : ""
-          } onchange="toggleTask(${task.id})">
+      <div class="task-row-wrapper ${isSubtask ? "subtask" : ""}" data-id="${
+        task.id
+      }">
+        <div class="add-task-above">
+          <button class="add-row-btn" onclick="addTaskAt(${task.id}, 'above', ${
+        isSubtask ? task.parentId : "null"
+      })" title="上にタスクを追加">＋</button>
         </div>
-        <div class="subtask-btn-container">
-          ${buttonHtml}
-        </div>
-        <div class="task-name editable ${
-          task.completed ? "completed" : ""
-        }" data-field="name" data-id="${task.id}">${escapeHtml(task.name)}</div>
-        <div class="task-due editable" data-field="dueDate" data-id="${
-          task.id
-        }">
-          <span class="due-badge ${dueStatus}">${task.dueDate}</span>
-        </div>
-        <div class="task-priority editable" data-field="priority" data-id="${
-          task.id
-        }">
-          <span class="priority-dot ${priority.dot}"></span>
-          <span>${priority.label}</span>
-        </div>
-        <div class="task-progress editable" data-field="progress" data-id="${
-          task.id
-        }">
-          <span>○ ${progress}</span>
-        </div>
-        <div class="task-link editable" data-field="link" data-id="${task.id}">
-          ${
-            task.link
-              ? `<a href="${escapeHtml(
-                  task.link
-                )}" target="_blank" onclick="event.stopPropagation()">${escapeHtml(
-                  task.link
-                )}</a>`
-              : ""
-          }
-        </div>
-        <div class="task-actions">
-          <button class="action-btn delete" onclick="deleteTask(${
+        <div class="task-row ${isSubtask ? "subtask" : ""}" data-id="${
+        task.id
+      }">
+          <div class="task-checkbox">
+            <input type="checkbox" ${
+              task.completed ? "checked" : ""
+            } onchange="toggleTask(${task.id})">
+          </div>
+          <div class="subtask-btn-container">
+            ${buttonHtml}
+          </div>
+          <div class="task-name editable ${
+            task.completed ? "completed" : ""
+          }" data-field="name" data-id="${task.id}">${escapeHtml(
+        task.name
+      )}</div>
+          <div class="task-due editable" data-field="dueDate" data-id="${
             task.id
-          })">削除</button>
+          }">
+            <span class="due-badge ${dueStatus}">${task.dueDate}</span>
+          </div>
+          <div class="task-priority editable" data-field="priority" data-id="${
+            task.id
+          }">
+            <span class="priority-dot ${priority.dot}"></span>
+            <span>${priority.label}</span>
+          </div>
+          <div class="task-progress editable" data-field="progress" data-id="${
+            task.id
+          }">
+            <span>○ ${progress}</span>
+          </div>
+          <div class="task-link editable" data-field="link" data-id="${
+            task.id
+          }">
+            ${
+              task.link
+                ? `<a href="${escapeHtml(
+                    task.link
+                  )}" target="_blank" onclick="event.stopPropagation()">${escapeHtml(
+                    task.link
+                  )}</a>`
+                : ""
+            }
+          </div>
+          <div class="task-actions">
+            <button class="action-btn delete" onclick="deleteTask(${
+              task.id
+            })">削除</button>
+          </div>
+        </div>
+        <div class="add-task-below">
+          <button class="add-row-btn" onclick="addTaskAt(${task.id}, 'below', ${
+        isSubtask ? task.parentId : "null"
+      })" title="下にタスクを追加">＋</button>
         </div>
       </div>
     `;
