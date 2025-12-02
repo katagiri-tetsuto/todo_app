@@ -115,6 +115,7 @@ function addTask(name) {
     dueDate: formatDate(new Date()),
     priority: "medium",
     progress: "notStarted",
+    link: "",
     completed: false,
     createdAt: new Date().toISOString(),
   };
@@ -210,6 +211,9 @@ function renderTasks() {
           task.id
         }">
           <span>○ ${progress}</span>
+        </div>
+        <div class="task-link editable" data-field="link" data-id="${task.id}">
+          ${task.link ? `<a href="${escapeHtml(task.link)}" target="_blank" onclick="event.stopPropagation()">${escapeHtml(task.link)}</a>` : ''}
         </div>
         <div class="task-actions">
           <button class="action-btn delete" onclick="deleteTask(${
@@ -363,6 +367,19 @@ function startInlineEdit(cell) {
     select.addEventListener("change", saveInlineEdit);
     select.addEventListener("blur", saveInlineEdit);
     select.addEventListener("keydown", handleInlineKeydown);
+  } else if (field === "link") {
+    const input = document.createElement("input");
+    input.type = "url";
+    input.className = "inline-input";
+    input.value = task.link || "";
+    input.placeholder = "URLを入力";
+    cell.innerHTML = "";
+    cell.appendChild(input);
+    input.focus();
+    input.select();
+
+    input.addEventListener("blur", saveInlineEdit);
+    input.addEventListener("keydown", handleInlineKeydown);
   }
 }
 
