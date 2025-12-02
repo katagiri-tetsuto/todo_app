@@ -232,6 +232,11 @@ function renderTasks() {
 
 // インライン編集を開始
 function startInlineEdit(cell) {
+  // 既に同じセルを編集中の場合は何もしない
+  if (editingCell && editingCell.cell === cell) {
+    return;
+  }
+
   if (editingCell) {
     saveInlineEdit();
   }
@@ -324,17 +329,28 @@ function handleInlineKeydown(e) {
 }
 
 // インライン編集を保存
+let isSaving = false;
 function saveInlineEdit() {
-  if (!editingCell) return;
+  if (!editingCell || isSaving) return;
+  isSaving = true;
 
   const { cell, field, id } = editingCell;
   const task = tasks.find((t) => t.id === id);
+
+  // イベントリスナーを削除
+  const input = cell.querySelector("input, select");
+  if (input) {
+    input.removeEventListener("blur", saveInlineEdit);
+    input.removeEventListener("change", saveInlineEdit);
+    input.removeEventListener("keydown", handleInlineKeydown);
+  }
+
   if (!task) {
     editingCell = null;
+    isSaving = false;
     return;
   }
 
-  const input = cell.querySelector("input, select");
   if (input) {
     let newValue = input.value;
 
@@ -352,13 +368,25 @@ function saveInlineEdit() {
 
   editingCell = null;
   renderTasks();
+  isSaving = false;
 }
 
 // インライン編集をキャンセル
 function cancelInlineEdit() {
-  if (!editingCell) return;
+  if (!editingCell || isSaving) return;
+  isSaving = true;
+
+  const { cell } = editingCell;
+  const input = cell.querySelector("input, select");
+  if (input) {
+    input.removeEventListener("blur", saveInlineEdit);
+    input.removeEventListener("change", saveInlineEdit);
+    input.removeEventListener("keydown", handleInlineKeydown);
+  }
+
   editingCell = null;
   renderTasks();
+  isSaving = false;
 }
 
 // HTMLエスケープ
