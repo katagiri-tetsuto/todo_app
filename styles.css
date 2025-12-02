@@ -635,6 +635,12 @@ body {
   align-items: center;
   height: 32px;
   border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.add-task-row:hover {
+  background: var(--bg-hover);
 }
 
 .add-icon {
@@ -645,17 +651,9 @@ body {
   padding-left: 2px;
 }
 
-#newTaskInput {
-  flex: 1;
-  padding: 2px 4px;
-  background: transparent;
-  border: none;
+.add-task-text {
   color: var(--accent-blue);
   font-size: 13px;
-}
-
-#newTaskInput::placeholder {
-  color: var(--accent-blue);
 }
 
 #newTaskInput:focus {

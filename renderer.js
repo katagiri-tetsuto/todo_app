@@ -3,7 +3,6 @@ const STORAGE_KEY = "tasks";
 
 // DOM要素
 const taskList = document.getElementById("taskList");
-const newTaskInput = document.getElementById("newTaskInput");
 const filterTabs = document.querySelectorAll(".filter-tab");
 
 // 現在のフィルター
@@ -29,14 +28,6 @@ let collapsedTasks = new Set();
 function init() {
   loadTasks();
   renderTasks();
-
-  // 新しいタスク追加
-  newTaskInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter" && newTaskInput.value.trim()) {
-      addTask(newTaskInput.value.trim());
-      newTaskInput.value = "";
-    }
-  });
 
   // フィルタータブ
   filterTabs.forEach((tab) => {
@@ -119,6 +110,33 @@ function addTask(name) {
   tasks.unshift(task);
   saveTasks();
   renderTasks();
+}
+
+// 新しいタスクを一番下に追加してすぐに編集モードにする
+function addNewTaskAndEdit() {
+  const task = {
+    id: Date.now(),
+    name: "新しいタスク",
+    dueDate: formatDate(new Date()),
+    priority: "medium",
+    progress: 0,
+    link: "",
+    completed: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  // 一番下に追加（ルートレベルのタスク）
+  tasks.push(task);
+  saveTasks();
+  renderTasks();
+
+  // 新しいタスクの名前をすぐに編集モードにする
+  setTimeout(() => {
+    const newCell = document.querySelector(`.task-name[data-id="${task.id}"]`);
+    if (newCell) {
+      startInlineEdit(newCell);
+    }
+  }, 50);
 }
 
 // タスクの完了状態を切り替え
