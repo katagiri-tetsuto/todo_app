@@ -6,8 +6,8 @@ const SECTIONS_STORAGE_KEY = "sections";
 const sectionsContainer = document.getElementById("sectionsContainer");
 const filterTabs = document.querySelectorAll(".filter-tab");
 
-// 現在のフィルター
-let currentFilter = "private";
+// 現在のフィルター（"all" またはセクションID）
+let currentSectionFilter = "all";
 
 // 現在編集中のセル
 let editingCell = null;
@@ -35,17 +35,38 @@ let collapsedSections = new Set();
 function init() {
   loadSections();
   loadTasks();
+  renderFilterTabs();
   renderSections();
+}
 
-  // フィルタータブ
-  filterTabs.forEach((tab) => {
-    tab.addEventListener("click", (e) => {
-      filterTabs.forEach((t) => t.classList.remove("active"));
-      e.target.classList.add("active");
-      currentFilter = e.target.dataset.filter;
-      renderSections();
-    });
-  });
+// フィルタータブをレンダリング
+function renderFilterTabs() {
+  const filterTabsContainer = document.querySelector(".filter-tabs");
+  const sectionTabs = sections
+    .map(
+      (section) =>
+        `<button class="filter-tab section-filter${
+          currentSectionFilter === section.id ? " active" : ""
+        }" data-section-id="${section.id}" onclick="filterBySection(${
+          section.id
+        })">${escapeHtml(section.name)}</button>`
+    )
+    .join("");
+
+  filterTabsContainer.innerHTML = `
+    <button class="filter-tab${
+      currentSectionFilter === "all" ? " active" : ""
+    }" data-filter="all" onclick="filterBySection('all')">すべて</button>
+    ${sectionTabs}
+    <button class="add-section-btn" onclick="addNewSection()">＋ セクションを追加</button>
+  `;
+}
+
+// セクションでフィルター
+function filterBySection(sectionId) {
+  currentSectionFilter = sectionId;
+  renderFilterTabs();
+  renderSections();
 }
 
 // セクションをローカルストレージから読み込み
@@ -472,6 +493,7 @@ function addNewSection() {
 
   sections.push(section);
   saveSections();
+  renderFilterTabs();
   renderSections();
 
   // 新しいセクションの名前をすぐに編集モードにする
@@ -511,6 +533,13 @@ function deleteSection(sectionId) {
 
   sections = sections.filter((s) => s.id !== sectionId);
   saveSections();
+
+  // 削除されたセクションでフィルター中だった場合は「すべて」にリセット
+  if (currentSectionFilter === sectionId) {
+    currentSectionFilter = "all";
+  }
+
+  renderFilterTabs();
   renderSections();
 }
 
@@ -554,6 +583,7 @@ function startSectionNameEdit(cell) {
       section.name = newName || section.name || "無題のセクション";
     }
     saveSections();
+    renderFilterTabs();
     renderSections();
   };
 
@@ -575,7 +605,13 @@ function startSectionNameEdit(cell) {
 
 // セクションをレンダリング
 function renderSections() {
-  sectionsContainer.innerHTML = sections
+  // フィルターを適用
+  const filteredSections =
+    currentSectionFilter === "all"
+      ? sections
+      : sections.filter((s) => s.id === currentSectionFilter);
+
+  sectionsContainer.innerHTML = filteredSections
     .map((section) => {
       const sectionTasks = tasks.filter(
         (t) => t.sectionId === section.id && !t.parentId
