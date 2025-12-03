@@ -125,8 +125,7 @@ body {
 .search-btn {
   padding: 4px 8px;
   background: transparent;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border: none;
   color: var(--text-muted);
   cursor: pointer;
   font-size: 14px;
@@ -134,14 +133,11 @@ body {
 }
 
 .search-btn:hover {
-  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 .search-btn.active {
-  background: var(--accent-purple);
-  border-color: var(--accent-purple);
-  color: var(--text-primary);
+  color: var(--accent-purple);
 }
 
 .search-box {
