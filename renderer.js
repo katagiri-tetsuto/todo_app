@@ -1432,15 +1432,34 @@ function setupFilterPanelClickOutside() {
 function toggleFilterSection(sectionName) {
   const options = document.getElementById(`${sectionName}Options`);
   const arrow = document.getElementById(`${sectionName}Arrow`);
+  const section = options.closest(".filter-section");
+
+  // すべてのセクションを閉じる
+  const allSections = ["dueDate", "priority", "progress"];
+  allSections.forEach((name) => {
+    if (name !== sectionName) {
+      const otherOptions = document.getElementById(`${name}Options`);
+      const otherArrow = document.getElementById(`${name}Arrow`);
+      const otherSection = otherOptions?.closest(".filter-section");
+      if (otherOptions) {
+        otherOptions.classList.remove("visible");
+        otherArrow?.classList.remove("expanded");
+        otherSection?.classList.remove("active");
+        expandedFilterSections.delete(name);
+      }
+    }
+  });
 
   if (expandedFilterSections.has(sectionName)) {
     expandedFilterSections.delete(sectionName);
     options.classList.remove("visible");
     arrow.classList.remove("expanded");
+    section?.classList.remove("active");
   } else {
     expandedFilterSections.add(sectionName);
     options.classList.add("visible");
     arrow.classList.add("expanded");
+    section?.classList.add("active");
   }
 }
 
