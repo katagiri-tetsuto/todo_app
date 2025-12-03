@@ -184,9 +184,51 @@ body {
   color: var(--text-primary);
 }
 
+/* フィルタータブラッパー */
+.filter-tabs-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 500px;
+}
+
+.filter-tabs-container {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.filter-scroll-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.filter-scroll-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.filter-scroll-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
 .filter-tabs {
   display: flex;
   gap: 4px;
+  transition: transform 0.3s ease;
 }
 
 .filter-tab {

@@ -66,6 +66,9 @@ function renderFilterTabs() {
     }" data-filter="all" onclick="filterBySection('all')">すべて</button>
     ${sectionTabs}
   `;
+
+  // スクロールボタンの状態を更新
+  updateFilterScrollButtons();
 }
 
 // セクションでフィルター
@@ -1252,6 +1255,54 @@ function anyAncestorMatchesSearch(task) {
   }
 
   return false;
+}
+
+// フィルタータブのスクロール位置
+let filterTabsScrollPosition = 0;
+
+// フィルタータブをスクロール
+function scrollFilterTabs(direction) {
+  const container = document.querySelector(".filter-tabs-container");
+  const filterTabs = document.querySelector(".filter-tabs");
+
+  if (!container || !filterTabs) return;
+
+  const containerWidth = container.offsetWidth;
+  const tabsWidth = filterTabs.scrollWidth;
+  const scrollAmount = 140; // 1ボタン分程度のスクロール量
+
+  if (direction === "left") {
+    filterTabsScrollPosition = Math.max(
+      0,
+      filterTabsScrollPosition - scrollAmount
+    );
+  } else {
+    const maxScroll = Math.max(0, tabsWidth - containerWidth);
+    filterTabsScrollPosition = Math.min(
+      maxScroll,
+      filterTabsScrollPosition + scrollAmount
+    );
+  }
+
+  filterTabs.style.transform = `translateX(-${filterTabsScrollPosition}px)`;
+  updateFilterScrollButtons();
+}
+
+// スクロールボタンの有効/無効を更新
+function updateFilterScrollButtons() {
+  const container = document.querySelector(".filter-tabs-container");
+  const filterTabs = document.querySelector(".filter-tabs");
+  const leftBtn = document.querySelector(".filter-scroll-left");
+  const rightBtn = document.querySelector(".filter-scroll-right");
+
+  if (!container || !filterTabs || !leftBtn || !rightBtn) return;
+
+  const containerWidth = container.offsetWidth;
+  const tabsWidth = filterTabs.scrollWidth;
+  const maxScroll = Math.max(0, tabsWidth - containerWidth);
+
+  leftBtn.disabled = filterTabsScrollPosition <= 0;
+  rightBtn.disabled = filterTabsScrollPosition >= maxScroll;
 }
 
 // アプリを初期化
