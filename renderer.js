@@ -654,6 +654,250 @@ function getNextRecurrenceDate(currentDate, recurrence) {
   return formatDate(date);
 }
 
+// カレンダーピッカーを表示
+function showCalendarPicker(cell, task) {
+  // 既存のカレンダーを削除
+  const existingPicker = document.querySelector(".calendar-picker");
+  if (existingPicker) existingPicker.remove();
+
+  const currentDate = task.dueDate
+    ? new Date(task.dueDate.replace(/\//g, "-"))
+    : new Date();
+  let displayMonth = currentDate.getMonth();
+  let displayYear = currentDate.getFullYear();
+  let selectedDate = task.dueDate
+    ? new Date(task.dueDate.replace(/\//g, "-"))
+    : null;
+
+  const picker = document.createElement("div");
+  picker.className = "calendar-picker";
+
+  function renderCalendar() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const firstDay = new Date(displayYear, displayMonth, 1);
+    const lastDay = new Date(displayYear, displayMonth + 1, 0);
+    const startDay = firstDay.getDay(); // 0=日曜
+    const daysInMonth = lastDay.getDate();
+
+    // 前月の日数
+    const prevMonthLastDay = new Date(displayYear, displayMonth, 0).getDate();
+
+    let calendarDays = "";
+
+    // 前月の日
+    for (let i = startDay - 1; i >= 0; i--) {
+      const day = prevMonthLastDay - i;
+      calendarDays += `<div class="calendar-day other-month" data-date="${displayYear}-${String(
+        displayMonth
+      ).padStart(2, "0")}-${String(day).padStart(2, "0")}">${day}</div>`;
+    }
+
+    // 当月の日
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateObj = new Date(displayYear, displayMonth, day);
+      const dateStr = `${displayYear}-${String(displayMonth + 1).padStart(
+        2,
+        "0"
+      )}-${String(day).padStart(2, "0")}`;
+      const isToday = dateObj.getTime() === today.getTime();
+      const isSelected =
+        selectedDate && dateObj.getTime() === selectedDate.getTime();
+      let classes = "calendar-day";
+      if (isToday) classes += " today";
+      if (isSelected) classes += " selected";
+      calendarDays += `<div class="${classes}" data-date="${dateStr}">${day}</div>`;
+    }
+
+    // 次月の日（6行になるように）
+    const totalCells = startDay + daysInMonth;
+    const remainingCells = totalCells > 35 ? 42 - totalCells : 35 - totalCells;
+    for (let day = 1; day <= remainingCells; day++) {
+      calendarDays += `<div class="calendar-day other-month" data-date="${displayYear}-${String(
+        displayMonth + 2
+      ).padStart(2, "0")}-${String(day).padStart(2, "0")}">${day}</div>`;
+    }
+
+    const selectedDateStr = selectedDate
+      ? `${String(selectedDate.getMonth() + 1).padStart(2, "0")}/${String(
+          selectedDate.getDate()
+        ).padStart(2, "0")}/${String(selectedDate.getFullYear()).slice(-2)}`
+      : "";
+
+    picker.innerHTML = `
+      <div class="calendar-header-top">
+        <span class="calendar-start-label">+ 開始日</span>
+        <div class="calendar-selected-date">
+          ${
+            selectedDateStr
+              ? `<span class="selected-date-text">${selectedDateStr}</span><button class="clear-date-btn">×</button>`
+              : ""
+          }
+        </div>
+      </div>
+      <div class="calendar-nav">
+        <button class="calendar-nav-btn prev">＜</button>
+        <span class="calendar-month-year">${displayYear}年 ${
+      displayMonth + 1
+    }月</span>
+        <button class="calendar-nav-btn next">＞</button>
+      </div>
+      <div class="calendar-weekdays">
+        <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+      </div>
+      <div class="calendar-days">
+        ${calendarDays}
+      </div>
+      <div class="calendar-recurrence">
+        <div class="recurrence-header">
+          <span>繰り返し</span>
+          <select class="recurrence-unit-select">
+            <option value="none" ${
+              !task.recurrence || task.recurrence === "none" ? "selected" : ""
+            }>なし</option>
+            <option value="daily" ${
+              task.recurrence === "daily" ? "selected" : ""
+            }>毎日</option>
+            <option value="weekly" ${
+              task.recurrence === "weekly" ? "selected" : ""
+            }>毎週</option>
+            <option value="biweekly" ${
+              task.recurrence === "biweekly" ? "selected" : ""
+            }>隔週</option>
+            <option value="monthly" ${
+              task.recurrence === "monthly" ? "selected" : ""
+            }>毎月</option>
+            <option value="yearly" ${
+              task.recurrence === "yearly" ? "selected" : ""
+            }>毎年</option>
+          </select>
+        </div>
+      </div>
+      <div class="calendar-footer">
+        <button class="calendar-clear-btn">クリア</button>
+      </div>
+    `;
+
+    // イベントリスナーを設定
+    setupCalendarEvents();
+  }
+
+  function setupCalendarEvents() {
+    // 前月ボタン
+    picker
+      .querySelector(".calendar-nav-btn.prev")
+      .addEventListener("click", (e) => {
+        e.stopPropagation();
+        displayMonth--;
+        if (displayMonth < 0) {
+          displayMonth = 11;
+          displayYear--;
+        }
+        renderCalendar();
+      });
+
+    // 次月ボタン
+    picker
+      .querySelector(".calendar-nav-btn.next")
+      .addEventListener("click", (e) => {
+        e.stopPropagation();
+        displayMonth++;
+        if (displayMonth > 11) {
+          displayMonth = 0;
+          displayYear++;
+        }
+        renderCalendar();
+      });
+
+    // 日付クリック
+    picker.querySelectorAll(".calendar-day").forEach((dayEl) => {
+      dayEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const dateStr = dayEl.dataset.date;
+        selectedDate = new Date(dateStr);
+        renderCalendar();
+      });
+    });
+
+    // クリアボタン（選択日付の横）
+    const clearSelectedBtn = picker.querySelector(
+      ".calendar-selected-date .clear-date-btn"
+    );
+    if (clearSelectedBtn) {
+      clearSelectedBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedDate = null;
+        renderCalendar();
+      });
+    }
+
+    // クリアボタン（下部）
+    picker
+      .querySelector(".calendar-clear-btn")
+      .addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedDate = null;
+        const recurrenceSelect = picker.querySelector(
+          ".recurrence-unit-select"
+        );
+        saveAndClose("", recurrenceSelect.value);
+      });
+  }
+
+  function saveAndClose(dateValue, recurrenceValue) {
+    document.removeEventListener("click", handleOutsideClick);
+    document.removeEventListener("keydown", handleKeydown);
+    picker.remove();
+
+    task.dueDate = dateValue;
+    task.recurrence = recurrenceValue;
+    saveTasks();
+    editingCell = null;
+    renderSections();
+  }
+
+  function handleOutsideClick(e) {
+    if (!picker.contains(e.target) && !cell.contains(e.target)) {
+      const recurrenceSelect = picker.querySelector(".recurrence-unit-select");
+      const dateValue = selectedDate ? formatDate(selectedDate) : "";
+      saveAndClose(dateValue, recurrenceSelect.value);
+    }
+  }
+
+  function handleKeydown(e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      const recurrenceSelect = picker.querySelector(".recurrence-unit-select");
+      const dateValue = selectedDate ? formatDate(selectedDate) : "";
+      saveAndClose(dateValue, recurrenceSelect.value);
+    }
+  }
+
+  // 位置を計算
+  const rect = cell.getBoundingClientRect();
+  picker.style.position = "fixed";
+  picker.style.top = `${rect.bottom + 4}px`;
+  picker.style.left = `${rect.left}px`;
+
+  document.body.appendChild(picker);
+  renderCalendar();
+
+  // 画面外に出る場合は調整
+  const pickerRect = picker.getBoundingClientRect();
+  if (pickerRect.right > window.innerWidth) {
+    picker.style.left = `${window.innerWidth - pickerRect.width - 10}px`;
+  }
+  if (pickerRect.bottom > window.innerHeight) {
+    picker.style.top = `${rect.top - pickerRect.height - 4}px`;
+  }
+
+  setTimeout(() => {
+    document.addEventListener("click", handleOutsideClick);
+    document.addEventListener("keydown", handleKeydown);
+  }, 0);
+}
+
 // 新しいセクションを追加
 function addNewSection() {
   const section = {
@@ -1113,100 +1357,8 @@ function startInlineEdit(cell) {
     input.addEventListener("blur", saveInlineEdit);
     input.addEventListener("keydown", handleInlineKeydown);
   } else if (field === "dueDate") {
-    // 期限と繰り返しの編集パネルを作成
-    const container = document.createElement("div");
-    container.className = "due-date-editor";
-    container.innerHTML = `
-      <div class="due-date-editor-row">
-        <label>期限:</label>
-        <input type="date" class="inline-input due-date-input" value="${task.dueDate.replace(
-          /\//g,
-          "-"
-        )}">
-        <button class="clear-date-btn" title="期限をクリア">×</button>
-      </div>
-      <div class="due-date-editor-row">
-        <label>繰り返し:</label>
-        <select class="inline-select recurrence-select">
-          <option value="none" ${
-            !task.recurrence || task.recurrence === "none" ? "selected" : ""
-          }>なし</option>
-          <option value="daily" ${
-            task.recurrence === "daily" ? "selected" : ""
-          }>毎日</option>
-          <option value="weekly" ${
-            task.recurrence === "weekly" ? "selected" : ""
-          }>毎週</option>
-          <option value="biweekly" ${
-            task.recurrence === "biweekly" ? "selected" : ""
-          }>隔週</option>
-          <option value="monthly" ${
-            task.recurrence === "monthly" ? "selected" : ""
-          }>毎月</option>
-          <option value="yearly" ${
-            task.recurrence === "yearly" ? "selected" : ""
-          }>毎年</option>
-        </select>
-      </div>
-      <div class="due-date-editor-actions">
-        <button class="due-date-save-btn">OK</button>
-      </div>
-    `;
-    cell.innerHTML = "";
-    cell.appendChild(container);
-
-    const dateInput = container.querySelector(".due-date-input");
-    const recurrenceSelect = container.querySelector(".recurrence-select");
-    const clearBtn = container.querySelector(".clear-date-btn");
-    const saveBtn = container.querySelector(".due-date-save-btn");
-
-    // クリアボタン
-    clearBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      dateInput.value = "";
-    });
-
-    // 保存ボタン
-    saveBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      saveDueDateEdit(dateInput.value, recurrenceSelect.value);
-    });
-
-    // Enterで保存
-    container.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        saveDueDateEdit(dateInput.value, recurrenceSelect.value);
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        cancelInlineEdit();
-      }
-    });
-
-    // 外側クリックで保存
-    setTimeout(() => {
-      document.addEventListener("click", handleDueDateOutsideClick);
-    }, 0);
-
-    function handleDueDateOutsideClick(e) {
-      if (!container.contains(e.target) && !cell.contains(e.target)) {
-        document.removeEventListener("click", handleDueDateOutsideClick);
-        saveDueDateEdit(dateInput.value, recurrenceSelect.value);
-      }
-    }
-
-    function saveDueDateEdit(dateValue, recurrenceValue) {
-      document.removeEventListener("click", handleDueDateOutsideClick);
-      if (!editingCell) return;
-
-      task.dueDate = dateValue.replace(/-/g, "/");
-      task.recurrence = recurrenceValue;
-      saveTasks();
-      editingCell = null;
-      renderSections();
-    }
-
-    dateInput.focus();
+    // カスタムカレンダーUIを表示
+    showCalendarPicker(cell, task);
   } else if (field === "priority") {
     const select = document.createElement("select");
     select.className = "inline-select";
