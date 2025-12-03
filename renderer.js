@@ -55,12 +55,12 @@ function loadCollapsedState() {
   if (storedCollapsedTasks) {
     collapsedTasks = new Set(JSON.parse(storedCollapsedTasks));
   }
-  
+
   const storedCollapsedSections = localStorage.getItem(COLLAPSED_SECTIONS_KEY);
   if (storedCollapsedSections) {
     collapsedSections = new Set(JSON.parse(storedCollapsedSections));
   }
-  
+
   // savedの状態も初期化
   savedCollapsedTasks = new Set(collapsedTasks);
   savedCollapsedSections = new Set(collapsedSections);
@@ -68,8 +68,14 @@ function loadCollapsedState() {
 
 // 折りたたみ状態をローカルストレージに保存
 function saveCollapsedState() {
-  localStorage.setItem(COLLAPSED_TASKS_KEY, JSON.stringify([...collapsedTasks]));
-  localStorage.setItem(COLLAPSED_SECTIONS_KEY, JSON.stringify([...collapsedSections]));
+  localStorage.setItem(
+    COLLAPSED_TASKS_KEY,
+    JSON.stringify([...collapsedTasks])
+  );
+  localStorage.setItem(
+    COLLAPSED_SECTIONS_KEY,
+    JSON.stringify([...collapsedSections])
+  );
 }
 
 // フィルタータブをレンダリング
