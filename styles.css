@@ -109,6 +109,12 @@ body {
   gap: 8px;
 }
 
+.filter-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .search-btn {
   padding: 4px 8px;
   background: transparent;
