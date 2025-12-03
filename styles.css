@@ -619,17 +619,16 @@ body {
 }
 
 /* セクションドラッグ＆ドロップ */
-.section[draggable="true"] {
+.section-header[draggable="true"] {
   cursor: grab;
 }
 
-.section[draggable="true"] .section-header {
-  cursor: grab;
+.section-header[draggable="true"]:active {
+  cursor: grabbing;
 }
 
 .section.section-dragging {
   opacity: 0.7;
-  cursor: grabbing;
 }
 
 .section.section-dragging .section-header {

@@ -693,8 +693,8 @@ function renderSections() {
       const isCollapsed = collapsedSections.has(section.id);
 
       return `
-        <div class="section" data-section-id="${section.id}" draggable="true">
-          <div class="section-header" onclick="toggleSectionCollapse(${
+        <div class="section" data-section-id="${section.id}">
+          <div class="section-header" draggable="true" onclick="toggleSectionCollapse(${
             section.id
           })">
             <button class="section-collapse-btn ${
@@ -1643,6 +1643,10 @@ function setupSectionDragAndDrop() {
     // タスクのドラッグの場合は無視
     if (e.target.closest(".task-row-wrapper")) return;
 
+    // セクションヘッダーからのドラッグのみ許可
+    const sectionHeader = e.target.closest(".section-header");
+    if (!sectionHeader) return;
+
     const section = e.target.closest(".section");
     if (!section) return;
 
@@ -1662,6 +1666,7 @@ function setupSectionDragAndDrop() {
   container.addEventListener("dragend", (e) => {
     // タスクのドラッグの場合は無視
     if (e.target.closest(".task-row-wrapper")) return;
+    if (e.target.closest(".task-name")) return;
 
     const section = e.target.closest(".section");
     if (section) {
