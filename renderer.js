@@ -1643,12 +1643,10 @@ function setupSectionDragAndDrop() {
     e.dataTransfer.effectAllowed = "move";
     e.dataTransfer.setData("text/plain", draggingSectionId);
 
-    // ドラッグ中は他のセクションを折りたたんで見やすくする
+    // ドラッグ中はすべてのセクションを折りたたんで見やすくする
     setTimeout(() => {
       document.querySelectorAll(".section").forEach((s) => {
-        if (parseInt(s.dataset.sectionId) !== draggingSectionId) {
-          s.classList.add("section-drag-collapsed");
-        }
+        s.classList.add("section-drag-collapsed");
       });
     }, 0);
   });
