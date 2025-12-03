@@ -189,13 +189,15 @@ body {
   display: flex;
   align-items: center;
   gap: 2px;
-  max-width: 500px;
+  flex: 1;
+  min-width: 0;
 }
 
 .filter-tabs-container {
   flex: 1;
   overflow: hidden;
   position: relative;
+  min-width: 0;
 }
 
 .filter-scroll-btn {
@@ -208,11 +210,15 @@ body {
   color: var(--text-muted);
   cursor: pointer;
   font-size: 10px;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   transition: all 0.2s;
   flex-shrink: 0;
+}
+
+.filter-scroll-btn.visible {
+  display: flex;
 }
 
 .filter-scroll-btn:hover {

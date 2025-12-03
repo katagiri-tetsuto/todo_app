@@ -1290,6 +1290,7 @@ function scrollFilterTabs(direction) {
 
 // スクロールボタンの有効/無効を更新
 function updateFilterScrollButtons() {
+  const wrapper = document.querySelector(".filter-tabs-wrapper");
   const container = document.querySelector(".filter-tabs-container");
   const filterTabs = document.querySelector(".filter-tabs");
   const leftBtn = document.querySelector(".filter-scroll-left");
@@ -1297,13 +1298,54 @@ function updateFilterScrollButtons() {
 
   if (!container || !filterTabs || !leftBtn || !rightBtn) return;
 
+  // 右矢印ボタンの位置を基準にラッパーの幅を計算
+  const filterBar = document.querySelector(".filter-bar");
+  const filterLeft = document.querySelector(".filter-left");
+
+  if (filterBar && filterLeft && rightBtn) {
+    const rightBtnRect = rightBtn.getBoundingClientRect();
+    const filterLeftRect = filterLeft.getBoundingClientRect();
+    const searchContainer = document.querySelector(".search-container");
+    const searchContainerWidth = searchContainer
+      ? searchContainer.offsetWidth
+      : 0;
+
+    // 左矢印ボタンから右矢印ボタンまでの利用可能な幅を計算
+    const availableWidth =
+      rightBtnRect.left - filterLeftRect.left - searchContainerWidth - 30; // 30はギャップ分
+
+    if (availableWidth > 0 && wrapper) {
+      wrapper.style.maxWidth = `${availableWidth}px`;
+    }
+  }
+
   const containerWidth = container.offsetWidth;
   const tabsWidth = filterTabs.scrollWidth;
   const maxScroll = Math.max(0, tabsWidth - containerWidth);
 
+  // スクロールが必要かどうかを判定
+  const needsScroll = tabsWidth > containerWidth;
+
+  // スクロールが必要な場合のみボタンを表示
+  if (needsScroll) {
+    leftBtn.classList.add("visible");
+    rightBtn.classList.add("visible");
+  } else {
+    leftBtn.classList.remove("visible");
+    rightBtn.classList.remove("visible");
+    // スクロールが不要になった場合は位置をリセット
+    filterTabsScrollPosition = 0;
+    filterTabs.style.transform = "translateX(0)";
+  }
+
   leftBtn.disabled = filterTabsScrollPosition <= 0;
   rightBtn.disabled = filterTabsScrollPosition >= maxScroll;
 }
+
+// ウィンドウリサイズ時にラッパーサイズを再計算
+window.addEventListener("resize", () => {
+  updateFilterScrollButtons();
+});
 
 // アプリを初期化
 init();
