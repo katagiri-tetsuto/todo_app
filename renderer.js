@@ -40,6 +40,16 @@ let savedCollapsedSections = new Set();
 // 検索キーワード
 let searchKeyword = "";
 
+// フィルター状態
+let activeFilters = {
+  dueDate: new Set(),
+  priority: new Set(),
+  progress: new Set(),
+};
+
+// フィルターパネルの展開状態
+let expandedFilterSections = new Set();
+
 // 初期化
 function init() {
   loadSections();
@@ -47,6 +57,7 @@ function init() {
   loadCollapsedState();
   renderFilterTabs();
   renderSections();
+  setupFilterPanelClickOutside();
 }
 
 // 折りたたみ状態をローカルストレージから読み込み
@@ -784,6 +795,23 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
     });
   }
 
+  // 詳細フィルターを適用
+  const hasActiveFilters =
+    activeFilters.dueDate.size > 0 ||
+    activeFilters.priority.size > 0 ||
+    activeFilters.progress.size > 0;
+  if (hasActiveFilters) {
+    visibleTasks = visibleTasks.filter((task) => {
+      // 自分自身がマッチ
+      if (matchesFilters(task)) return true;
+      // 子孫がマッチ（親タスクを表示するため）
+      if (taskOrDescendantsMatchFilters(task.id)) return true;
+      // 祖先がマッチ（子タスクを表示するため）
+      if (anyAncestorMatchesFilters(task)) return true;
+      return false;
+    });
+  }
+
   // 親タスクまでの行数を計算する関数
   function getRowsToParent(task, index) {
     if (!task.parentId) return 0;
@@ -1372,6 +1400,205 @@ function updateFilterScrollButtons() {
 window.addEventListener("resize", () => {
   updateFilterScrollButtons();
 });
+
+// フィルターパネルの表示/非表示を切り替え
+function toggleFilterPanel() {
+  const panel = document.getElementById("filterPanel");
+  const button = document.querySelector(".filter-dropdown");
+
+  if (panel.classList.contains("visible")) {
+    panel.classList.remove("visible");
+    button.classList.remove("active");
+  } else {
+    panel.classList.add("visible");
+    button.classList.add("active");
+  }
+}
+
+// フィルターパネル外クリックで閉じる
+function setupFilterPanelClickOutside() {
+  document.addEventListener("click", (e) => {
+    const panel = document.getElementById("filterPanel");
+    const container = document.querySelector(".filter-panel-container");
+
+    if (panel && container && !container.contains(e.target)) {
+      panel.classList.remove("visible");
+      document.querySelector(".filter-dropdown")?.classList.remove("active");
+    }
+  });
+}
+
+// フィルターセクションの展開/折りたたみ
+function toggleFilterSection(sectionName) {
+  const options = document.getElementById(`${sectionName}Options`);
+  const arrow = document.getElementById(`${sectionName}Arrow`);
+
+  if (expandedFilterSections.has(sectionName)) {
+    expandedFilterSections.delete(sectionName);
+    options.classList.remove("visible");
+    arrow.classList.remove("expanded");
+  } else {
+    expandedFilterSections.add(sectionName);
+    options.classList.add("visible");
+    arrow.classList.add("expanded");
+  }
+}
+
+// フィルター更新
+function updateFilter(filterType, value, checked) {
+  if (checked) {
+    activeFilters[filterType].add(value);
+  } else {
+    activeFilters[filterType].delete(value);
+  }
+
+  updateFilterCounts();
+  renderSections();
+}
+
+// フィルターカウントの更新
+function updateFilterCounts() {
+  const totalCount =
+    activeFilters.dueDate.size +
+    activeFilters.priority.size +
+    activeFilters.progress.size;
+
+  // メインボタンのカウント
+  const filterCountEl = document.getElementById("filterCount");
+  if (filterCountEl) {
+    filterCountEl.textContent = totalCount > 0 ? `(${totalCount})` : "";
+  }
+
+  // 各セクションのカウント
+  const dueDateCount = document.getElementById("dueDateFilterCount");
+  if (dueDateCount) {
+    dueDateCount.textContent =
+      activeFilters.dueDate.size > 0 ? `(${activeFilters.dueDate.size})` : "";
+  }
+
+  const priorityCount = document.getElementById("priorityFilterCount");
+  if (priorityCount) {
+    priorityCount.textContent =
+      activeFilters.priority.size > 0 ? `(${activeFilters.priority.size})` : "";
+  }
+
+  const progressCount = document.getElementById("progressFilterCount");
+  if (progressCount) {
+    progressCount.textContent =
+      activeFilters.progress.size > 0 ? `(${activeFilters.progress.size})` : "";
+  }
+}
+
+// すべてのフィルターをクリア
+function clearAllFilters() {
+  activeFilters.dueDate.clear();
+  activeFilters.priority.clear();
+  activeFilters.progress.clear();
+
+  // チェックボックスをすべてオフに
+  document
+    .querySelectorAll(".filter-panel input[type='checkbox']")
+    .forEach((cb) => {
+      cb.checked = false;
+    });
+
+  updateFilterCounts();
+  renderSections();
+}
+
+// タスクがフィルター条件に一致するかチェック
+function matchesFilters(task) {
+  // フィルターが設定されていない場合はすべて表示
+  if (
+    activeFilters.dueDate.size === 0 &&
+    activeFilters.priority.size === 0 &&
+    activeFilters.progress.size === 0
+  ) {
+    return true;
+  }
+
+  let matchesDueDate = activeFilters.dueDate.size === 0;
+  let matchesPriority = activeFilters.priority.size === 0;
+  let matchesProgress = activeFilters.progress.size === 0;
+
+  // 期限フィルターチェック
+  if (activeFilters.dueDate.size > 0) {
+    const dueDateCategory = getDueDateCategory(task.dueDate);
+    matchesDueDate = activeFilters.dueDate.has(dueDateCategory);
+  }
+
+  // 優先度フィルターチェック
+  if (activeFilters.priority.size > 0) {
+    matchesPriority = activeFilters.priority.has(task.priority);
+  }
+
+  // 進捗フィルターチェック
+  if (activeFilters.progress.size > 0) {
+    const progressCategory = getProgressCategory(task.progress);
+    matchesProgress = activeFilters.progress.has(progressCategory);
+  }
+
+  return matchesDueDate && matchesPriority && matchesProgress;
+}
+
+// 期限のカテゴリを取得
+function getDueDateCategory(dueDate) {
+  if (!dueDate) return "noDueDate";
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const endOfWeek = new Date(today);
+  const dayOfWeek = today.getDay();
+  const daysUntilSunday = dayOfWeek === 0 ? 0 : 7 - dayOfWeek;
+  endOfWeek.setDate(endOfWeek.getDate() + daysUntilSunday);
+
+  const startOfNextWeek = new Date(endOfWeek);
+  startOfNextWeek.setDate(startOfNextWeek.getDate() + 1);
+
+  const endOfNextWeek = new Date(startOfNextWeek);
+  endOfNextWeek.setDate(endOfNextWeek.getDate() + 6);
+
+  const dueDateObj = new Date(dueDate.replace(/\//g, "-"));
+  dueDateObj.setHours(0, 0, 0, 0);
+
+  if (dueDateObj < today) return "overdue";
+  if (dueDateObj.getTime() === today.getTime()) return "today";
+  if (dueDateObj.getTime() === tomorrow.getTime()) return "tomorrow";
+  if (dueDateObj <= endOfWeek) return "thisWeek";
+  if (dueDateObj >= startOfNextWeek && dueDateObj <= endOfNextWeek)
+    return "nextWeek";
+  return "future";
+}
+
+// 進捗のカテゴリを取得
+function getProgressCategory(progress) {
+  if (progress === 0) return "notStarted";
+  if (progress === 100) return "completed";
+  return "inProgress";
+}
+
+// タスクまたはその子孫がフィルターにマッチするかチェック
+function taskOrDescendantsMatchFilters(taskId) {
+  const children = tasks.filter((t) => t.parentId === taskId);
+  for (const child of children) {
+    if (matchesFilters(child)) return true;
+    if (taskOrDescendantsMatchFilters(child.id)) return true;
+  }
+  return false;
+}
+
+// 祖先のいずれかがフィルターにマッチするかチェック
+function anyAncestorMatchesFilters(task) {
+  if (!task.parentId) return false;
+  const parent = tasks.find((t) => t.id === task.parentId);
+  if (!parent) return false;
+  if (matchesFilters(parent)) return true;
+  return anyAncestorMatchesFilters(parent);
+}
 
 // アプリを初期化
 init();

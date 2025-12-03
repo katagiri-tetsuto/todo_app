@@ -76,7 +76,197 @@
             <button class="add-section-btn" onclick="addNewSection()">
               ＋ セクションを追加
             </button>
-            <button class="filter-dropdown">フィルター (2)</button>
+            <div class="filter-panel-container">
+              <button class="filter-dropdown" onclick="toggleFilterPanel()">
+                <span class="filter-icon">≡</span>
+                フィルター <span id="filterCount"></span>
+                <span class="filter-arrow">▼</span>
+              </button>
+              <div class="filter-panel" id="filterPanel">
+                <div class="filter-panel-header">
+                  <span class="filter-panel-title">フィルター</span>
+                  <button class="filter-clear-btn" onclick="clearAllFilters()">
+                    すべてクリア
+                  </button>
+                </div>
+                <div class="filter-panel-content">
+                  <!-- 期限フィルター -->
+                  <div class="filter-section">
+                    <button
+                      class="filter-section-header"
+                      onclick="toggleFilterSection('dueDate')"
+                    >
+                      <span class="filter-section-icon">📅</span>
+                      <span class="filter-section-name">期限</span>
+                      <span
+                        class="filter-section-count"
+                        id="dueDateFilterCount"
+                      ></span>
+                      <span class="filter-section-arrow" id="dueDateArrow"
+                        >›</span
+                      >
+                    </button>
+                    <div class="filter-section-options" id="dueDateOptions">
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="overdue"
+                          onchange="updateFilter('dueDate', 'overdue', this.checked)"
+                        />
+                        <span class="filter-option-icon">⚠</span>
+                        <span>遅延</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="today"
+                          onchange="updateFilter('dueDate', 'today', this.checked)"
+                        />
+                        <span class="filter-option-icon">📆</span>
+                        <span>今日</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="tomorrow"
+                          onchange="updateFilter('dueDate', 'tomorrow', this.checked)"
+                        />
+                        <span class="filter-option-icon">📅</span>
+                        <span>明日</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="thisWeek"
+                          onchange="updateFilter('dueDate', 'thisWeek', this.checked)"
+                        />
+                        <span class="filter-option-icon">📋</span>
+                        <span>今週</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="nextWeek"
+                          onchange="updateFilter('dueDate', 'nextWeek', this.checked)"
+                        />
+                        <span class="filter-option-icon">📑</span>
+                        <span>来週</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="future"
+                          onchange="updateFilter('dueDate', 'future', this.checked)"
+                        />
+                        <span class="filter-option-icon">📆</span>
+                        <span>今後</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="noDueDate"
+                          onchange="updateFilter('dueDate', 'noDueDate', this.checked)"
+                        />
+                        <span class="filter-option-icon">📭</span>
+                        <span>日付なし</span>
+                      </label>
+                    </div>
+                  </div>
+                  <!-- 優先度フィルター -->
+                  <div class="filter-section">
+                    <button
+                      class="filter-section-header"
+                      onclick="toggleFilterSection('priority')"
+                    >
+                      <span class="filter-section-icon">❗</span>
+                      <span class="filter-section-name">優先度</span>
+                      <span
+                        class="filter-section-count"
+                        id="priorityFilterCount"
+                      ></span>
+                      <span class="filter-section-arrow" id="priorityArrow"
+                        >›</span
+                      >
+                    </button>
+                    <div class="filter-section-options" id="priorityOptions">
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="high"
+                          onchange="updateFilter('priority', 'high', this.checked)"
+                        />
+                        <span class="priority-dot high"></span>
+                        <span>重要</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="medium"
+                          onchange="updateFilter('priority', 'medium', this.checked)"
+                        />
+                        <span class="priority-dot medium"></span>
+                        <span>中</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="low"
+                          onchange="updateFilter('priority', 'low', this.checked)"
+                        />
+                        <span class="priority-dot low"></span>
+                        <span>低</span>
+                      </label>
+                    </div>
+                  </div>
+                  <!-- 進捗フィルター -->
+                  <div class="filter-section">
+                    <button
+                      class="filter-section-header"
+                      onclick="toggleFilterSection('progress')"
+                    >
+                      <span class="filter-section-icon">○</span>
+                      <span class="filter-section-name">進捗</span>
+                      <span
+                        class="filter-section-count"
+                        id="progressFilterCount"
+                      ></span>
+                      <span class="filter-section-arrow" id="progressArrow"
+                        >›</span
+                      >
+                    </button>
+                    <div class="filter-section-options" id="progressOptions">
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="notStarted"
+                          onchange="updateFilter('progress', 'notStarted', this.checked)"
+                        />
+                        <span class="progress-icon not-started">○</span>
+                        <span>未着手</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="inProgress"
+                          onchange="updateFilter('progress', 'inProgress', this.checked)"
+                        />
+                        <span class="progress-icon in-progress">◐</span>
+                        <span>進行中</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="completed"
+                          onchange="updateFilter('progress', 'completed', this.checked)"
+                        />
+                        <span class="progress-icon completed">●</span>
+                        <span>完了</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
