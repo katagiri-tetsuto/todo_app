@@ -1,6 +1,8 @@
 // ローカルストレージのキー
 const STORAGE_KEY = "tasks";
 const SECTIONS_STORAGE_KEY = "sections";
+const COLLAPSED_TASKS_KEY = "collapsedTasks";
+const COLLAPSED_SECTIONS_KEY = "collapsedSections";
 
 // DOM要素
 const sectionsContainer = document.getElementById("sectionsContainer");
@@ -42,8 +44,32 @@ let searchKeyword = "";
 function init() {
   loadSections();
   loadTasks();
+  loadCollapsedState();
   renderFilterTabs();
   renderSections();
+}
+
+// 折りたたみ状態をローカルストレージから読み込み
+function loadCollapsedState() {
+  const storedCollapsedTasks = localStorage.getItem(COLLAPSED_TASKS_KEY);
+  if (storedCollapsedTasks) {
+    collapsedTasks = new Set(JSON.parse(storedCollapsedTasks));
+  }
+  
+  const storedCollapsedSections = localStorage.getItem(COLLAPSED_SECTIONS_KEY);
+  if (storedCollapsedSections) {
+    collapsedSections = new Set(JSON.parse(storedCollapsedSections));
+  }
+  
+  // savedの状態も初期化
+  savedCollapsedTasks = new Set(collapsedTasks);
+  savedCollapsedSections = new Set(collapsedSections);
+}
+
+// 折りたたみ状態をローカルストレージに保存
+function saveCollapsedState() {
+  localStorage.setItem(COLLAPSED_TASKS_KEY, JSON.stringify([...collapsedTasks]));
+  localStorage.setItem(COLLAPSED_SECTIONS_KEY, JSON.stringify([...collapsedSections]));
 }
 
 // フィルタータブをレンダリング
@@ -404,6 +430,7 @@ function toggleCollapse(taskId) {
   } else {
     collapsedTasks.add(taskId);
   }
+  saveCollapsedState();
   renderSections();
 }
 
@@ -576,6 +603,7 @@ function toggleSectionCollapse(sectionId) {
   } else {
     collapsedSections.add(sectionId);
   }
+  saveCollapsedState();
   renderSections();
 }
 
