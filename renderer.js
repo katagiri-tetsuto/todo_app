@@ -22,7 +22,8 @@ let sections = [];
 
 // 優先度の定義
 const PRIORITIES = {
-  high: { label: "重要", dot: "high" },
+  urgent: { label: "緊急", dot: "urgent" },
+  high: { label: "高", dot: "high" },
   medium: { label: "中", dot: "medium" },
   low: { label: "低", dot: "low" },
 };
@@ -1032,9 +1033,12 @@ function startInlineEdit(cell) {
     select.className = "inline-select";
     select.innerHTML = `
       <option value="" ${!task.priority ? "selected" : ""}>-</option>
+      <option value="urgent" ${
+        task.priority === "urgent" ? "selected" : ""
+      }>緊急</option>
       <option value="high" ${
         task.priority === "high" ? "selected" : ""
-      }>重要</option>
+      }>高</option>
       <option value="medium" ${
         task.priority === "medium" ? "selected" : ""
       }>中</option>

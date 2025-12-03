@@ -192,11 +192,20 @@
                       <label class="filter-option">
                         <input
                           type="checkbox"
+                          value="urgent"
+                          onchange="updateFilter('priority', 'urgent', this.checked)"
+                        />
+                        <span class="priority-dot urgent"></span>
+                        <span>緊急</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
                           value="high"
                           onchange="updateFilter('priority', 'high', this.checked)"
                         />
                         <span class="priority-dot high"></span>
-                        <span>重要</span>
+                        <span>高</span>
                       </label>
                       <label class="filter-option">
                         <input

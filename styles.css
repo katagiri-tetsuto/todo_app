@@ -14,9 +14,12 @@
   --text-muted: #808080;
   --accent-blue: #4fc3f7;
   --accent-purple: #7c4dff;
+  --accent-green: #4caf50;
   --border-color: #3e3e42;
+  --priority-urgent: #d500f9;
   --priority-high: #f44336;
   --priority-medium: #ff9800;
+  --priority-low: #808080;
   --due-overdue: #d32f2f;
   --due-soon: #f57c00;
 }
@@ -922,6 +925,10 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+}
+
+.priority-dot.urgent {
+  background: var(--priority-urgent, #ff1744);
 }
 
 .priority-dot.high {
