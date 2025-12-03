@@ -1298,27 +1298,6 @@ function updateFilterScrollButtons() {
 
   if (!container || !filterTabs || !leftBtn || !rightBtn) return;
 
-  // 右矢印ボタンの位置を基準にラッパーの幅を計算
-  const filterBar = document.querySelector(".filter-bar");
-  const filterLeft = document.querySelector(".filter-left");
-
-  if (filterBar && filterLeft && rightBtn) {
-    const rightBtnRect = rightBtn.getBoundingClientRect();
-    const filterLeftRect = filterLeft.getBoundingClientRect();
-    const searchContainer = document.querySelector(".search-container");
-    const searchContainerWidth = searchContainer
-      ? searchContainer.offsetWidth
-      : 0;
-
-    // 左矢印ボタンから右矢印ボタンまでの利用可能な幅を計算
-    const availableWidth =
-      rightBtnRect.left - filterLeftRect.left - searchContainerWidth - 30; // 30はギャップ分
-
-    if (availableWidth > 0 && wrapper) {
-      wrapper.style.maxWidth = `${availableWidth}px`;
-    }
-  }
-
   const containerWidth = container.offsetWidth;
   const tabsWidth = filterTabs.scrollWidth;
   const maxScroll = Math.max(0, tabsWidth - containerWidth);
