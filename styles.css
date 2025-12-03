@@ -1560,38 +1560,38 @@ body {
 .calendar-picker {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   z-index: 10000;
-  width: 300px;
+  width: 220px;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 11px;
 }
 
 .calendar-header-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
+  padding: 6px 10px;
   border-bottom: 1px solid var(--border-color);
 }
 
 .calendar-start-label {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 10px;
 }
 
 .calendar-selected-date {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .selected-date-text {
   background: var(--bg-tertiary);
-  padding: 4px 12px;
-  border-radius: 16px;
-  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
   border: 1px solid var(--border-color);
 }
 
@@ -1600,8 +1600,8 @@ body {
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 16px;
-  padding: 0 4px;
+  font-size: 12px;
+  padding: 0 2px;
 }
 
 .calendar-selected-date .clear-date-btn:hover {
@@ -1612,7 +1612,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
+  padding: 6px 10px;
 }
 
 .calendar-nav-btn {
@@ -1620,8 +1620,8 @@ body {
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 16px;
-  padding: 4px 8px;
+  font-size: 12px;
+  padding: 2px 6px;
   border-radius: 4px;
 }
 
@@ -1631,7 +1631,7 @@ body {
 }
 
 .calendar-month-year {
-  font-size: 14px;
+  font-size: 11px;
   font-weight: 500;
 }
 
@@ -1639,31 +1639,32 @@ body {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
-  padding: 0 12px;
+  padding: 0 6px;
   color: var(--text-secondary);
-  font-size: 12px;
-  margin-bottom: 4px;
+  font-size: 9px;
+  margin-bottom: 2px;
 }
 
 .calendar-weekdays div {
-  padding: 4px 0;
+  padding: 2px 0;
 }
 
 .calendar-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  padding: 0 12px 12px;
-  gap: 2px;
+  padding: 0 6px 6px;
+  gap: 1px;
 }
 
 .calendar-day {
-  aspect-ratio: 1;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 10px;
   transition: background 0.15s;
 }
 
@@ -1693,7 +1694,7 @@ body {
 }
 
 .calendar-recurrence {
-  padding: 12px 16px;
+  padding: 6px 10px;
   border-top: 1px solid var(--border-color);
 }
 
@@ -1704,7 +1705,7 @@ body {
 }
 
 .recurrence-header span {
-  font-size: 13px;
+  font-size: 10px;
   color: var(--text-secondary);
 }
 
@@ -1712,16 +1713,16 @@ body {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   border-radius: 4px;
-  padding: 4px 8px;
+  padding: 2px 6px;
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: 10px;
   cursor: pointer;
 }
 
 .calendar-footer {
   display: flex;
   justify-content: flex-end;
-  padding: 12px 16px;
+  padding: 6px 10px;
   border-top: 1px solid var(--border-color);
 }
 
@@ -1730,8 +1731,8 @@ body {
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 13px;
-  padding: 4px 8px;
+  font-size: 10px;
+  padding: 2px 6px;
 }
 
 .calendar-clear-btn:hover {
