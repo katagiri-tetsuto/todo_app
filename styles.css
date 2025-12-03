@@ -188,7 +188,7 @@ body {
 .filter-tabs-wrapper {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   max-width: 500px;
 }
 
@@ -199,8 +199,8 @@ body {
 }
 
 .filter-scroll-btn {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   background: transparent;
   border: 1px solid var(--border-color);
