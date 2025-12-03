@@ -1435,3 +1435,45 @@ body {
   position: relative;
   margin-left: 8px;
 }
+
+/* タスクのドラッグ＆ドロップ */
+.task-row-wrapper.task-dragging {
+  opacity: 0.5;
+  background-color: rgba(0, 120, 212, 0.1);
+}
+
+.task-row-wrapper.task-drop-above::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: #0078d4;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.task-row-wrapper.task-drop-below::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: #0078d4;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.task-row-wrapper {
+  position: relative;
+}
+
+.task-row-wrapper[draggable="true"] {
+  cursor: grab;
+}
+
+.task-row-wrapper[draggable="true"]:active {
+  cursor: grabbing;
+}

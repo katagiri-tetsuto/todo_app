@@ -60,6 +60,7 @@ function init() {
   renderSections();
   setupFilterPanelClickOutside();
   setupSectionDragAndDrop();
+  setupTaskDragAndDrop();
 }
 
 // 折りたたみ状態をローカルストレージから読み込み
@@ -850,7 +851,9 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
       return `
         <div class="task-row-wrapper" data-id="${
           task.id
-        }" data-depth="${taskDepth}">
+        }" data-depth="${taskDepth}" data-parent-id="${
+        task.parentId || ""
+      }" data-section-id="${sectionId}" draggable="true">
           <div class="add-task-above" style="left: ${-2 + taskDepth * 22}px;">
             <button class="add-row-btn" onclick="addTaskAt(${
               task.id
@@ -1751,6 +1754,225 @@ function setupSectionDragAndDrop() {
     renderFilterTabs();
     renderSections();
   });
+}
+
+// タスクドラッグ＆ドロップ
+let draggingTaskId = null;
+let draggingTaskParentId = null;
+let draggingTaskSectionId = null;
+
+function setupTaskDragAndDrop() {
+  const container = document.getElementById("sectionsContainer");
+  if (!container) return;
+
+  container.addEventListener(
+    "dragstart",
+    (e) => {
+      const taskWrapper = e.target.closest(".task-row-wrapper");
+      if (!taskWrapper) return;
+
+      // セクションのドラッグと区別
+      if (e.target.closest(".section") && !taskWrapper) return;
+
+      e.stopPropagation();
+
+      draggingTaskId = parseInt(taskWrapper.dataset.id);
+      draggingTaskParentId = taskWrapper.dataset.parentId
+        ? parseInt(taskWrapper.dataset.parentId)
+        : null;
+      draggingTaskSectionId = parseInt(taskWrapper.dataset.sectionId);
+
+      taskWrapper.classList.add("task-dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("application/task", draggingTaskId);
+
+      // 同じ階層のタスクのみハイライト
+      setTimeout(() => {
+        document.querySelectorAll(".task-row-wrapper").forEach((tw) => {
+          const twParentId = tw.dataset.parentId
+            ? parseInt(tw.dataset.parentId)
+            : null;
+          const twSectionId = parseInt(tw.dataset.sectionId);
+
+          // 同じ親と同じセクションのタスクのみドロップ可能
+          if (
+            twParentId === draggingTaskParentId &&
+            twSectionId === draggingTaskSectionId
+          ) {
+            tw.classList.add("task-drop-eligible");
+          } else {
+            tw.classList.add("task-drop-ineligible");
+          }
+        });
+      }, 0);
+    },
+    true
+  );
+
+  container.addEventListener(
+    "dragend",
+    (e) => {
+      const taskWrapper = e.target.closest(".task-row-wrapper");
+      if (!taskWrapper) return;
+
+      taskWrapper.classList.remove("task-dragging");
+
+      // すべてのドラッグスタイルを解除
+      document.querySelectorAll(".task-row-wrapper").forEach((tw) => {
+        tw.classList.remove(
+          "task-dragging",
+          "task-drop-eligible",
+          "task-drop-ineligible",
+          "task-drop-target",
+          "task-drop-above",
+          "task-drop-below"
+        );
+      });
+
+      draggingTaskId = null;
+      draggingTaskParentId = null;
+      draggingTaskSectionId = null;
+    },
+    true
+  );
+
+  container.addEventListener(
+    "dragover",
+    (e) => {
+      const taskWrapper = e.target.closest(".task-row-wrapper");
+      if (!taskWrapper) return;
+
+      // 同じ階層かチェック
+      const twParentId = taskWrapper.dataset.parentId
+        ? parseInt(taskWrapper.dataset.parentId)
+        : null;
+      const twSectionId = parseInt(taskWrapper.dataset.sectionId);
+
+      if (
+        twParentId !== draggingTaskParentId ||
+        twSectionId !== draggingTaskSectionId
+      )
+        return;
+
+      const taskId = parseInt(taskWrapper.dataset.id);
+      if (taskId === draggingTaskId) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = "move";
+
+      // ドロップ位置を計算
+      const rect = taskWrapper.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      const isAbove = e.clientY < midY;
+
+      // 他のタスクのドロップスタイルを解除
+      document.querySelectorAll(".task-row-wrapper").forEach((tw) => {
+        if (tw !== taskWrapper) {
+          tw.classList.remove(
+            "task-drop-target",
+            "task-drop-above",
+            "task-drop-below"
+          );
+        }
+      });
+
+      taskWrapper.classList.add("task-drop-target");
+      taskWrapper.classList.toggle("task-drop-above", isAbove);
+      taskWrapper.classList.toggle("task-drop-below", !isAbove);
+    },
+    true
+  );
+
+  container.addEventListener(
+    "dragleave",
+    (e) => {
+      const taskWrapper = e.target.closest(".task-row-wrapper");
+      if (taskWrapper && !taskWrapper.contains(e.relatedTarget)) {
+        taskWrapper.classList.remove(
+          "task-drop-target",
+          "task-drop-above",
+          "task-drop-below"
+        );
+      }
+    },
+    true
+  );
+
+  container.addEventListener(
+    "drop",
+    (e) => {
+      const taskWrapper = e.target.closest(".task-row-wrapper");
+      if (!taskWrapper) return;
+
+      // 同じ階層かチェック
+      const twParentId = taskWrapper.dataset.parentId
+        ? parseInt(taskWrapper.dataset.parentId)
+        : null;
+      const twSectionId = parseInt(taskWrapper.dataset.sectionId);
+
+      if (
+        twParentId !== draggingTaskParentId ||
+        twSectionId !== draggingTaskSectionId
+      )
+        return;
+
+      const targetTaskId = parseInt(taskWrapper.dataset.id);
+      if (targetTaskId === draggingTaskId) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      // ドロップ位置を計算
+      const rect = taskWrapper.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      const isAbove = e.clientY < midY;
+
+      // 同じ階層のタスクを取得して並び順を変更
+      const siblingTasks = tasks.filter(
+        (t) =>
+          t.sectionId === draggingTaskSectionId &&
+          (t.parentId === draggingTaskParentId ||
+            (!t.parentId && !draggingTaskParentId))
+      );
+
+      const dragTask = tasks.find((t) => t.id === draggingTaskId);
+      const targetTask = tasks.find((t) => t.id === targetTaskId);
+
+      if (!dragTask || !targetTask) return;
+
+      // タスクの順序を更新（orderプロパティを使用）
+      // まず同じ階層のタスクにorderを設定
+      siblingTasks.forEach((t, i) => {
+        t.order = i;
+      });
+
+      const dragIndex = siblingTasks.findIndex((t) => t.id === draggingTaskId);
+      const targetIndex = siblingTasks.findIndex((t) => t.id === targetTaskId);
+
+      if (dragIndex === -1 || targetIndex === -1) return;
+
+      // 新しい順序を計算
+      let newOrder;
+      if (isAbove) {
+        newOrder = targetTask.order - 0.5;
+      } else {
+        newOrder = targetTask.order + 0.5;
+      }
+      dragTask.order = newOrder;
+
+      // orderを正規化
+      siblingTasks.sort((a, b) => a.order - b.order);
+      siblingTasks.forEach((t, i) => {
+        t.order = i;
+      });
+
+      // 保存して再レンダリング
+      saveTasks();
+      renderSections();
+    },
+    true
+  );
 }
 
 // アプリを初期化
