@@ -1180,6 +1180,10 @@ function toggleSearch() {
     searchBox.classList.add("visible");
     searchBtn.classList.add("active");
     searchInput.focus();
+    // 検索窓展開後にスクロールボタンの状態を更新
+    setTimeout(() => {
+      updateFilterScrollButtons();
+    }, 50);
   }
 }
 
@@ -1191,6 +1195,10 @@ function closeSearch() {
   searchBox.classList.remove("visible");
   searchBtn.classList.remove("active");
   clearSearch();
+  // 検索窓を閉じた後にスクロールボタンの状態を更新
+  setTimeout(() => {
+    updateFilterScrollButtons();
+  }, 50);
 }
 
 // 検索ボックス外クリックで閉じる
