@@ -1172,15 +1172,35 @@ function toggleSearch() {
   const searchInput = document.getElementById("searchInput");
 
   if (searchBox.classList.contains("visible")) {
-    searchBox.classList.remove("visible");
-    searchBtn.classList.remove("active");
-    clearSearch();
+    closeSearch();
   } else {
     searchBox.classList.add("visible");
     searchBtn.classList.add("active");
     searchInput.focus();
   }
 }
+
+// 検索ボックスを閉じる
+function closeSearch() {
+  const searchBox = document.getElementById("searchBox");
+  const searchBtn = document.querySelector(".search-btn");
+
+  searchBox.classList.remove("visible");
+  searchBtn.classList.remove("active");
+  clearSearch();
+}
+
+// 検索ボックス外クリックで閉じる
+document.addEventListener("click", (e) => {
+  const searchContainer = document.querySelector(".search-container");
+  const searchBox = document.getElementById("searchBox");
+
+  if (searchBox && searchBox.classList.contains("visible")) {
+    if (!searchContainer.contains(e.target)) {
+      closeSearch();
+    }
+  }
+});
 
 // 検索処理
 function handleSearch(keyword) {
