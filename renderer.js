@@ -35,6 +35,9 @@ let collapsedSections = new Set();
 let savedCollapsedTasks = new Set();
 let savedCollapsedSections = new Set();
 
+// 検索キーワード
+let searchKeyword = "";
+
 // 初期化
 function init() {
   loadSections();
@@ -726,10 +729,23 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
   const sortedTasks = sortTasksHierarchically(allSectionTasks);
 
   // 折りたたまれた親タスクのサブタスクをフィルタリング
-  const visibleTasks = sortedTasks.filter((task) => {
+  let visibleTasks = sortedTasks.filter((task) => {
     if (!task.parentId) return true;
     return !isAncestorCollapsed(task);
   });
+
+  // 検索フィルタを適用
+  if (searchKeyword) {
+    visibleTasks = visibleTasks.filter((task) => {
+      // 自分自身がマッチ
+      if (taskMatchesSearch(task)) return true;
+      // 子孫がマッチ（親タスクを表示するため）
+      if (taskOrDescendantsMatchSearch(task.id)) return true;
+      // 祖先がマッチ（子タスクを表示するため）
+      if (anyAncestorMatchesSearch(task)) return true;
+      return false;
+    });
+  }
 
   // 親タスクまでの行数を計算する関数
   function getRowsToParent(task, index) {
@@ -1147,6 +1163,75 @@ function updateProgressDisplay(slider) {
   // スライダーの塗りつぶしを更新
   const percentage = slider.value;
   slider.style.background = `linear-gradient(to right, var(--accent-purple) ${percentage}%, var(--bg-tertiary) ${percentage}%)`;
+}
+
+// 検索ボックスの表示/非表示を切り替え
+function toggleSearch() {
+  const searchBox = document.getElementById("searchBox");
+  const searchBtn = document.querySelector(".search-btn");
+  const searchInput = document.getElementById("searchInput");
+
+  if (searchBox.classList.contains("visible")) {
+    searchBox.classList.remove("visible");
+    searchBtn.classList.remove("active");
+    clearSearch();
+  } else {
+    searchBox.classList.add("visible");
+    searchBtn.classList.add("active");
+    searchInput.focus();
+  }
+}
+
+// 検索処理
+function handleSearch(keyword) {
+  searchKeyword = keyword.trim().toLowerCase();
+  renderSections();
+}
+
+// 検索をクリア
+function clearSearch() {
+  const searchInput = document.getElementById("searchInput");
+  searchInput.value = "";
+  searchKeyword = "";
+  renderSections();
+}
+
+// タスクが検索キーワードにマッチするか判定
+function taskMatchesSearch(task) {
+  if (!searchKeyword) return true;
+  return task.name.toLowerCase().includes(searchKeyword);
+}
+
+// タスクまたはその子孫が検索にマッチするか判定
+function taskOrDescendantsMatchSearch(taskId) {
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task) return false;
+
+  // 自分自身がマッチ
+  if (taskMatchesSearch(task)) return true;
+
+  // 子タスクを確認
+  const children = tasks.filter((t) => t.parentId === taskId);
+  for (const child of children) {
+    if (taskOrDescendantsMatchSearch(child.id)) return true;
+  }
+
+  return false;
+}
+
+// タスクの祖先のいずれかが検索にマッチするか判定
+function anyAncestorMatchesSearch(task) {
+  if (!task.parentId) return false;
+
+  let currentParentId = task.parentId;
+  while (currentParentId) {
+    const parent = tasks.find((t) => t.id === currentParentId);
+    if (!parent) break;
+    if (taskMatchesSearch(parent)) return true;
+    currentParentId = parent.parentId;
+  }
+
+  return false;
 }
 
 // アプリを初期化

@@ -34,6 +34,27 @@
             </div>
           </div>
           <div class="filter-right">
+            <div class="search-container">
+              <button class="search-btn" onclick="toggleSearch()" title="検索">
+                🔍
+              </button>
+              <div class="search-box" id="searchBox">
+                <input
+                  type="text"
+                  class="search-input"
+                  id="searchInput"
+                  placeholder="タスク名を検索..."
+                  oninput="handleSearch(this.value)"
+                />
+                <button
+                  class="search-clear-btn"
+                  onclick="clearSearch()"
+                  title="クリア"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
             <button class="add-section-btn" onclick="addNewSection()">
               ＋ セクションを追加
             </button>

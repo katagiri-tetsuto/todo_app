@@ -115,13 +115,77 @@ body {
   gap: 8px;
 }
 
+/* 検索 */
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .search-btn {
+  padding: 4px 8px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.search-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.search-btn.active {
+  background: var(--accent-purple);
+  border-color: var(--accent-purple);
+  color: var(--text-primary);
+}
+
+.search-box {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.search-box.visible {
+  display: flex;
+}
+
+.search-input {
+  width: 200px;
+  padding: 6px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input:focus {
+  border-color: var(--accent-purple);
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-clear-btn {
   padding: 4px 8px;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
   font-size: 14px;
+  transition: color 0.2s;
+}
+
+.search-clear-btn:hover {
+  color: var(--text-primary);
 }
 
 .filter-tabs {
