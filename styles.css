@@ -1446,7 +1446,7 @@ body {
   content: "";
   position: absolute;
   top: 0;
-  left: 0;
+  left: calc(var(--drop-indent, 0) * 22px);
   right: 0;
   height: 3px;
   background-color: #0078d4;
@@ -1458,7 +1458,7 @@ body {
   content: "";
   position: absolute;
   bottom: 0;
-  left: 0;
+  left: calc(var(--drop-indent, 0) * 22px);
   right: 0;
   height: 3px;
   background-color: #0078d4;

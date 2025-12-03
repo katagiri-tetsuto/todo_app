@@ -1818,6 +1818,7 @@ function setupTaskDragAndDrop() {
           "task-drop-above",
           "task-drop-below"
         );
+        tw.style.removeProperty("--drop-indent");
       });
 
       draggingTaskId = null;
@@ -1847,6 +1848,9 @@ function setupTaskDragAndDrop() {
       const midY = rect.top + rect.height / 2;
       const isAbove = e.clientY < midY;
 
+      // ターゲットの深さを取得
+      const targetDepth = parseInt(taskWrapper.dataset.depth) || 0;
+
       // 他のタスクのドロップスタイルを解除
       document.querySelectorAll(".task-row-wrapper").forEach((tw) => {
         if (tw !== taskWrapper) {
@@ -1855,12 +1859,14 @@ function setupTaskDragAndDrop() {
             "task-drop-above",
             "task-drop-below"
           );
+          tw.style.removeProperty("--drop-indent");
         }
       });
 
       taskWrapper.classList.add("task-drop-target");
       taskWrapper.classList.toggle("task-drop-above", isAbove);
       taskWrapper.classList.toggle("task-drop-below", !isAbove);
+      taskWrapper.style.setProperty("--drop-indent", targetDepth);
     },
     true
   );
@@ -1875,6 +1881,7 @@ function setupTaskDragAndDrop() {
           "task-drop-above",
           "task-drop-below"
         );
+        taskWrapper.style.removeProperty("--drop-indent");
       }
     },
     true
