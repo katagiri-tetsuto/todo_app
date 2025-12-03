@@ -96,7 +96,7 @@ body {
 
 /* フィルターバー */
 .filter-bar {
-  padding: 6px 24px;
+  padding: 3px 24px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -244,7 +244,7 @@ body {
 .filter-tab {
   width: 135px;
   min-width: 135px;
-  padding: 6px 14px;
+  padding: 3px 14px;
   background: transparent;
   border: 1px solid var(--border-color);
   border-radius: 16px;
@@ -282,7 +282,7 @@ body {
 /* セクション追加ボタン */
 .add-section-btn {
   width: 150px;
-  padding: 6px 14px;
+  padding: 3px 14px;
   background: transparent;
   border: 1px dashed var(--accent-blue);
   border-radius: 16px;
