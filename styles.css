@@ -943,6 +943,11 @@ body {
   background: var(--text-muted);
 }
 
+.priority-dot.none {
+  background: transparent;
+  border: 1px dashed var(--text-muted);
+}
+
 .task-progress {
   width: 175px;
   font-size: 12px;

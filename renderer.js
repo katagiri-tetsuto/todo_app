@@ -1552,7 +1552,8 @@ function matchesFilters(task) {
 
   // 優先度フィルターチェック
   if (activeFilters.priority.size > 0) {
-    matchesPriority = activeFilters.priority.has(task.priority);
+    const priorityValue = task.priority || "none";
+    matchesPriority = activeFilters.priority.has(priorityValue);
   }
 
   // 進捗フィルターチェック
