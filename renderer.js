@@ -1197,8 +1197,13 @@ function closeSearch() {
 document.addEventListener("click", (e) => {
   const searchContainer = document.querySelector(".search-container");
   const searchBox = document.getElementById("searchBox");
+  const searchInput = document.getElementById("searchInput");
 
   if (searchBox && searchBox.classList.contains("visible")) {
+    // キーワードが入力されている場合は自動折り畳みしない
+    if (searchInput && searchInput.value.trim() !== "") {
+      return;
+    }
     if (!searchContainer.contains(e.target)) {
       closeSearch();
     }
