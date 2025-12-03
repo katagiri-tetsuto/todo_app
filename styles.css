@@ -233,6 +233,7 @@ body {
 
 .filter-tab {
   width: 135px;
+  min-width: 135px;
   padding: 6px 14px;
   background: transparent;
   border: 1px solid var(--border-color);
@@ -245,6 +246,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .filter-tab:hover {
