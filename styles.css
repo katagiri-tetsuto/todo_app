@@ -477,8 +477,16 @@ body {
   color: var(--text-muted);
 }
 
-.progress-icon.in-progress {
+.progress-icon.bochibochi {
+  color: #64b5f6;
+}
+
+.progress-icon.sokosoko {
   color: var(--accent-blue);
+}
+
+.progress-icon.hobobobo {
+  color: #7c4dff;
 }
 
 .progress-icon.completed {

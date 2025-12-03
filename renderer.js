@@ -1601,8 +1601,10 @@ function getDueDateCategory(dueDate) {
 // 進捗のカテゴリを取得
 function getProgressCategory(progress) {
   if (progress === 0) return "notStarted";
-  if (progress === 100) return "completed";
-  return "inProgress";
+  if (progress >= 1 && progress <= 33) return "bochibochi";
+  if (progress >= 34 && progress <= 66) return "sokosoko";
+  if (progress >= 67 && progress <= 99) return "hobobobo";
+  return "completed";
 }
 
 // タスクまたはその子孫がフィルターにマッチするかチェック
