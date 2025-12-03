@@ -252,6 +252,7 @@ function addTask(name, sectionId) {
     id: Date.now(),
     name: name,
     dueDate: "",
+    recurrence: "none",
     priority: "",
     progress: 0,
     link: "",
@@ -271,6 +272,7 @@ function addNewTaskAndEdit(sectionId) {
     id: Date.now(),
     name: "",
     dueDate: "",
+    recurrence: "none",
     priority: "",
     progress: 0,
     link: "",
@@ -298,6 +300,47 @@ function toggleTask(id) {
   const task = tasks.find((t) => t.id === id);
   if (task) {
     const newCompletedState = !task.completed;
+
+    // 繰り返しタスクが完了した場合
+    if (
+      newCompletedState &&
+      task.recurrence &&
+      task.recurrence !== "none" &&
+      task.dueDate
+    ) {
+      const nextDate = getNextRecurrenceDate(task.dueDate, task.recurrence);
+      if (nextDate) {
+        // 完了状態にせず、次の日付に更新
+        task.dueDate = nextDate;
+        task.progress = 0;
+        // 子タスクも未完了にリセット
+        function resetDescendants(parentId) {
+          tasks
+            .filter((t) => t.parentId === parentId)
+            .forEach((child) => {
+              child.completed = false;
+              child.progress = 0;
+              if (
+                child.recurrence &&
+                child.recurrence !== "none" &&
+                child.dueDate
+              ) {
+                child.dueDate = getNextRecurrenceDate(
+                  child.dueDate,
+                  child.recurrence
+                );
+              }
+              resetDescendants(child.id);
+            });
+        }
+        resetDescendants(id);
+
+        saveTasks();
+        renderSections();
+        return;
+      }
+    }
+
     task.completed = newCompletedState;
     task.progress = newCompletedState ? 100 : 0;
 
@@ -466,6 +509,7 @@ function addSubtask(parentId) {
     id: Date.now(),
     name: "",
     dueDate: parentTask.dueDate,
+    recurrence: parentTask.recurrence || "none",
     priority: parentTask.priority,
     progress: 0,
     link: "",
@@ -506,6 +550,7 @@ function addTaskAt(referenceId, position, parentId, sectionId) {
     id: Date.now(),
     name: "",
     dueDate: "",
+    recurrence: "none",
     priority: "",
     progress: 0,
     link: "",
@@ -518,6 +563,7 @@ function addTaskAt(referenceId, position, parentId, sectionId) {
   if (parentId) {
     newTask.parentId = parentId;
     newTask.dueDate = referenceTask.dueDate;
+    newTask.recurrence = referenceTask.recurrence || "none";
     newTask.priority = referenceTask.priority;
   }
 
@@ -563,6 +609,49 @@ function formatDate(date) {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}/${m}/${d}`;
+}
+
+// 繰り返しラベルを取得
+function getRecurrenceLabel(recurrence) {
+  const labels = {
+    none: "なし",
+    daily: "毎日",
+    weekly: "毎週",
+    biweekly: "隔週",
+    monthly: "毎月",
+    yearly: "毎年",
+  };
+  return labels[recurrence] || "なし";
+}
+
+// 次の繰り返し日付を計算
+function getNextRecurrenceDate(currentDate, recurrence) {
+  if (!currentDate || !recurrence || recurrence === "none") return null;
+
+  const date = new Date(currentDate.replace(/\//g, "-"));
+  date.setHours(0, 0, 0, 0);
+
+  switch (recurrence) {
+    case "daily":
+      date.setDate(date.getDate() + 1);
+      break;
+    case "weekly":
+      date.setDate(date.getDate() + 7);
+      break;
+    case "biweekly":
+      date.setDate(date.getDate() + 14);
+      break;
+    case "monthly":
+      date.setMonth(date.getMonth() + 1);
+      break;
+    case "yearly":
+      date.setFullYear(date.getFullYear() + 1);
+      break;
+    default:
+      return null;
+  }
+
+  return formatDate(date);
 }
 
 // 新しいセクションを追加
@@ -887,7 +976,15 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
             }">
               ${
                 task.dueDate
-                  ? `<span class="due-badge ${dueStatus}">${task.dueDate}</span>`
+                  ? `<span class="due-badge ${dueStatus}">${
+                      task.dueDate
+                    }</span>${
+                      task.recurrence && task.recurrence !== "none"
+                        ? `<span class="recurrence-icon" title="${getRecurrenceLabel(
+                            task.recurrence
+                          )}">🔄</span>`
+                        : ""
+                    }`
                   : `<span class="due-badge none">-</span>`
               }
             </div>
@@ -1016,24 +1113,100 @@ function startInlineEdit(cell) {
     input.addEventListener("blur", saveInlineEdit);
     input.addEventListener("keydown", handleInlineKeydown);
   } else if (field === "dueDate") {
-    const input = document.createElement("input");
-    input.type = "date";
-    input.className = "inline-input";
-    input.value = task.dueDate.replace(/\//g, "-");
+    // 期限と繰り返しの編集パネルを作成
+    const container = document.createElement("div");
+    container.className = "due-date-editor";
+    container.innerHTML = `
+      <div class="due-date-editor-row">
+        <label>期限:</label>
+        <input type="date" class="inline-input due-date-input" value="${task.dueDate.replace(
+          /\//g,
+          "-"
+        )}">
+        <button class="clear-date-btn" title="期限をクリア">×</button>
+      </div>
+      <div class="due-date-editor-row">
+        <label>繰り返し:</label>
+        <select class="inline-select recurrence-select">
+          <option value="none" ${
+            !task.recurrence || task.recurrence === "none" ? "selected" : ""
+          }>なし</option>
+          <option value="daily" ${
+            task.recurrence === "daily" ? "selected" : ""
+          }>毎日</option>
+          <option value="weekly" ${
+            task.recurrence === "weekly" ? "selected" : ""
+          }>毎週</option>
+          <option value="biweekly" ${
+            task.recurrence === "biweekly" ? "selected" : ""
+          }>隔週</option>
+          <option value="monthly" ${
+            task.recurrence === "monthly" ? "selected" : ""
+          }>毎月</option>
+          <option value="yearly" ${
+            task.recurrence === "yearly" ? "selected" : ""
+          }>毎年</option>
+        </select>
+      </div>
+      <div class="due-date-editor-actions">
+        <button class="due-date-save-btn">OK</button>
+      </div>
+    `;
     cell.innerHTML = "";
-    cell.appendChild(input);
-    input.focus();
-    // カレンダーピッカーを自動で表示
-    setTimeout(() => {
-      try {
-        input.showPicker();
-      } catch (e) {
-        // showPickerがサポートされていない場合は無視
+    cell.appendChild(container);
+
+    const dateInput = container.querySelector(".due-date-input");
+    const recurrenceSelect = container.querySelector(".recurrence-select");
+    const clearBtn = container.querySelector(".clear-date-btn");
+    const saveBtn = container.querySelector(".due-date-save-btn");
+
+    // クリアボタン
+    clearBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dateInput.value = "";
+    });
+
+    // 保存ボタン
+    saveBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      saveDueDateEdit(dateInput.value, recurrenceSelect.value);
+    });
+
+    // Enterで保存
+    container.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveDueDateEdit(dateInput.value, recurrenceSelect.value);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        cancelInlineEdit();
       }
+    });
+
+    // 外側クリックで保存
+    setTimeout(() => {
+      document.addEventListener("click", handleDueDateOutsideClick);
     }, 0);
 
-    input.addEventListener("blur", saveInlineEdit);
-    input.addEventListener("keydown", handleInlineKeydown);
+    function handleDueDateOutsideClick(e) {
+      if (!container.contains(e.target) && !cell.contains(e.target)) {
+        document.removeEventListener("click", handleDueDateOutsideClick);
+        saveDueDateEdit(dateInput.value, recurrenceSelect.value);
+      }
+    }
+
+    function saveDueDateEdit(dateValue, recurrenceValue) {
+      document.removeEventListener("click", handleDueDateOutsideClick);
+      if (!editingCell) return;
+
+      task.dueDate = dateValue.replace(/-/g, "/");
+      task.recurrence = recurrenceValue;
+      saveTasks();
+      editingCell = null;
+      renderSections();
+    }
+
+    dateInput.focus();
   } else if (field === "priority") {
     const select = document.createElement("select");
     select.className = "inline-select";

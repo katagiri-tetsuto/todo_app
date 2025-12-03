@@ -1476,3 +1476,82 @@ body {
 .task-name[draggable="true"]:active {
   cursor: grabbing;
 }
+
+/* 繰り返しアイコン */
+.recurrence-icon {
+  margin-left: 4px;
+  font-size: 12px;
+  opacity: 0.8;
+  cursor: default;
+}
+
+/* 期限・繰り返し編集パネル */
+.due-date-editor {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  min-width: 220px;
+}
+
+.due-date-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.due-date-editor-row label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 50px;
+}
+
+.due-date-editor-row .inline-input,
+.due-date-editor-row .inline-select {
+  flex: 1;
+}
+
+.clear-date-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.clear-date-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.due-date-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.due-date-save-btn {
+  background: #0078d4;
+  color: white;
+  border: none;
+  padding: 4px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.due-date-save-btn:hover {
+  background: #006cbd;
+}
+
+.task-due {
+  position: relative;
+}
