@@ -855,7 +855,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
           task.id
         }" data-depth="${taskDepth}" data-parent-id="${
         task.parentId || ""
-      }" data-section-id="${sectionId}" draggable="true">
+      }" data-section-id="${sectionId}">
           <div class="add-task-above" style="left: ${-2 + taskDepth * 22}px;">
             <button class="add-row-btn" onclick="addTaskAt(${
               task.id
@@ -879,9 +879,9 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
             </div>
             <div class="task-name editable ${
               task.completed ? "completed" : ""
-            }" data-field="name" data-id="${task.id}">${escapeHtml(
-        task.name
-      )}</div>
+            }" data-field="name" data-id="${
+        task.id
+      }" draggable="true">${escapeHtml(task.name)}</div>
             <div class="task-due editable" data-field="dueDate" data-id="${
               task.id
             }">
@@ -1784,11 +1784,12 @@ function setupTaskDragAndDrop() {
   container.addEventListener(
     "dragstart",
     (e) => {
+      // タスク名部分からのドラッグのみ許可
+      const taskName = e.target.closest(".task-name");
+      if (!taskName) return;
+
       const taskWrapper = e.target.closest(".task-row-wrapper");
       if (!taskWrapper) return;
-
-      // セクションのドラッグと区別
-      if (e.target.closest(".section") && !taskWrapper) return;
 
       e.stopPropagation();
 

@@ -1470,10 +1470,10 @@ body {
   position: relative;
 }
 
-.task-row-wrapper[draggable="true"] {
+.task-name[draggable="true"] {
   cursor: grab;
 }
 
-.task-row-wrapper[draggable="true"]:active {
+.task-name[draggable="true"]:active {
   cursor: grabbing;
 }
