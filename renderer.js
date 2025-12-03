@@ -59,6 +59,7 @@ function init() {
   renderFilterTabs();
   renderSections();
   setupFilterPanelClickOutside();
+  setupSectionDragAndDrop();
 }
 
 // 折りたたみ状態をローカルストレージから読み込み
@@ -689,7 +690,7 @@ function renderSections() {
       const isCollapsed = collapsedSections.has(section.id);
 
       return `
-        <div class="section" data-section-id="${section.id}">
+        <div class="section" data-section-id="${section.id}" draggable="true">
           <div class="section-header" onclick="toggleSectionCollapse(${
             section.id
           })">
@@ -1624,6 +1625,134 @@ function anyAncestorMatchesFilters(task) {
   if (!parent) return false;
   if (matchesFilters(parent)) return true;
   return anyAncestorMatchesFilters(parent);
+}
+
+// セクションドラッグ＆ドロップ
+let draggingSectionId = null;
+
+function setupSectionDragAndDrop() {
+  const container = document.getElementById("sectionsContainer");
+  if (!container) return;
+
+  container.addEventListener("dragstart", (e) => {
+    const section = e.target.closest(".section");
+    if (!section) return;
+
+    draggingSectionId = parseInt(section.dataset.sectionId);
+    section.classList.add("section-dragging");
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", draggingSectionId);
+
+    // ドラッグ中は他のセクションを折りたたんで見やすくする
+    setTimeout(() => {
+      document.querySelectorAll(".section").forEach((s) => {
+        if (parseInt(s.dataset.sectionId) !== draggingSectionId) {
+          s.classList.add("section-drag-collapsed");
+        }
+      });
+    }, 0);
+  });
+
+  container.addEventListener("dragend", (e) => {
+    const section = e.target.closest(".section");
+    if (section) {
+      section.classList.remove("section-dragging");
+    }
+
+    // すべてのドラッグスタイルを解除
+    document.querySelectorAll(".section").forEach((s) => {
+      s.classList.remove(
+        "section-dragging",
+        "section-drag-collapsed",
+        "section-drop-target",
+        "section-drop-above",
+        "section-drop-below"
+      );
+    });
+
+    draggingSectionId = null;
+  });
+
+  container.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+
+    const section = e.target.closest(".section");
+    if (!section) return;
+
+    const sectionId = parseInt(section.dataset.sectionId);
+    if (sectionId === draggingSectionId) return;
+
+    // ドロップ位置を計算（上半分か下半分か）
+    const rect = section.getBoundingClientRect();
+    const midY = rect.top + rect.height / 2;
+    const isAbove = e.clientY < midY;
+
+    // 他のセクションのドロップスタイルを解除
+    document.querySelectorAll(".section").forEach((s) => {
+      if (s !== section) {
+        s.classList.remove(
+          "section-drop-target",
+          "section-drop-above",
+          "section-drop-below"
+        );
+      }
+    });
+
+    section.classList.add("section-drop-target");
+    section.classList.toggle("section-drop-above", isAbove);
+    section.classList.toggle("section-drop-below", !isAbove);
+  });
+
+  container.addEventListener("dragleave", (e) => {
+    const section = e.target.closest(".section");
+    if (section && !section.contains(e.relatedTarget)) {
+      section.classList.remove(
+        "section-drop-target",
+        "section-drop-above",
+        "section-drop-below"
+      );
+    }
+  });
+
+  container.addEventListener("drop", (e) => {
+    e.preventDefault();
+
+    const section = e.target.closest(".section");
+    if (!section) return;
+
+    const targetSectionId = parseInt(section.dataset.sectionId);
+    if (targetSectionId === draggingSectionId) return;
+
+    // ドロップ位置を計算
+    const rect = section.getBoundingClientRect();
+    const midY = rect.top + rect.height / 2;
+    const isAbove = e.clientY < midY;
+
+    // セクションの位置を入れ替え
+    const dragIndex = sections.findIndex((s) => s.id === draggingSectionId);
+    const targetIndex = sections.findIndex((s) => s.id === targetSectionId);
+
+    if (dragIndex === -1 || targetIndex === -1) return;
+
+    // セクションを移動
+    const [movedSection] = sections.splice(dragIndex, 1);
+
+    // 挿入位置を調整
+    let insertIndex = targetIndex;
+    if (dragIndex < targetIndex) {
+      insertIndex = isAbove ? targetIndex - 1 : targetIndex;
+    } else {
+      insertIndex = isAbove ? targetIndex : targetIndex + 1;
+    }
+
+    sections.splice(insertIndex, 0, movedSection);
+
+    // 保存して再レンダリング
+    saveSections();
+    renderFilterTabs();
+    renderSections();
+  });
 }
 
 // アプリを初期化
