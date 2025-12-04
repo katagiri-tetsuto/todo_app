@@ -4415,21 +4415,32 @@ function renderKanbanCard(task) {
             <div class="kanban-card-checkbox">
               <input type="checkbox" ${
                 task.completed ? "checked" : ""
-              } onclick="event.stopPropagation()" onchange="toggleKanbanTask(${task.id})">
+              } onclick="event.stopPropagation()" onchange="toggleKanbanTask(${
+    task.id
+  })">
             </div>
             <div class="kanban-card-title ${
               task.completed ? "completed" : ""
             }">${escapeHtml(task.name)}</div>
           </div>
-          <div class="kanban-card-progress-bar">
-            <div class="kanban-card-progress-fill ${progressClass}" style="width: ${progress}%"></div>
-          </div>
+          ${
+            sectionName
+              ? `<span class="kanban-card-section">${escapeHtml(
+                  sectionName
+                )}</span>`
+              : ""
+          }
         </div>
         <div class="kanban-card-right">
           ${linkHtml}
           ${dueHtml}
-          ${priorityHtml}
         </div>
+      </div>
+      <div class="kanban-card-footer">
+        <div class="kanban-card-progress-bar">
+          <div class="kanban-card-progress-fill ${progressClass}" style="width: ${progress}%"></div>
+        </div>
+        ${priorityHtml}
       </div>
     </div>
   `;
