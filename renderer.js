@@ -99,9 +99,16 @@ function init() {
   loadBuckets();
   loadCurrentBucket();
   loadSettings();
-  loadSections();
-  loadTasks();
-  loadCollapsedState();
+
+  // バケット固有のデータを読み込み
+  if (currentBucketId) {
+    loadBucketData(currentBucketId);
+  } else {
+    loadSections();
+    loadTasks();
+    loadCollapsedState();
+  }
+
   loadBucketName();
   renderFilterTabs();
   renderSections();
