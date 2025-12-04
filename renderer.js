@@ -226,22 +226,13 @@ function loadSections() {
   const stored = localStorage.getItem(SECTIONS_STORAGE_KEY);
   if (stored) {
     sections = JSON.parse(stored);
-    // デフォルトセクションがない場合は追加
-    if (!sections.some((s) => s.isDefault)) {
-      sections.unshift({
-        id: 1,
-        name: "デフォルト",
-        createdAt: new Date().toISOString(),
-        isDefault: true,
-      });
-      saveSections();
-    }
+    // 保存されたセクションをそのまま使用（デフォルトセクションの強制追加はしない）
   } else {
-    // デフォルトセクション
+    // 初回起動時のみデフォルトセクションを作成
     sections = [
       {
         id: 1,
-        name: "デフォルト",
+        name: "マイタスク",
         createdAt: new Date().toISOString(),
         isDefault: true,
       },
