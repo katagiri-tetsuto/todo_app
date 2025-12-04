@@ -3560,6 +3560,98 @@ function updateDashboard() {
   if (bochibochiEl) bochibochiEl.textContent = bochibochiCount;
   if (sokosokoEl) sokosokoEl.textContent = sokosokoCount;
   if (hoboboboEl) hoboboboEl.textContent = hoboboboCount;
+
+  // 完了タスクグラフを更新
+  updateCompletedChart();
+}
+
+// 完了タスクの棒グラフを更新
+function updateCompletedChart() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const oneWeekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const oneMonthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const threeMonthsAgo = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000);
+
+  let todayCount = 0;
+  let weekCount = 0;
+  let monthCount = 0;
+  let threeMonthsCount = 0;
+  let allCount = 0;
+
+  // completedAtを持つ完了タスクをカウント
+  const countCompletedTask = (task) => {
+    if ((task.completed || getTaskProgress(task) === 100) && task.completedAt) {
+      const completedDate = new Date(task.completedAt);
+      const completedDay = new Date(
+        completedDate.getFullYear(),
+        completedDate.getMonth(),
+        completedDate.getDate()
+      );
+
+      allCount++;
+
+      if (completedDay >= today) {
+        todayCount++;
+      }
+      if (completedDay >= oneWeekAgo) {
+        weekCount++;
+      }
+      if (completedDay >= oneMonthAgo) {
+        monthCount++;
+      }
+      if (completedDay >= threeMonthsAgo) {
+        threeMonthsCount++;
+      }
+    }
+
+    // 子タスクもカウント
+    if (task.children && task.children.length > 0) {
+      task.children.forEach(countCompletedTask);
+    }
+  };
+
+  tasks.forEach(countCompletedTask);
+
+  // 最大値を取得
+  const maxValue = Math.max(
+    todayCount,
+    weekCount,
+    monthCount,
+    threeMonthsCount,
+    allCount,
+    1
+  );
+  const chartHeight = 160; // チャートの高さ（px）
+
+  // バーの高さを計算して更新
+  const updateBar = (id, value) => {
+    const bar = document.getElementById(id);
+    if (bar) {
+      const height = (value / maxValue) * chartHeight;
+      bar.style.height = `${Math.max(height, 4)}px`;
+      bar.setAttribute("data-value", value);
+    }
+  };
+
+  updateBar("barToday", todayCount);
+  updateBar("barWeek", weekCount);
+  updateBar("barMonth", monthCount);
+  updateBar("bar3Months", threeMonthsCount);
+  updateBar("barAll", allCount);
+
+  // Y軸の目盛りを更新
+  const yAxis = document.getElementById("chartYAxis");
+  if (yAxis) {
+    const step = Math.ceil(maxValue / 4);
+    yAxis.innerHTML = "";
+    for (let i = 4; i >= 0; i--) {
+      const label = document.createElement("span");
+      label.className = "chart-y-label";
+      label.textContent = step * i;
+      yAxis.appendChild(label);
+    }
+  }
 }
 
 // 日付文字列をDateオブジェクトに変換

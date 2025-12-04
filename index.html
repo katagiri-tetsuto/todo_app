@@ -791,6 +791,40 @@
               </div>
             </div>
           </div>
+
+          <!-- 完了タスク棒グラフ -->
+          <div class="dashboard-chart-section">
+            <h3 class="chart-title">完了タスクの推移</h3>
+            <div class="completed-chart">
+              <div class="chart-container">
+                <div class="chart-y-axis" id="chartYAxis">
+                  <!-- Y軸の目盛りはJSで生成 -->
+                </div>
+                <div class="chart-bars" id="chartBars">
+                  <div class="chart-bar-wrapper">
+                    <div class="chart-bar" id="barToday" data-value="0"></div>
+                    <span class="chart-bar-label">今日</span>
+                  </div>
+                  <div class="chart-bar-wrapper">
+                    <div class="chart-bar" id="barWeek" data-value="0"></div>
+                    <span class="chart-bar-label">過去1週間</span>
+                  </div>
+                  <div class="chart-bar-wrapper">
+                    <div class="chart-bar" id="barMonth" data-value="0"></div>
+                    <span class="chart-bar-label">過去1ヶ月</span>
+                  </div>
+                  <div class="chart-bar-wrapper">
+                    <div class="chart-bar" id="bar3Months" data-value="0"></div>
+                    <span class="chart-bar-label">過去3ヶ月</span>
+                  </div>
+                  <div class="chart-bar-wrapper">
+                    <div class="chart-bar" id="barAll" data-value="0"></div>
+                    <span class="chart-bar-label">すべて</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- セクションコンテナ -->
