@@ -998,6 +998,43 @@ body {
   font-size: 14px;
 }
 
+/* ダッシュボード内セクション表示 */
+.dashboard-section {
+  margin-bottom: 16px;
+}
+
+.dashboard-section:last-child {
+  margin-bottom: 0;
+}
+
+.dashboard-section-header {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--bg-tertiary);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.dashboard-section-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dashboard-section-count {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.dashboard-section-content {
+  padding-left: 0;
+}
+
 /* セクションコンテナ */
 .sections-container {
   flex: 1;

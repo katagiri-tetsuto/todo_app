@@ -3744,6 +3744,7 @@ function showCompletedTaskList(period) {
           title: task.title,
           completedAt: task.completedAt,
           parentName: parentName,
+          sectionId: task.sectionId,
         });
       }
     }
@@ -3758,12 +3759,27 @@ function showCompletedTaskList(period) {
 
   tasks.forEach((task) => collectCompletedTasks(task));
 
-  // 完了日時でソート（新しい順）
-  completedTasks.sort((a, b) => {
-    if (!a.completedAt && !b.completedAt) return 0;
-    if (!a.completedAt) return 1;
-    if (!b.completedAt) return -1;
-    return new Date(b.completedAt) - new Date(a.completedAt);
+  // セクション順序でグループ化（リストタブと同じ順序）
+  const tasksBySection = new Map();
+  sections.forEach((section) => {
+    tasksBySection.set(section.id, []);
+  });
+
+  // 各タスクをセクションに振り分け
+  completedTasks.forEach((task) => {
+    if (tasksBySection.has(task.sectionId)) {
+      tasksBySection.get(task.sectionId).push(task);
+    }
+  });
+
+  // 各セクション内で完了日時でソート（新しい順）
+  tasksBySection.forEach((sectionTasks) => {
+    sectionTasks.sort((a, b) => {
+      if (!a.completedAt && !b.completedAt) return 0;
+      if (!a.completedAt) return 1;
+      if (!b.completedAt) return -1;
+      return new Date(b.completedAt) - new Date(a.completedAt);
+    });
   });
 
   // ダッシュボード内のタイトルを更新
@@ -3779,8 +3795,9 @@ function showCompletedTaskList(period) {
       dashboardListEl.innerHTML =
         '<div class="dashboard-task-empty">該当する完了タスクはありません</div>';
     } else {
-      // リストタブと同じグリッド形式で表示
-      dashboardListEl.innerHTML = renderDashboardTaskGrid(completedTasks);
+      // セクション別にグリッド形式で表示
+      dashboardListEl.innerHTML =
+        renderDashboardTaskGridBySection(tasksBySection);
     }
   }
 
@@ -3877,6 +3894,111 @@ function renderDashboardTaskGrid(taskList) {
   });
 
   html += "</div>";
+  return html;
+}
+
+// セクション別にダッシュボード用タスクグリッドをレンダリング
+function renderDashboardTaskGridBySection(tasksBySection) {
+  let html = "";
+
+  // sections配列の順序でセクションを表示
+  sections.forEach((section) => {
+    const sectionTasks = tasksBySection.get(section.id);
+    if (!sectionTasks || sectionTasks.length === 0) return;
+
+    html += `
+      <div class="dashboard-section" data-section-id="${section.id}">
+        <div class="dashboard-section-header">
+          <span class="dashboard-section-name">${
+            escapeHtml(section.name) || "無題のセクション"
+          }</span>
+          <span class="dashboard-section-count">${sectionTasks.length}</span>
+        </div>
+        <div class="dashboard-section-content">
+    `;
+
+    // ヘッダー行
+    html += `
+      <div class="task-grid dashboard-grid">
+        <div class="task-header">
+          <div class="task-header-cell checkbox-cell"></div>
+          <div class="task-header-cell name-cell">タスク名</div>
+          <div class="task-header-cell duedate-cell">期限</div>
+          <div class="task-header-cell priority-cell">優先度</div>
+          <div class="task-header-cell completed-cell">完了日</div>
+          <div class="task-header-cell link-cell">リンク</div>
+        </div>
+    `;
+
+    // タスク行を生成
+    sectionTasks.forEach((taskInfo) => {
+      const task = tasks.find((t) => t.id === taskInfo.id);
+      if (!task) return;
+
+      const completedDate = taskInfo.completedAt
+        ? formatDateTime(new Date(taskInfo.completedAt))
+        : "-";
+
+      const priorityLabels = {
+        urgent: "緊急",
+        high: "高",
+        medium: "中",
+        low: "低",
+      };
+      const priorityLabel = task.priority
+        ? priorityLabels[task.priority] || "-"
+        : "-";
+      const priorityClass = task.priority ? `priority-${task.priority}` : "";
+
+      // リンクの表示
+      const linkHtml = task.link
+        ? `<a href="${escapeHtml(
+            task.link
+          )}" target="_blank" class="task-link-icon" title="${escapeHtml(
+            task.link
+          )}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>`
+        : "-";
+
+      html += `
+        <div class="task-row completed-task-row" data-task-id="${task.id}">
+          <div class="task-cell checkbox-cell">
+            <div class="task-checkbox checked">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M20 6L9 17l-5-5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="task-cell name-cell">
+            <span class="task-name completed">${escapeHtml(
+              task.title || task.name || ""
+            )}</span>
+            ${
+              taskInfo.parentName
+                ? `<span class="task-parent-info">(親: ${escapeHtml(
+                    taskInfo.parentName
+                  )})</span>`
+                : ""
+            }
+          </div>
+          <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
+          <div class="task-cell priority-cell">
+            <span class="priority-badge ${priorityClass}">${priorityLabel}</span>
+          </div>
+          <div class="task-cell completed-cell">${completedDate}</div>
+          <div class="task-cell link-cell">${linkHtml}</div>
+        </div>
+      `;
+    });
+
+    html += "</div></div></div>";
+  });
+
   return html;
 }
 
