@@ -3694,7 +3694,7 @@ function showCompletedTaskList(period) {
     week: "過去1週間の完了タスク",
     month: "過去1ヶ月の完了タスク",
     "3months": "過去3ヶ月の完了タスク",
-    all: "すべての完了タスク",
+    all: "チャートデータ",
   };
 
   const titleEl = document.getElementById("completedTaskListTitle");
