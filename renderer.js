@@ -3864,7 +3864,7 @@ function renderDashboardTaskGrid(taskList) {
     html += `
       <div class="task-row completed-task-row" data-task-id="${task.id}">
         <div class="task-cell name-cell">
-          <span class="task-name completed">${escapeHtml(
+          <span class="task-name">${escapeHtml(
             task.title || task.name || ""
           )}</span>
           ${
@@ -3959,7 +3959,7 @@ function renderDashboardTaskGridBySection(tasksBySection) {
       html += `
         <div class="task-row completed-task-row" data-task-id="${task.id}">
           <div class="task-cell name-cell">
-            <span class="task-name completed">${escapeHtml(
+            <span class="task-name">${escapeHtml(
               task.title || task.name || ""
             )}</span>
             ${

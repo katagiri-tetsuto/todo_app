@@ -912,8 +912,7 @@ body {
 }
 
 .dashboard-task-grid .task-name.completed {
-  color: var(--text-secondary);
-  text-decoration: line-through;
+  color: inherit;
 }
 
 .dashboard-task-grid .task-parent-info {
