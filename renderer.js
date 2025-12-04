@@ -443,9 +443,15 @@ function renderBucketList() {
           const isActive = currentBucketId === bucket.id;
           const taskCount = getTaskCountForBucket(bucket.id);
           const sectionCount = getSectionCountForBucket(bucket.id);
-          const createdDate = new Date(bucket.createdAt).toLocaleDateString("ja-JP");
+          const createdDate = new Date(bucket.createdAt).toLocaleDateString(
+            "ja-JP"
+          );
           return `
-            <div class="bucket-card ${isActive ? "active" : ""}" data-bucket-id="${bucket.id}" onclick="switchBucket(${bucket.id})">
+            <div class="bucket-card ${
+              isActive ? "active" : ""
+            }" data-bucket-id="${bucket.id}" onclick="switchBucket(${
+            bucket.id
+          })">
               <div class="bucket-card-header">
                 <div class="bucket-card-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -456,20 +462,27 @@ function renderBucketList() {
                   </svg>
                 </div>
                 <div class="bucket-card-actions">
-                  <button class="bucket-card-edit" onclick="event.stopPropagation(); editBucketName(${bucket.id})" title="名前を編集">
+                  <button class="bucket-card-edit" onclick="event.stopPropagation(); editBucketName(${
+                    bucket.id
+                  })" title="名前を編集">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                   </button>
-                  ${!bucket.isDefault
-                    ? `<button class="bucket-card-delete" onclick="event.stopPropagation(); deleteBucket(${bucket.id})" title="削除">
+                  ${
+                    !bucket.isDefault
+                      ? `<button class="bucket-card-delete" onclick="event.stopPropagation(); deleteBucket(${bucket.id})" title="削除">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                       </button>`
-                    : ""
+                      : ""
                   }
                 </div>
               </div>
               <div class="bucket-card-body">
                 <h3 class="bucket-card-name">${escapeHtml(bucket.name)}</h3>
-                ${bucket.isDefault ? '<span class="bucket-card-badge">デフォルト</span>' : ''}
+                ${
+                  bucket.isDefault
+                    ? '<span class="bucket-card-badge">デフォルト</span>'
+                    : ""
+                }
               </div>
               <div class="bucket-card-stats">
                 <div class="bucket-stat">
@@ -483,7 +496,11 @@ function renderBucketList() {
               </div>
               <div class="bucket-card-footer">
                 <span class="bucket-card-date">作成日: ${createdDate}</span>
-                ${isActive ? '<span class="bucket-card-current">使用中</span>' : ''}
+                ${
+                  isActive
+                    ? '<span class="bucket-card-current">使用中</span>'
+                    : ""
+                }
               </div>
             </div>
           `;
@@ -701,6 +718,11 @@ function setupBucketNameEdit() {
       const newName = input.value.trim() || "マイタスク";
       h1.textContent = newName;
       localStorage.setItem(BUCKET_NAME_KEY, newName);
+
+      // バケット一覧のデータも更新
+      if (currentBucketId) {
+        updateBucketName(currentBucketId, newName);
+      }
     };
 
     input.addEventListener("blur", saveAndClose);
