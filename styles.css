@@ -585,6 +585,8 @@ body {
 .dashboard-container {
   display: none;
   padding: 16px 24px;
+  overflow-y: auto;
+  max-height: calc(100vh - 120px);
 }
 
 .dashboard-container.active {
@@ -860,8 +862,7 @@ body {
 
 /* ダッシュボード用タスクグリッド */
 .dashboard-task-grid {
-  max-height: 500px;
-  overflow-y: auto;
+  /* スクロールは親のdashboard-containerで行う */
 }
 
 .dashboard-task-grid .task-grid {
