@@ -1513,10 +1513,17 @@ body {
 
 /* 繰り返しアイコン */
 .recurrence-icon {
+  display: inline-flex;
+  align-items: center;
   margin-left: 4px;
-  font-size: 12px;
   opacity: 0.8;
   cursor: default;
+  color: var(--text-secondary);
+}
+
+.recurrence-icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* 期限・繰り返し編集パネル */
