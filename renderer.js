@@ -1618,6 +1618,15 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
     });
   }
 
+  // 完了タスクのフィルタリング（進捗フィルターで「完了」が選択されていない限り非表示）
+  const showCompleted = activeFilters.progress.has("completed");
+  if (!showCompleted) {
+    visibleTasks = visibleTasks.filter((task) => {
+      const progress = getTaskProgress(task);
+      return progress < 100;
+    });
+  }
+
   // 詳細フィルターを適用
   const hasActiveFilters =
     activeFilters.dueDate.size > 0 ||
@@ -2401,7 +2410,8 @@ function matchesFilters(task) {
 
   // 進捗フィルターチェック
   if (activeFilters.progress.size > 0) {
-    const progressCategory = getProgressCategory(task.progress);
+    const progressValue = getTaskProgress(task);
+    const progressCategory = getProgressCategory(progressValue);
     matchesProgress = activeFilters.progress.has(progressCategory);
   }
 
