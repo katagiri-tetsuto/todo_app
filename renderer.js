@@ -422,11 +422,16 @@ function toggleTask(id) {
     task.completed = newCompletedState;
     task.progress = newCompletedState ? 100 : 0;
 
-    // 下位階層のタスクも同じ状態に変更
+    // 下位階層のタスクも同じ状態に変更し、IDを収集
+    const completedDescendants = [];
     function updateDescendants(parentId, completed) {
       tasks
         .filter((t) => t.parentId === parentId)
         .forEach((child) => {
+          // 完了時のみ子タスクのIDを収集
+          if (completed && !child.completed) {
+            completedDescendants.push(child.id);
+          }
           child.completed = completed;
           child.progress = completed ? 100 : 0;
           updateDescendants(child.id, completed);
@@ -441,10 +446,14 @@ function toggleTask(id) {
 
     // 完了時：アニメーション実行後にレンダリング（非表示になる前にアニメーション）
     if (newCompletedState) {
-      // アニメーション対象のタスクIDリスト（自分 + 完了した親）
-      const animationTargets = [id, ...completedParents];
+      // アニメーション対象のタスクIDリスト（自分 + 子タスク + 完了した親）
+      const animationTargets = [
+        id,
+        ...completedDescendants,
+        ...completedParents,
+      ];
 
-      // 先に進捗バーの表示だけ更新（自分と完了した親）
+      // 先に進捗バーの表示だけ更新（自分と子タスクと完了した親）
       animationTargets.forEach((targetId) => {
         updateTaskRowDisplay(targetId);
       });
