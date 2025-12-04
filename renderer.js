@@ -5,11 +5,19 @@ const COLLAPSED_TASKS_KEY = "collapsedTasks";
 const COLLAPSED_SECTIONS_KEY = "collapsedSections";
 const BUCKET_NAME_KEY = "bucketName";
 const SETTINGS_KEY = "settings";
+const BUCKETS_KEY = "buckets";
+const CURRENT_BUCKET_KEY = "currentBucketId";
 
 // 設定
 let appSettings = {
   showCompletedTasks: false,
 };
+
+// バケット配列
+let buckets = [];
+
+// 現在選択中のバケットID
+let currentBucketId = null;
 
 // DOM要素
 const sectionsContainer = document.getElementById("sectionsContainer");
@@ -88,6 +96,8 @@ let currentView = "list";
 
 // 初期化
 function init() {
+  loadBuckets();
+  loadCurrentBucket();
   loadSettings();
   loadSections();
   loadTasks();
@@ -100,7 +110,444 @@ function init() {
   setupTaskDragAndDrop();
   setupBucketNameEdit();
   renderHeaderIcon();
+  setupHomeIconClick();
   updateDashboard();
+}
+
+// バケット一覧をローカルストレージから読み込み
+function loadBuckets() {
+  const stored = localStorage.getItem(BUCKETS_KEY);
+  if (stored) {
+    buckets = JSON.parse(stored);
+  } else {
+    // 初回起動時：既存のデータをデフォルトバケットに移行
+    const defaultBucket = {
+      id: Date.now(),
+      name: localStorage.getItem(BUCKET_NAME_KEY) || "マイタスク",
+      createdAt: new Date().toISOString(),
+      isDefault: true,
+    };
+    buckets = [defaultBucket];
+    saveBuckets();
+  }
+}
+
+// バケット一覧をローカルストレージに保存
+function saveBuckets() {
+  localStorage.setItem(BUCKETS_KEY, JSON.stringify(buckets));
+}
+
+// 現在のバケットIDを読み込み
+function loadCurrentBucket() {
+  const stored = localStorage.getItem(CURRENT_BUCKET_KEY);
+  if (stored) {
+    currentBucketId = parseInt(stored, 10);
+    // 存在しないバケットIDの場合は最初のバケットを選択
+    if (!buckets.find((b) => b.id === currentBucketId)) {
+      currentBucketId = buckets.length > 0 ? buckets[0].id : null;
+      saveCurrentBucket();
+    }
+  } else if (buckets.length > 0) {
+    currentBucketId = buckets[0].id;
+    saveCurrentBucket();
+  }
+}
+
+// 現在のバケットIDをローカルストレージに保存
+function saveCurrentBucket() {
+  if (currentBucketId !== null) {
+    localStorage.setItem(CURRENT_BUCKET_KEY, String(currentBucketId));
+  }
+}
+
+// バケットを切り替え
+function switchBucket(bucketId) {
+  const bucket = buckets.find((b) => b.id === bucketId);
+  if (!bucket) return;
+
+  currentBucketId = bucketId;
+  saveCurrentBucket();
+
+  // バケット名をヘッダーに反映
+  const h1 = document.querySelector(".header-title h1");
+  if (h1) {
+    h1.textContent = bucket.name;
+  }
+  localStorage.setItem(BUCKET_NAME_KEY, bucket.name);
+
+  // バケット固有のデータを読み込み
+  loadBucketData(bucketId);
+
+  // バケット一覧を閉じる
+  closeBucketList();
+
+  // UIを更新
+  renderFilterTabs();
+  renderSections();
+  updateDashboard();
+}
+
+// バケット固有のデータを読み込み
+function loadBucketData(bucketId) {
+  const tasksKey = `tasks_${bucketId}`;
+  const sectionsKey = `sections_${bucketId}`;
+  const collapsedTasksKey = `collapsedTasks_${bucketId}`;
+  const collapsedSectionsKey = `collapsedSections_${bucketId}`;
+
+  // タスクを読み込み
+  const storedTasks = localStorage.getItem(tasksKey);
+  if (storedTasks) {
+    tasks = JSON.parse(storedTasks);
+  } else {
+    // 旧データの移行（最初のバケットの場合）
+    const oldTasks = localStorage.getItem(STORAGE_KEY);
+    if (oldTasks && buckets.length > 0 && buckets[0].id === bucketId) {
+      tasks = JSON.parse(oldTasks);
+      saveBucketTasks(bucketId);
+    } else {
+      tasks = [];
+    }
+  }
+
+  // セクションを読み込み
+  const storedSections = localStorage.getItem(sectionsKey);
+  if (storedSections) {
+    sections = JSON.parse(storedSections);
+  } else {
+    // 旧データの移行
+    const oldSections = localStorage.getItem(SECTIONS_STORAGE_KEY);
+    if (oldSections && buckets.length > 0 && buckets[0].id === bucketId) {
+      sections = JSON.parse(oldSections);
+      saveBucketSections(bucketId);
+    } else {
+      sections = [
+        {
+          id: Date.now(),
+          name: "マイタスク",
+          createdAt: new Date().toISOString(),
+          isDefault: true,
+        },
+      ];
+      saveBucketSections(bucketId);
+    }
+  }
+
+  // 折りたたみ状態を読み込み
+  const storedCollapsedTasks = localStorage.getItem(collapsedTasksKey);
+  if (storedCollapsedTasks) {
+    collapsedTasks = new Set(JSON.parse(storedCollapsedTasks));
+  } else {
+    collapsedTasks = new Set();
+  }
+
+  const storedCollapsedSections = localStorage.getItem(collapsedSectionsKey);
+  if (storedCollapsedSections) {
+    collapsedSections = new Set(JSON.parse(storedCollapsedSections));
+  } else {
+    collapsedSections = new Set();
+  }
+
+  savedCollapsedTasks = new Set(collapsedTasks);
+  savedCollapsedSections = new Set(collapsedSections);
+}
+
+// バケットのタスクを保存
+function saveBucketTasks(bucketId) {
+  const tasksKey = `tasks_${bucketId}`;
+  localStorage.setItem(tasksKey, JSON.stringify(tasks));
+}
+
+// バケットのセクションを保存
+function saveBucketSections(bucketId) {
+  const sectionsKey = `sections_${bucketId}`;
+  localStorage.setItem(sectionsKey, JSON.stringify(sections));
+}
+
+// 新しいバケットを作成
+function createNewBucket(name) {
+  const bucket = {
+    id: Date.now(),
+    name: name || "新しいバケット",
+    createdAt: new Date().toISOString(),
+    isDefault: false,
+  };
+  buckets.push(bucket);
+  saveBuckets();
+
+  // 新しいバケット用のデフォルトセクションを作成
+  const defaultSection = {
+    id: Date.now() + 1,
+    name: "マイタスク",
+    createdAt: new Date().toISOString(),
+    isDefault: true,
+  };
+  localStorage.setItem(
+    `sections_${bucket.id}`,
+    JSON.stringify([defaultSection])
+  );
+  localStorage.setItem(`tasks_${bucket.id}`, JSON.stringify([]));
+
+  return bucket;
+}
+
+// バケットを削除
+function deleteBucket(bucketId) {
+  const bucket = buckets.find((b) => b.id === bucketId);
+  if (!bucket) return;
+
+  // デフォルトバケットは削除できない
+  if (bucket.isDefault) {
+    alert("デフォルトバケットは削除できません。");
+    return;
+  }
+
+  if (
+    !confirm(
+      `「${bucket.name}」を削除しますか？\nこのバケット内のすべてのタスクとセクションも削除されます。`
+    )
+  ) {
+    return;
+  }
+
+  // バケットに関連するデータを削除
+  localStorage.removeItem(`tasks_${bucketId}`);
+  localStorage.removeItem(`sections_${bucketId}`);
+  localStorage.removeItem(`collapsedTasks_${bucketId}`);
+  localStorage.removeItem(`collapsedSections_${bucketId}`);
+
+  // バケット一覧から削除
+  buckets = buckets.filter((b) => b.id !== bucketId);
+  saveBuckets();
+
+  // 削除されたバケットが選択中だった場合は別のバケットを選択
+  if (currentBucketId === bucketId) {
+    const newBucket = buckets[0];
+    if (newBucket) {
+      switchBucket(newBucket.id);
+    }
+  }
+
+  renderBucketList();
+}
+
+// バケット名を更新
+function updateBucketName(bucketId, newName) {
+  const bucket = buckets.find((b) => b.id === bucketId);
+  if (!bucket) return;
+
+  bucket.name = newName || bucket.name || "無題のバケット";
+  saveBuckets();
+
+  // 現在のバケットの場合はヘッダーも更新
+  if (currentBucketId === bucketId) {
+    const h1 = document.querySelector(".header-title h1");
+    if (h1) {
+      h1.textContent = bucket.name;
+    }
+    localStorage.setItem(BUCKET_NAME_KEY, bucket.name);
+  }
+
+  renderBucketList();
+}
+
+// ホームアイコンのクリックイベントを設定
+function setupHomeIconClick() {
+  const headerIcon = document.getElementById("headerIcon");
+  if (headerIcon) {
+    headerIcon.style.cursor = "pointer";
+    headerIcon.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleBucketList();
+    });
+  }
+}
+
+// バケット一覧の表示/非表示を切り替え
+function toggleBucketList() {
+  const existingOverlay = document.getElementById("bucketListOverlay");
+  if (existingOverlay) {
+    closeBucketList();
+  } else {
+    showBucketList();
+  }
+}
+
+// バケット一覧を表示
+function showBucketList() {
+  // 既存のオーバーレイがあれば削除
+  closeBucketList();
+
+  const overlay = document.createElement("div");
+  overlay.id = "bucketListOverlay";
+  overlay.className = "bucket-list-overlay";
+  overlay.innerHTML = `
+    <div class="bucket-list-modal">
+      <div class="bucket-list-header">
+        <h2>バケット一覧</h2>
+        <button class="bucket-list-close" onclick="closeBucketList()">×</button>
+      </div>
+      <div class="bucket-list-content" id="bucketListContent">
+        <!-- バケット一覧はrenderBucketListで生成 -->
+      </div>
+      <div class="bucket-list-footer">
+        <button class="bucket-add-btn" onclick="addNewBucketFromList()">
+          <span class="bucket-add-icon">＋</span>
+          <span>新しいバケットを追加</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  // オーバーレイクリックで閉じる
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) {
+      closeBucketList();
+    }
+  });
+
+  document.body.appendChild(overlay);
+  renderBucketList();
+
+  // アニメーション用に少し遅延
+  setTimeout(() => {
+    overlay.classList.add("show");
+  }, 10);
+}
+
+// バケット一覧を閉じる
+function closeBucketList() {
+  const overlay = document.getElementById("bucketListOverlay");
+  if (overlay) {
+    overlay.classList.remove("show");
+    setTimeout(() => {
+      overlay.remove();
+    }, 200);
+  }
+}
+
+// バケット一覧をレンダリング
+function renderBucketList() {
+  const content = document.getElementById("bucketListContent");
+  if (!content) return;
+
+  if (buckets.length === 0) {
+    content.innerHTML =
+      '<div class="bucket-list-empty">バケットがありません</div>';
+    return;
+  }
+
+  content.innerHTML = buckets
+    .map((bucket) => {
+      const isActive = currentBucketId === bucket.id;
+      const taskCount = getTaskCountForBucket(bucket.id);
+      return `
+        <div class="bucket-list-item ${
+          isActive ? "active" : ""
+        }" data-bucket-id="${bucket.id}">
+          <div class="bucket-item-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+              <path d="M18 14h-8"/>
+              <path d="M15 18h-5"/>
+              <path d="M10 6h8v4h-8V6Z"/>
+            </svg>
+          </div>
+          <div class="bucket-item-info" onclick="switchBucket(${bucket.id})">
+            <span class="bucket-item-name">${escapeHtml(bucket.name)}</span>
+            <span class="bucket-item-count">${taskCount} タスク</span>
+          </div>
+          <div class="bucket-item-actions">
+            <button class="bucket-item-edit" onclick="event.stopPropagation(); editBucketName(${
+              bucket.id
+            })" title="名前を編集">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+            </button>
+            ${
+              !bucket.isDefault
+                ? `<button class="bucket-item-delete" onclick="event.stopPropagation(); deleteBucket(${bucket.id})" title="削除">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  </button>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+// バケット内のタスク数を取得
+function getTaskCountForBucket(bucketId) {
+  const tasksKey = `tasks_${bucketId}`;
+  const stored = localStorage.getItem(tasksKey);
+  if (stored) {
+    try {
+      const bucketTasks = JSON.parse(stored);
+      return bucketTasks.length;
+    } catch (e) {
+      return 0;
+    }
+  }
+  // 現在のバケットの場合
+  if (currentBucketId === bucketId) {
+    return tasks.length;
+  }
+  return 0;
+}
+
+// 新しいバケットを追加（バケット一覧から）
+function addNewBucketFromList() {
+  const bucket = createNewBucket("新しいバケット");
+  renderBucketList();
+
+  // 新しいバケットの名前をすぐに編集モードにする
+  setTimeout(() => {
+    editBucketName(bucket.id);
+  }, 50);
+}
+
+// バケット名を編集
+function editBucketName(bucketId) {
+  const bucket = buckets.find((b) => b.id === bucketId);
+  if (!bucket) return;
+
+  const item = document.querySelector(
+    `.bucket-list-item[data-bucket-id="${bucketId}"]`
+  );
+  if (!item) return;
+
+  const nameSpan = item.querySelector(".bucket-item-name");
+  if (!nameSpan) return;
+
+  // 既に編集中なら何もしない
+  if (nameSpan.querySelector("input")) return;
+
+  const currentName = bucket.name;
+  const input = document.createElement("input");
+  input.type = "text";
+  input.value = currentName;
+  input.className = "bucket-name-edit-input";
+
+  nameSpan.innerHTML = "";
+  nameSpan.appendChild(input);
+  input.focus();
+  input.select();
+
+  const saveAndClose = () => {
+    const newName = input.value.trim() || "無題のバケット";
+    updateBucketName(bucketId, newName);
+  };
+
+  input.addEventListener("blur", saveAndClose);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      input.blur();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      renderBucketList();
+    }
+  });
 }
 
 // ビュー切り替え
@@ -248,6 +695,16 @@ function loadCollapsedState() {
 
 // 折りたたみ状態をローカルストレージに保存
 function saveCollapsedState() {
+  if (currentBucketId) {
+    localStorage.setItem(
+      `collapsedTasks_${currentBucketId}`,
+      JSON.stringify([...collapsedTasks])
+    );
+    localStorage.setItem(
+      `collapsedSections_${currentBucketId}`,
+      JSON.stringify([...collapsedSections])
+    );
+  }
   localStorage.setItem(
     COLLAPSED_TASKS_KEY,
     JSON.stringify([...collapsedTasks])
@@ -346,6 +803,9 @@ function loadSections() {
 
 // セクションをローカルストレージに保存
 function saveSections() {
+  if (currentBucketId) {
+    saveBucketSections(currentBucketId);
+  }
   localStorage.setItem(SECTIONS_STORAGE_KEY, JSON.stringify(sections));
 }
 
@@ -370,6 +830,9 @@ function loadTasks() {
 
 // ローカルストレージに保存
 function saveTasks() {
+  if (currentBucketId) {
+    saveBucketTasks(currentBucketId);
+  }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
