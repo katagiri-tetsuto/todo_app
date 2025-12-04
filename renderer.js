@@ -62,6 +62,9 @@ let expandedFilterSections = new Set();
 let undoState = null;
 let undoTimeout = null;
 
+// アニメーション実行中フラグ
+let isCompletingAnimation = false;
+
 // 初期化
 function init() {
   loadSections();
@@ -367,11 +370,39 @@ function addNewTaskAndEdit(sectionId) {
   }, 50);
 }
 
+// チェックボックスのクリックハンドラー（完了済みまたはアニメーション中はクリックを無効化）
+function handleCheckboxClick(event, id) {
+  // アニメーション中はクリックを無効化
+  if (isCompletingAnimation) {
+    event.preventDefault();
+    return false;
+  }
+
+  const task = tasks.find((t) => t.id === id);
+  // 既に完了しているタスクはクリックを無効化
+  if (task && task.completed) {
+    event.preventDefault();
+    return false;
+  }
+
+  return true;
+}
+
 // タスクの完了状態を切り替え
 function toggleTask(id) {
+  // アニメーション中は操作を無視
+  if (isCompletingAnimation) {
+    return;
+  }
+
   const task = tasks.find((t) => t.id === id);
   if (task) {
     const newCompletedState = !task.completed;
+
+    // 既に完了しているタスクの完了解除は許可しない（元に戻すボタンを使う）
+    if (task.completed && !newCompletedState) {
+      return;
+    }
 
     // 繰り返しタスクが完了した場合
     if (
@@ -442,6 +473,15 @@ function toggleTask(id) {
     // 親タスクの完了状態も更新（子タスクがすべて完了したら親も完了）
     const completedParents = updateParentCompletedState(task.parentId);
 
+    // 親タスクのIDリストを収集（完了していない親も含む）
+    const allParentIds = [];
+    let currentParentId = task.parentId;
+    while (currentParentId) {
+      allParentIds.push(currentParentId);
+      const parentTask = tasks.find((t) => t.id === currentParentId);
+      currentParentId = parentTask ? parentTask.parentId : null;
+    }
+
     saveTasks();
 
     // 完了時：アニメーション実行後にレンダリング（非表示になる前にアニメーション）
@@ -458,8 +498,19 @@ function toggleTask(id) {
         updateTaskRowDisplay(targetId);
       });
 
+      // 完了していない親タスクの進捗バーも更新
+      allParentIds.forEach((parentId) => {
+        if (!completedParents.includes(parentId)) {
+          updateTaskRowDisplay(parentId);
+        }
+      });
+
+      // アニメーション開始時にフラグをセット
+      isCompletingAnimation = true;
+
       // アニメーション実行後にレンダリング
       playMultipleTaskCompleteAnimation(animationTargets, () => {
+        isCompletingAnimation = false;
         renderSections();
         showUndoToast(task.name);
       });
@@ -1948,7 +1999,9 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
             <div class="task-checkbox">
               <input type="checkbox" ${
                 task.completed ? "checked" : ""
-              } onchange="toggleTask(${task.id})">
+              } onclick="return handleCheckboxClick(event, ${
+        task.id
+      })" onchange="toggleTask(${task.id})">
             </div>
             <div class="subtask-btn-container">
               ${buttonHtml}
