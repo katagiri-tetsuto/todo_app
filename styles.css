@@ -1992,3 +1992,65 @@ body {
 .calendar-clear-btn:hover {
   color: var(--text-primary);
 }
+
+/* 元に戻すトースト */
+.undo-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  z-index: 10001;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.undo-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.undo-toast-message {
+  color: var(--text-primary);
+  font-size: 13px;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo-toast-btn {
+  background: var(--accent-color);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.undo-toast-btn:hover {
+  background: var(--accent-hover);
+}
+
+.undo-toast-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.undo-toast-close:hover {
+  color: var(--text-primary);
+}

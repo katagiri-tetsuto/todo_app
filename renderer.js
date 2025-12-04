@@ -58,6 +58,10 @@ let activeFilters = {
 // フィルターパネルの展開状態
 let expandedFilterSections = new Set();
 
+// 元に戻す機能のための状態
+let undoState = null;
+let undoTimeout = null;
+
 // 初期化
 function init() {
   loadSections();
@@ -410,6 +414,11 @@ function toggleTask(id) {
       }
     }
 
+    // 完了する場合、元に戻すための状態を保存
+    if (newCompletedState) {
+      saveUndoState(task, "complete");
+    }
+
     task.completed = newCompletedState;
     task.progress = newCompletedState ? 100 : 0;
 
@@ -430,7 +439,121 @@ function toggleTask(id) {
 
     saveTasks();
     renderSections();
+
+    // 完了時にトーストを表示
+    if (newCompletedState) {
+      showUndoToast(task.name);
+    }
   }
+}
+
+// 元に戻す状態を保存
+function saveUndoState(task, action) {
+  // 以前のタイムアウトをクリア
+  if (undoTimeout) {
+    clearTimeout(undoTimeout);
+  }
+
+  // タスクと子タスクの状態を保存
+  const taskState = {
+    id: task.id,
+    completed: task.completed,
+    progress: task.progress,
+    name: task.name,
+  };
+
+  // 子タスクの状態も保存
+  const childStates = [];
+  function collectChildStates(parentId) {
+    tasks
+      .filter((t) => t.parentId === parentId)
+      .forEach((child) => {
+        childStates.push({
+          id: child.id,
+          completed: child.completed,
+          progress: child.progress,
+        });
+        collectChildStates(child.id);
+      });
+  }
+  collectChildStates(task.id);
+
+  undoState = {
+    action: action,
+    task: taskState,
+    children: childStates,
+  };
+}
+
+// 元に戻すトーストを表示
+function showUndoToast(taskName) {
+  // 既存のトーストを削除
+  const existingToast = document.querySelector(".undo-toast");
+  if (existingToast) {
+    existingToast.remove();
+  }
+
+  const toast = document.createElement("div");
+  toast.className = "undo-toast";
+  toast.innerHTML = `
+    <span class="undo-toast-message">「${escapeHtml(
+      taskName
+    )}」を完了しました</span>
+    <button class="undo-toast-btn" onclick="undoComplete()">元に戻す</button>
+    <button class="undo-toast-close" onclick="hideUndoToast()">×</button>
+  `;
+  document.body.appendChild(toast);
+
+  // アニメーションのために少し遅延
+  setTimeout(() => toast.classList.add("show"), 10);
+
+  // 5秒後に自動で非表示
+  undoTimeout = setTimeout(() => {
+    hideUndoToast();
+  }, 5000);
+}
+
+// トーストを非表示
+function hideUndoToast() {
+  const toast = document.querySelector(".undo-toast");
+  if (toast) {
+    toast.classList.remove("show");
+    setTimeout(() => toast.remove(), 300);
+  }
+  undoState = null;
+  if (undoTimeout) {
+    clearTimeout(undoTimeout);
+    undoTimeout = null;
+  }
+}
+
+// 完了を元に戻す
+function undoComplete() {
+  if (!undoState) return;
+
+  const task = tasks.find((t) => t.id === undoState.task.id);
+  if (task) {
+    // タスクの状態を復元
+    task.completed = undoState.task.completed;
+    task.progress = undoState.task.progress;
+
+    // 子タスクの状態も復元
+    undoState.children.forEach((childState) => {
+      const child = tasks.find((t) => t.id === childState.id);
+      if (child) {
+        child.completed = childState.completed;
+        child.progress = childState.progress;
+      }
+    });
+
+    // 親タスクの状態を更新
+    updateParentCompletedState(task.parentId);
+
+    saveTasks();
+    renderSections();
+  }
+
+  hideUndoToast();
 }
 
 // タスクを削除
