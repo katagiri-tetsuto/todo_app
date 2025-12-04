@@ -57,6 +57,9 @@ let dashboardSortState = {
 // 現在表示中のダッシュボードの期間
 let currentDashboardPeriod = null;
 
+// 現在表示中のダッシュボードのタイプ（"completed" or "incomplete"）
+let currentDashboardType = null;
+
 // フィルター状態
 let activeFilters = {
   dueDate: new Set(),
@@ -3572,6 +3575,9 @@ function updateDashboard() {
 
   // 完了タスクグラフを更新
   updateCompletedChart();
+
+  // 未完了タスクグラフを更新
+  updateIncompleteChart();
 }
 
 // 完了タスクの棒グラフを更新
@@ -3663,6 +3669,110 @@ function updateCompletedChart() {
 
   // Y軸の目盛りを更新
   const yAxis = document.getElementById("chartYAxis");
+  if (yAxis) {
+    yAxis.innerHTML = "";
+    for (let i = 4; i >= 0; i--) {
+      const label = document.createElement("span");
+      label.className = "chart-y-label";
+      label.textContent = step * i;
+      yAxis.appendChild(label);
+    }
+  }
+}
+
+// 未完了タスクの棒グラフを更新
+function updateIncompleteChart() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+  const oneWeekLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+  let allCount = 0;
+  let overdueCount = 0;
+  let todayCount = 0;
+  let weekCount = 0;
+  let laterCount = 0;
+
+  // 未完了タスクをカウント
+  const countIncompleteTask = (task) => {
+    const progress = getTaskProgress(task);
+    const isCompleted = progress === 100 || task.completed;
+
+    if (!isCompleted) {
+      allCount++;
+
+      if (task.dueDate) {
+        const dueDate = parseDate(task.dueDate);
+        if (dueDate) {
+          const dueDateOnly = new Date(
+            dueDate.getFullYear(),
+            dueDate.getMonth(),
+            dueDate.getDate()
+          );
+
+          if (dueDateOnly < today) {
+            // 期限超過
+            overdueCount++;
+          } else if (dueDateOnly.getTime() === today.getTime()) {
+            // 今日が期限
+            todayCount++;
+          } else if (dueDateOnly < oneWeekLater) {
+            // 1週間以内
+            weekCount++;
+          } else {
+            // それ以降
+            laterCount++;
+          }
+        } else {
+          // 日付パースできない場合はそれ以降にカウント
+          laterCount++;
+        }
+      } else {
+        // 期限なしはそれ以降にカウント
+        laterCount++;
+      }
+    }
+
+    // 子タスクもカウント
+    if (task.children && task.children.length > 0) {
+      task.children.forEach(countIncompleteTask);
+    }
+  };
+
+  tasks.forEach(countIncompleteTask);
+
+  // 最大値を取得
+  const maxValue = Math.max(
+    allCount,
+    overdueCount,
+    todayCount,
+    weekCount,
+    laterCount,
+    1
+  );
+
+  // Y軸の目盛りを計算
+  const step = Math.ceil(maxValue / 4);
+  const yAxisMax = step * 4;
+
+  // バーの高さを計算して更新
+  const updateBar = (id, value) => {
+    const bar = document.getElementById(id);
+    if (bar) {
+      const heightPercent = (value / yAxisMax) * 100;
+      bar.style.height = `${Math.max(heightPercent, 2)}%`;
+      bar.setAttribute("data-value", value);
+    }
+  };
+
+  updateBar("incompleteBarAll", allCount);
+  updateBar("incompleteBarOverdue", overdueCount);
+  updateBar("incompleteBarToday", todayCount);
+  updateBar("incompleteBarWeek", weekCount);
+  updateBar("incompleteBarLater", laterCount);
+
+  // Y軸の目盛りを更新
+  const yAxis = document.getElementById("incompleteChartYAxis");
   if (yAxis) {
     yAxis.innerHTML = "";
     for (let i = 4; i >= 0; i--) {
@@ -3803,6 +3913,7 @@ function showCompletedTaskList(period) {
 
   // 現在の期間を保存
   currentDashboardPeriod = period;
+  currentDashboardType = "completed";
 
   // ダッシュボード内のタイトルを更新
   const dashboardTitleEl = document.getElementById("dashboardTaskListTitle");
@@ -3830,6 +3941,152 @@ function showCompletedTaskList(period) {
   if (dashboardListSection) {
     dashboardListSection.style.display = "block";
     // スクロールしてリストを表示
+    dashboardListSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+// 未完了タスク一覧を表示
+function showIncompleteTaskList(period) {
+  // 棒グラフのハイライトを更新（完了タスク側をクリア、未完了タスク側を更新）
+  document.querySelectorAll(".chart-bar-wrapper").forEach((wrapper) => {
+    wrapper.classList.remove("active");
+  });
+
+  const barIds = {
+    all: "incompleteBarAll",
+    overdue: "incompleteBarOverdue",
+    today: "incompleteBarToday",
+    week: "incompleteBarWeek",
+    later: "incompleteBarLater",
+  };
+
+  const selectedBarId = barIds[period];
+  if (selectedBarId) {
+    const selectedBar = document.getElementById(selectedBarId);
+    if (selectedBar && selectedBar.parentElement) {
+      selectedBar.parentElement.classList.add("active");
+    }
+  }
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const oneWeekLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+  // タイトルを設定
+  const titleEl = document.getElementById("completedTaskListTitle");
+  if (titleEl) {
+    titleEl.textContent = "チャートデータ";
+  }
+
+  // 該当期間の未完了タスクを収集
+  const incompleteTasks = [];
+
+  const collectIncompleteTasks = (task, parentName = null) => {
+    const progress = getTaskProgress(task);
+    const isCompleted = progress === 100 || task.completed;
+
+    if (!isCompleted) {
+      let includeTask = false;
+
+      if (period === "all") {
+        includeTask = true;
+      } else if (task.dueDate) {
+        const dueDate = parseDate(task.dueDate);
+        if (dueDate) {
+          const dueDateOnly = new Date(
+            dueDate.getFullYear(),
+            dueDate.getMonth(),
+            dueDate.getDate()
+          );
+
+          switch (period) {
+            case "overdue":
+              includeTask = dueDateOnly < today;
+              break;
+            case "today":
+              includeTask = dueDateOnly.getTime() === today.getTime();
+              break;
+            case "week":
+              includeTask = dueDateOnly > today && dueDateOnly < oneWeekLater;
+              break;
+            case "later":
+              includeTask = dueDateOnly >= oneWeekLater;
+              break;
+          }
+        } else if (period === "later") {
+          includeTask = true;
+        }
+      } else if (period === "later") {
+        // 期限なしはそれ以降に含める
+        includeTask = true;
+      }
+
+      if (includeTask) {
+        incompleteTasks.push({
+          id: task.id,
+          title: task.title,
+          dueDate: task.dueDate,
+          parentName: parentName,
+          sectionId: task.sectionId,
+        });
+      }
+    }
+
+    // 子タスクも収集
+    if (task.children && task.children.length > 0) {
+      task.children.forEach((child) =>
+        collectIncompleteTasks(child, task.title)
+      );
+    }
+  };
+
+  tasks.forEach((task) => collectIncompleteTasks(task));
+
+  // セクション順序でグループ化
+  const tasksBySection = new Map();
+  sections.forEach((section) => {
+    tasksBySection.set(section.id, []);
+  });
+
+  incompleteTasks.forEach((task) => {
+    if (tasksBySection.has(task.sectionId)) {
+      tasksBySection.get(task.sectionId).push(task);
+    }
+  });
+
+  // 各セクション内でソート
+  tasksBySection.forEach((sectionTasks) => {
+    sortDashboardIncompleteTasks(sectionTasks);
+  });
+
+  // 現在の期間を保存
+  currentDashboardPeriod = period;
+  currentDashboardType = "incomplete";
+
+  // ダッシュボード内のタイトルを更新
+  const dashboardTitleEl = document.getElementById("dashboardTaskListTitle");
+  if (dashboardTitleEl) {
+    dashboardTitleEl.textContent = "チャートデータ";
+  }
+
+  // グリッド形式でタスクを生成
+  const dashboardListEl = document.getElementById("dashboardTaskListContent");
+  if (dashboardListEl) {
+    if (incompleteTasks.length === 0) {
+      dashboardListEl.innerHTML =
+        '<div class="dashboard-task-empty">該当する未完了タスクはありません</div>';
+    } else {
+      dashboardListEl.innerHTML =
+        renderDashboardIncompleteTaskGridBySection(tasksBySection);
+    }
+  }
+
+  // ダッシュボード内のリストセクションを表示
+  const dashboardListSection = document.getElementById(
+    "dashboardTaskListSection"
+  );
+  if (dashboardListSection) {
+    dashboardListSection.style.display = "block";
     dashboardListSection.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
@@ -4020,6 +4277,7 @@ function closeDashboardTaskList() {
   dashboardSortState.column = null;
   dashboardSortState.direction = "asc";
   currentDashboardPeriod = null;
+  currentDashboardType = null;
 
   // 棒グラフのハイライトを解除
   document.querySelectorAll(".chart-bar-wrapper").forEach((wrapper) => {
@@ -4046,7 +4304,11 @@ function handleDashboardSort(column) {
   }
   // 現在の期間でリストを再表示
   if (currentDashboardPeriod) {
-    showCompletedTaskList(currentDashboardPeriod);
+    if (currentDashboardType === "incomplete") {
+      showIncompleteTaskList(currentDashboardPeriod);
+    } else {
+      showCompletedTaskList(currentDashboardPeriod);
+    }
   }
 }
 
@@ -4102,6 +4364,156 @@ function sortDashboardTasks(taskList) {
         return 0;
     }
   });
+}
+
+// ダッシュボード用未完了タスクソート関数
+function sortDashboardIncompleteTasks(taskList) {
+  const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3 };
+
+  if (!dashboardSortState.column) {
+    // デフォルト: 期限の近い順
+    taskList.sort((a, b) => {
+      const taskA = tasks.find((t) => t.id === a.id);
+      const taskB = tasks.find((t) => t.id === b.id);
+      const dateA = taskA?.dueDate ? parseDate(taskA.dueDate) : null;
+      const dateB = taskB?.dueDate ? parseDate(taskB.dueDate) : null;
+      if (!dateA && !dateB) return 0;
+      if (!dateA) return 1;
+      if (!dateB) return -1;
+      return dateA - dateB;
+    });
+    return;
+  }
+
+  const dir = dashboardSortState.direction === "asc" ? 1 : -1;
+
+  taskList.sort((a, b) => {
+    const taskA = tasks.find((t) => t.id === a.id);
+    const taskB = tasks.find((t) => t.id === b.id);
+
+    switch (dashboardSortState.column) {
+      case "name":
+        const nameA = (taskA?.title || taskA?.name || "").toLowerCase();
+        const nameB = (taskB?.title || taskB?.name || "").toLowerCase();
+        return nameA.localeCompare(nameB, "ja") * dir;
+
+      case "dueDate":
+        const dateA = taskA?.dueDate ? parseDate(taskA.dueDate) : null;
+        const dateB = taskB?.dueDate ? parseDate(taskB.dueDate) : null;
+        if (!dateA && !dateB) return 0;
+        if (!dateA) return 1 * dir;
+        if (!dateB) return -1 * dir;
+        return (dateA - dateB) * dir;
+
+      case "priority":
+        const prioA = priorityOrder[taskA?.priority] ?? 4;
+        const prioB = priorityOrder[taskB?.priority] ?? 4;
+        return (prioA - prioB) * dir;
+
+      default:
+        return 0;
+    }
+  });
+}
+
+// 未完了タスク用グリッドをセクション別にレンダリング
+function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
+  let html = "";
+
+  // ソートアイコンを取得
+  const getDashboardSortIcon = (column) => {
+    if (dashboardSortState.column === column) {
+      return dashboardSortState.direction === "asc" ? "▲" : "▼";
+    }
+    return "";
+  };
+
+  // ソート可能なヘッダーを生成
+  const getDashboardSortableHeader = (column, label, cellClass) => {
+    const isActive = dashboardSortState.column === column;
+    const icon = getDashboardSortIcon(column);
+    return `<div class="task-header-cell ${cellClass} sortable-header${
+      isActive ? " active" : ""
+    }" 
+      onclick="handleDashboardSort('${column}')">
+      ${label}${icon ? ` <span class="sort-icon active">${icon}</span>` : ""}
+    </div>`;
+  };
+
+  // sections配列の順序でセクションを表示
+  sections.forEach((section) => {
+    const sectionTasks = tasksBySection.get(section.id);
+    if (!sectionTasks || sectionTasks.length === 0) return;
+
+    html += `
+      <div class="dashboard-section" data-section-id="${section.id}">
+        <div class="dashboard-section-header">
+          <span class="dashboard-section-name">${
+            escapeHtml(section.name) || "無題のセクション"
+          }</span>
+          <span class="dashboard-section-count">${sectionTasks.length}</span>
+        </div>
+        <div class="dashboard-section-content">
+    `;
+
+    // ヘッダー行（ソート可能、完了日なし）
+    html += `
+      <div class="task-grid dashboard-grid">
+        <div class="task-header">
+          ${getDashboardSortableHeader("name", "タスク名", "name-cell")}
+          ${getDashboardSortableHeader("dueDate", "期限", "duedate-cell")}
+          ${getDashboardSortableHeader("priority", "優先度", "priority-cell")}
+          <div class="task-header-cell link-cell">リンク</div>
+        </div>
+    `;
+
+    // タスク行を生成
+    sectionTasks.forEach((taskInfo) => {
+      const task = tasks.find((t) => t.id === taskInfo.id);
+      if (!task) return;
+
+      const priority = PRIORITIES[task.priority];
+
+      // リンクの表示
+      const linkHtml = task.link
+        ? `<a href="${escapeHtml(
+            task.link
+          )}" target="_blank" class="link-icon" title="${escapeHtml(
+            task.link
+          )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>`
+        : "-";
+
+      html += `
+        <div class="task-row" data-task-id="${task.id}">
+          <div class="task-cell name-cell">
+            <span class="task-name">${escapeHtml(
+              task.title || task.name || ""
+            )}</span>
+            ${
+              taskInfo.parentName
+                ? `<span class="task-parent-info">(親: ${escapeHtml(
+                    taskInfo.parentName
+                  )})</span>`
+                : ""
+            }
+          </div>
+          <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
+          <div class="task-cell priority-cell">
+            ${
+              task.priority && priority
+                ? `<span class="priority-dot ${priority.dot}"></span><span>${priority.label}</span>`
+                : `<span>-</span>`
+            }
+          </div>
+          <div class="task-cell link-cell">${linkHtml}</div>
+        </div>
+      `;
+    });
+
+    html += "</div></div></div>";
+  });
+
+  return html;
 }
 
 // 日時をフォーマット

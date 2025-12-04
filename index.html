@@ -841,6 +841,75 @@
             </div>
           </div>
 
+          <!-- 期限別未完了タスク棒グラフ -->
+          <div class="dashboard-chart-section">
+            <h3 class="chart-title">期限別未完了タスク</h3>
+            <div class="completed-chart">
+              <div class="chart-container">
+                <div class="chart-y-axis" id="incompleteChartYAxis">
+                  <!-- Y軸の目盛りはJSで生成 -->
+                </div>
+                <div class="chart-bars" id="incompleteChartBars">
+                  <div
+                    class="chart-bar-wrapper incomplete"
+                    onclick="showIncompleteTaskList('all')"
+                  >
+                    <div
+                      class="chart-bar incomplete"
+                      id="incompleteBarAll"
+                      data-value="0"
+                    ></div>
+                    <span class="chart-bar-label">すべて</span>
+                  </div>
+                  <div
+                    class="chart-bar-wrapper incomplete"
+                    onclick="showIncompleteTaskList('overdue')"
+                  >
+                    <div
+                      class="chart-bar incomplete"
+                      id="incompleteBarOverdue"
+                      data-value="0"
+                    ></div>
+                    <span class="chart-bar-label">期限超過</span>
+                  </div>
+                  <div
+                    class="chart-bar-wrapper incomplete"
+                    onclick="showIncompleteTaskList('today')"
+                  >
+                    <div
+                      class="chart-bar incomplete"
+                      id="incompleteBarToday"
+                      data-value="0"
+                    ></div>
+                    <span class="chart-bar-label">今日</span>
+                  </div>
+                  <div
+                    class="chart-bar-wrapper incomplete"
+                    onclick="showIncompleteTaskList('week')"
+                  >
+                    <div
+                      class="chart-bar incomplete"
+                      id="incompleteBarWeek"
+                      data-value="0"
+                    ></div>
+                    <span class="chart-bar-label">1週間以内</span>
+                  </div>
+                  <div
+                    class="chart-bar-wrapper incomplete"
+                    onclick="showIncompleteTaskList('later')"
+                  >
+                    <div
+                      class="chart-bar incomplete"
+                      id="incompleteBarLater"
+                      data-value="0"
+                    ></div>
+                    <span class="chart-bar-label">それ以降</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- 完了タスク一覧（ダッシュボード内） -->
           <div
             class="dashboard-task-list-section"
