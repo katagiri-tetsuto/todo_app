@@ -505,9 +505,9 @@ function showUndoToast(taskName) {
   toast.title = `「${taskName}」の完了を取り消す`;
   toast.innerHTML = `
     <svg class="undo-progress-ring" width="64" height="64" viewBox="0 0 64 64">
-      <circle class="undo-progress-bg" cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
-      <circle class="undo-progress-bar" cx="32" cy="32" r="28" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"
-        stroke-dasharray="175.93" stroke-dashoffset="0" transform="rotate(-90 32 32)"/>
+      <circle class="undo-progress-bg" cx="32" cy="32" r="30" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+      <circle class="undo-progress-bar" cx="32" cy="32" r="30" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"
+        stroke-dasharray="188.5" stroke-dashoffset="0" transform="rotate(-90 32 32)"/>
     </svg>
     <div class="undo-icon">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
@@ -518,7 +518,7 @@ function showUndoToast(taskName) {
 
   // プログレスリングのアニメーション
   const progressBar = toast.querySelector(".undo-progress-bar");
-  const circumference = 2 * Math.PI * 28; // 175.93
+  const circumference = 2 * Math.PI * 30; // 188.5
   const startTime = performance.now();
 
   function animateProgress() {
