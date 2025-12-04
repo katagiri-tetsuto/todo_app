@@ -785,6 +785,20 @@ body {
   background: linear-gradient(180deg, #c4b5fd, #a78bfa);
 }
 
+.chart-bar-wrapper.active {
+  transform: scale(1.08);
+}
+
+.chart-bar-wrapper.active .chart-bar {
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+}
+
+.chart-bar-wrapper.active .chart-bar-label {
+  color: #16a34a;
+  font-weight: 600;
+}
+
 .chart-bar {
   width: 48px;
   min-height: 2px;

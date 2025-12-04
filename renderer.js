@@ -3691,6 +3691,29 @@ function parseDate(dateStr) {
 
 // 完了タスク一覧を表示
 function showCompletedTaskList(period) {
+  // 棒グラフのハイライトを更新
+  const barIds = {
+    today: "barToday",
+    week: "barWeek",
+    month: "barMonth",
+    "3months": "bar3Months",
+    all: "barAll",
+  };
+
+  // すべてのバーからハイライトを削除
+  document.querySelectorAll(".chart-bar-wrapper").forEach((wrapper) => {
+    wrapper.classList.remove("active");
+  });
+
+  // 選択されたバーにハイライトを追加
+  const selectedBarId = barIds[period];
+  if (selectedBarId) {
+    const selectedBar = document.getElementById(selectedBarId);
+    if (selectedBar && selectedBar.parentElement) {
+      selectedBar.parentElement.classList.add("active");
+    }
+  }
+
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const oneWeekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -3997,6 +4020,11 @@ function closeDashboardTaskList() {
   dashboardSortState.column = null;
   dashboardSortState.direction = "asc";
   currentDashboardPeriod = null;
+
+  // 棒グラフのハイライトを解除
+  document.querySelectorAll(".chart-bar-wrapper").forEach((wrapper) => {
+    wrapper.classList.remove("active");
+  });
 }
 
 // ダッシュボード用ソート処理
