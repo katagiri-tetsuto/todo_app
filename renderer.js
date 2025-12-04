@@ -8,7 +8,7 @@ const SETTINGS_KEY = "settings";
 
 // 設定
 let appSettings = {
-  showCompletedTasks: true,
+  showCompletedTasks: false,
 };
 
 // DOM要素
