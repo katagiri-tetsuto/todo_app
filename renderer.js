@@ -3853,6 +3853,9 @@ function showCustomDatePicker(type, element) {
       <div class="calendar-days">
         ${calendarDays}
       </div>
+      <div class="calendar-footer">
+        <button class="calendar-today-btn">今日</button>
+      </div>
     `;
 
     // イベントリスナーを設定
@@ -3875,6 +3878,20 @@ function showCustomDatePicker(type, element) {
       }
       renderCalendar();
     });
+
+    picker
+      .querySelector(".calendar-today-btn")
+      .addEventListener("click", (e) => {
+        e.stopPropagation();
+        const today = new Date();
+        const dateStr = `${today.getFullYear()}-${String(
+          today.getMonth() + 1
+        ).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        input.value = dateStr;
+        display.textContent = formatDateDisplay(today);
+        picker.remove();
+        updateCustomCompletedBar();
+      });
 
     const clearBtn = picker.querySelector(".clear-date-btn");
     if (clearBtn) {

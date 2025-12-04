@@ -2400,6 +2400,28 @@ body {
   gap: 1px;
 }
 
+.calendar-footer {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: center;
+}
+
+.calendar-today-btn {
+  background: var(--accent-color);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 16px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.calendar-today-btn:hover {
+  background: var(--accent-hover);
+}
+
 .calendar-day {
   width: 26px;
   height: 26px;
