@@ -4426,13 +4426,6 @@ function renderKanbanCard(task) {
         <div class="kanban-card-progress-fill ${progressClass}" style="width: ${progress}%"></div>
       </div>
       <div class="kanban-card-meta">
-        ${
-          sectionName
-            ? `<span class="kanban-card-section">${escapeHtml(
-                sectionName
-              )}</span>`
-            : ""
-        }
         ${priorityHtml}
         ${dueHtml}
       </div>
