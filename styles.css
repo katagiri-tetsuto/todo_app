@@ -1061,7 +1061,17 @@ body {
 }
 
 .priority-dot.urgent {
-  background: var(--priority-urgent, #ff1744);
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  color: #ff1744;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.priority-dot.urgent::before {
+  content: "!";
 }
 
 .priority-dot.high {
