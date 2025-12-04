@@ -2404,7 +2404,24 @@ body {
   padding: 8px 10px;
   border-top: 1px solid var(--border-color);
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calendar-clear-btn {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 6px 16px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.calendar-clear-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .calendar-today-btn {
@@ -2638,26 +2655,6 @@ body {
 
 .weekday-checkboxes span {
   font-size: 11px;
-}
-
-.calendar-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding: 6px 10px;
-  border-top: 1px solid var(--border-color);
-}
-
-.calendar-clear-btn {
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-size: 10px;
-  padding: 2px 6px;
-}
-
-.calendar-clear-btn:hover {
-  color: var(--text-primary);
 }
 
 /* 元に戻すボタン（丸いアイコン） */

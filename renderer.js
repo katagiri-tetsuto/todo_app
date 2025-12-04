@@ -3854,6 +3854,7 @@ function showCustomDatePicker(type, element) {
         ${calendarDays}
       </div>
       <div class="calendar-footer">
+        <button class="calendar-clear-btn">クリア</button>
         <button class="calendar-today-btn">今日</button>
       </div>
     `;
@@ -3889,6 +3890,16 @@ function showCustomDatePicker(type, element) {
         ).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
         input.value = dateStr;
         display.textContent = formatDateDisplay(today);
+        picker.remove();
+        updateCustomCompletedBar();
+      });
+
+    picker
+      .querySelector(".calendar-clear-btn")
+      .addEventListener("click", (e) => {
+        e.stopPropagation();
+        input.value = "";
+        display.textContent = "-";
         picker.remove();
         updateCustomCompletedBar();
       });
