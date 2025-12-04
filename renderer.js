@@ -3579,29 +3579,35 @@ function updateCompletedChart() {
   let threeMonthsCount = 0;
   let allCount = 0;
 
-  // completedAtを持つ完了タスクをカウント
+  // 完了タスクをカウント
   const countCompletedTask = (task) => {
-    if ((task.completed || getTaskProgress(task) === 100) && task.completedAt) {
-      const completedDate = new Date(task.completedAt);
-      const completedDay = new Date(
-        completedDate.getFullYear(),
-        completedDate.getMonth(),
-        completedDate.getDate()
-      );
+    const progress = getTaskProgress(task);
+    const isCompleted = progress === 100 || task.completed;
 
+    if (isCompleted) {
       allCount++;
 
-      if (completedDay >= today) {
-        todayCount++;
-      }
-      if (completedDay >= oneWeekAgo) {
-        weekCount++;
-      }
-      if (completedDay >= oneMonthAgo) {
-        monthCount++;
-      }
-      if (completedDay >= threeMonthsAgo) {
-        threeMonthsCount++;
+      // completedAtがある場合は期間別にカウント
+      if (task.completedAt) {
+        const completedDate = new Date(task.completedAt);
+        const completedDay = new Date(
+          completedDate.getFullYear(),
+          completedDate.getMonth(),
+          completedDate.getDate()
+        );
+
+        if (completedDay >= today) {
+          todayCount++;
+        }
+        if (completedDay >= oneWeekAgo) {
+          weekCount++;
+        }
+        if (completedDay >= oneMonthAgo) {
+          monthCount++;
+        }
+        if (completedDay >= threeMonthsAgo) {
+          threeMonthsCount++;
+        }
       }
     }
 
@@ -3622,15 +3628,21 @@ function updateCompletedChart() {
     allCount,
     1
   );
-  const chartHeight = 160; // チャートの高さ（px）
 
-  // バーの高さを計算して更新
+  // Y軸の目盛りを計算
+  const step = Math.ceil(maxValue / 4);
+  const yAxisMax = step * 4; // Y軸の実際の最大値
+
+  // バーの高さを計算して更新（Y軸の最大値に対するパーセンテージ）
   const updateBar = (id, value) => {
     const bar = document.getElementById(id);
     if (bar) {
-      const height = (value / maxValue) * chartHeight;
-      bar.style.height = `${Math.max(height, 4)}px`;
+      const heightPercent = (value / yAxisMax) * 100;
+      bar.style.height = `${Math.max(heightPercent, 2)}%`;
       bar.setAttribute("data-value", value);
+      console.log(
+        `Chart bar ${id}: value=${value}, yAxisMax=${yAxisMax}, height=${heightPercent}%`
+      );
     }
   };
 
@@ -3643,7 +3655,6 @@ function updateCompletedChart() {
   // Y軸の目盛りを更新
   const yAxis = document.getElementById("chartYAxis");
   if (yAxis) {
-    const step = Math.ceil(maxValue / 4);
     yAxis.innerHTML = "";
     for (let i = 4; i >= 0; i--) {
       const label = document.createElement("span");
