@@ -701,12 +701,19 @@ body {
 }
 
 /* 完了タスクグラフ */
+.dashboard-charts-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+
 .dashboard-chart-section {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 16px 20px 20px 20px;
-  margin-top: 16px;
+  flex: 1;
+  min-width: 0;
 }
 
 .chart-title {
