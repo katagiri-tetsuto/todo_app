@@ -438,12 +438,44 @@ function toggleTask(id) {
     updateParentCompletedState(task.parentId);
 
     saveTasks();
-    renderSections();
 
-    // 完了時にトーストを表示
+    // 完了時にアニメーションを実行してからレンダリング
     if (newCompletedState) {
-      showUndoToast(task.name);
+      playTaskCompleteAnimation(id, () => {
+        renderSections();
+        showUndoToast(task.name);
+      });
+    } else {
+      renderSections();
     }
+  }
+}
+
+// タスク完了アニメーション
+function playTaskCompleteAnimation(taskId, callback) {
+  const taskRow = document.querySelector(`.task-row[data-id="${taskId}"]`);
+  if (!taskRow) {
+    callback();
+    return;
+  }
+
+  // チェックボックスにエフェクトを追加
+  const checkbox = taskRow.querySelector(".task-checkbox input");
+  if (checkbox) {
+    // チェックエフェクト（波紋）を作成
+    const ripple = document.createElement("div");
+    ripple.className = "complete-ripple";
+    checkbox.parentElement.appendChild(ripple);
+
+    // タスク行にアニメーションクラスを追加
+    taskRow.classList.add("completing");
+
+    // アニメーション終了後にコールバック
+    setTimeout(() => {
+      callback();
+    }, 800);
+  } else {
+    callback();
   }
 }
 

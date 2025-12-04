@@ -2048,3 +2048,60 @@ body {
 .undo-toast .undo-icon svg {
   color: white;
 }
+
+/* タスク完了アニメーション */
+.task-row.completing {
+  animation: taskComplete 0.8s ease-out forwards;
+}
+
+@keyframes taskComplete {
+  0% {
+    background-color: transparent;
+  }
+  40% {
+    background-color: rgba(34, 197, 94, 0.25);
+  }
+  100% {
+    background-color: transparent;
+    opacity: 0.5;
+    transform: translateX(15px);
+  }
+}
+
+/* チェックボックス波紋エフェクト */
+.task-checkbox {
+  position: relative;
+}
+
+.complete-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  margin-left: -20px;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.4);
+  animation: rippleExpand 0.8s ease-out forwards;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
