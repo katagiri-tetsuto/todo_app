@@ -3621,10 +3621,6 @@ body {
   overflow: hidden;
 }
 
-.kanban-container.active {
-  display: block;
-}
-
 .kanban-board {
   display: flex;
   gap: 16px;

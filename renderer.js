@@ -119,6 +119,9 @@ function init() {
   renderHeaderIcon();
   setupHomeIconClick();
   updateDashboard();
+
+  // 初期ビューを設定（カンバンを非表示にする）
+  switchView(currentView);
 }
 
 // バケット一覧をローカルストレージから読み込み
@@ -636,19 +639,19 @@ function switchView(view) {
   if (view === "dashboard") {
     if (sectionsContainer) sectionsContainer.style.display = "none";
     if (dashboardContainer) dashboardContainer.classList.add("active");
-    if (kanbanContainer) kanbanContainer.classList.remove("active");
+    if (kanbanContainer) kanbanContainer.style.display = "none";
     if (filterBar) filterBar.style.display = "none";
     updateDashboard();
   } else if (view === "list") {
     if (sectionsContainer) sectionsContainer.style.display = "block";
     if (dashboardContainer) dashboardContainer.classList.remove("active");
-    if (kanbanContainer) kanbanContainer.classList.remove("active");
+    if (kanbanContainer) kanbanContainer.style.display = "none";
     if (filterBar) filterBar.style.display = "flex";
   } else if (view === "board") {
     // カンバンビュー
     if (sectionsContainer) sectionsContainer.style.display = "none";
     if (dashboardContainer) dashboardContainer.classList.remove("active");
-    if (kanbanContainer) kanbanContainer.classList.add("active");
+    if (kanbanContainer) kanbanContainer.style.display = "block";
     if (filterBar) filterBar.style.display = "none";
     renderKanban();
   }
