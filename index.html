@@ -840,16 +840,18 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 完了タスク一覧モーダル -->
-        <div class="modal-overlay" id="completedTaskListModal">
-          <div class="modal completed-task-list-modal">
-            <div class="modal-header">
-              <h3 id="completedTaskListTitle">完了タスク一覧</h3>
+          <!-- 完了タスク一覧（ダッシュボード内） -->
+          <div
+            class="dashboard-task-list-section"
+            id="dashboardTaskListSection"
+            style="display: none"
+          >
+            <div class="dashboard-task-list-header">
+              <h3 id="dashboardTaskListTitle">完了タスク一覧</h3>
               <button
-                class="modal-close"
-                onclick="closeCompletedTaskListModal()"
+                class="dashboard-task-list-close"
+                onclick="closeDashboardTaskList()"
               >
                 <svg
                   width="20"
@@ -863,10 +865,8 @@
                 </svg>
               </button>
             </div>
-            <div class="modal-body">
-              <ul class="completed-task-list" id="completedTaskListContent">
-                <!-- タスク一覧はJSで生成 -->
-              </ul>
+            <div class="dashboard-task-grid" id="dashboardTaskListContent">
+              <!-- タスク一覧はJSで生成 -->
             </div>
           </div>
         </div>

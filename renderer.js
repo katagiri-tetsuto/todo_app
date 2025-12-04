@@ -3766,57 +3766,115 @@ function showCompletedTaskList(period) {
     return new Date(b.completedAt) - new Date(a.completedAt);
   });
 
-  // リストを生成
-  const listEl = document.getElementById("completedTaskListContent");
-  if (listEl) {
-    if (completedTasks.length === 0) {
-      listEl.innerHTML =
-        '<li class="completed-task-list-empty">該当する完了タスクはありません</li>';
-    } else {
-      listEl.innerHTML = completedTasks
-        .map((task) => {
-          const completedDate = task.completedAt
-            ? formatDateTime(new Date(task.completedAt))
-            : "日時不明";
-          const parentInfo = task.parentName
-            ? `<span>親: ${escapeHtml(task.parentName)}</span>`
-            : "";
+  // ダッシュボード内のタイトルを更新
+  const dashboardTitleEl = document.getElementById("dashboardTaskListTitle");
+  if (dashboardTitleEl) {
+    dashboardTitleEl.textContent = periodTitles[period] || "完了タスク一覧";
+  }
 
-          return `
-            <li class="completed-task-list-item">
-              <div class="completed-task-item-checkbox">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                  <path d="M20 6L9 17l-5-5"/>
-                </svg>
-              </div>
-              <div class="completed-task-item-content">
-                <div class="completed-task-item-title">${escapeHtml(
-                  task.title
-                )}</div>
-                <div class="completed-task-item-meta">
-                  <span>完了: ${completedDate}</span>
-                  ${parentInfo}
-                </div>
-              </div>
-            </li>
-          `;
-        })
-        .join("");
+  // グリッド形式でタスクを生成（リストタブと同じUI）
+  const dashboardListEl = document.getElementById("dashboardTaskListContent");
+  if (dashboardListEl) {
+    if (completedTasks.length === 0) {
+      dashboardListEl.innerHTML =
+        '<div class="dashboard-task-empty">該当する完了タスクはありません</div>';
+    } else {
+      // リストタブと同じグリッド形式で表示
+      dashboardListEl.innerHTML = renderDashboardTaskGrid(completedTasks);
     }
   }
 
-  // モーダルを表示
-  const modal = document.getElementById("completedTaskListModal");
-  if (modal) {
-    modal.classList.add("active");
+  // ダッシュボード内のリストセクションを表示
+  const dashboardListSection = document.getElementById(
+    "dashboardTaskListSection"
+  );
+  if (dashboardListSection) {
+    dashboardListSection.style.display = "block";
+    // スクロールしてリストを表示
+    dashboardListSection.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
 
-// 完了タスク一覧モーダルを閉じる
-function closeCompletedTaskListModal() {
-  const modal = document.getElementById("completedTaskListModal");
-  if (modal) {
-    modal.classList.remove("active");
+// ダッシュボード用タスクグリッドをレンダリング
+function renderDashboardTaskGrid(taskList) {
+  // ヘッダー行
+  let html = `
+    <div class="task-grid dashboard-grid">
+      <div class="task-header">
+        <div class="task-header-cell checkbox-cell"></div>
+        <div class="task-header-cell name-cell">タスク名</div>
+        <div class="task-header-cell progress-cell">進捗</div>
+        <div class="task-header-cell duedate-cell">期限</div>
+        <div class="task-header-cell priority-cell">優先度</div>
+        <div class="task-header-cell completed-cell">完了日</div>
+      </div>
+  `;
+
+  // タスク行を生成
+  taskList.forEach((taskInfo) => {
+    const task = tasks.find((t) => t.id === taskInfo.id);
+    if (!task) return;
+
+    const completedDate = taskInfo.completedAt
+      ? formatDateTime(new Date(taskInfo.completedAt))
+      : "-";
+
+    const priorityLabels = {
+      urgent: "緊急",
+      high: "高",
+      medium: "中",
+      low: "低",
+    };
+    const priorityLabel = task.priority
+      ? priorityLabels[task.priority] || "-"
+      : "-";
+    const priorityClass = task.priority ? `priority-${task.priority}` : "";
+
+    html += `
+      <div class="task-row completed-task-row" data-task-id="${task.id}">
+        <div class="task-cell checkbox-cell">
+          <div class="task-checkbox checked">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="task-cell name-cell">
+          <span class="task-name completed">${escapeHtml(
+            task.title || task.name || ""
+          )}</span>
+          ${
+            taskInfo.parentName
+              ? `<span class="task-parent-info">(親: ${escapeHtml(
+                  taskInfo.parentName
+                )})</span>`
+              : ""
+          }
+        </div>
+        <div class="task-cell progress-cell">
+          <div class="progress-bar-container">
+            <div class="progress-bar" style="width: 100%"></div>
+          </div>
+          <span class="progress-text">100%</span>
+        </div>
+        <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
+        <div class="task-cell priority-cell">
+          <span class="priority-badge ${priorityClass}">${priorityLabel}</span>
+        </div>
+        <div class="task-cell completed-cell">${completedDate}</div>
+      </div>
+    `;
+  });
+
+  html += "</div>";
+  return html;
+}
+
+// ダッシュボード内タスク一覧を閉じる
+function closeDashboardTaskList() {
+  const section = document.getElementById("dashboardTaskListSection");
+  if (section) {
+    section.style.display = "none";
   }
 }
 

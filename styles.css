@@ -815,91 +815,194 @@ body {
   text-align: center;
 }
 
-/* 完了タスク一覧モーダル */
-#completedTaskListModal {
-  display: none;
+/* ダッシュボード内タスク一覧 */
+.dashboard-task-list-section {
+  margin-top: 24px;
+  background: var(--surface-color);
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
 }
 
-#completedTaskListModal.active {
+.dashboard-task-list-header {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
 }
 
-.completed-task-list-modal {
-  width: 500px;
-  max-width: 90vw;
-  max-height: 70vh;
-}
-
-.completed-task-list-modal .modal-body {
-  max-height: calc(70vh - 60px);
-  overflow-y: auto;
-}
-
-.completed-task-list {
-  list-style: none;
-  padding: 0;
+.dashboard-task-list-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
   margin: 0;
 }
 
-.completed-task-list-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-bottom: 1px solid var(--border-color);
-  transition: background-color 0.2s ease;
-}
-
-.completed-task-list-item:last-child {
-  border-bottom: none;
-}
-
-.completed-task-list-item:hover {
-  background-color: var(--bg-tertiary);
-}
-
-.completed-task-item-checkbox {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background-color: var(--accent-color);
+.dashboard-task-list-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 4px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.completed-task-item-checkbox svg {
+.dashboard-task-list-close:hover {
+  background-color: var(--hover-color);
+  color: var(--text-primary);
+}
+
+/* ダッシュボード用タスクグリッド */
+.dashboard-task-grid {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.dashboard-task-grid .task-grid {
+  min-width: auto;
+}
+
+.dashboard-task-grid .task-header {
+  display: grid;
+  grid-template-columns: 40px 1fr 120px 100px 80px 140px;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  margin-bottom: 4px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.dashboard-task-grid .task-header-cell {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.dashboard-task-grid .task-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 120px 100px 80px 140px;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+  align-items: center;
+}
+
+.dashboard-task-grid .task-row:hover {
+  background-color: var(--hover-color);
+}
+
+.dashboard-task-grid .task-cell {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.dashboard-task-grid .checkbox-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.dashboard-task-grid .task-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboard-task-grid .task-checkbox.checked {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.dashboard-task-grid .task-checkbox svg {
   width: 12px;
   height: 12px;
-  color: white;
+  stroke: white;
 }
 
-.completed-task-item-content {
-  flex: 1;
-  min-width: 0;
+.dashboard-task-grid .task-name {
+  font-weight: 500;
 }
 
-.completed-task-item-title {
-  font-size: 14px;
-  color: var(--text-primary);
-  margin-bottom: 4px;
+.dashboard-task-grid .task-name.completed {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.dashboard-task-grid .task-parent-info {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-left: 8px;
+}
+
+.dashboard-task-grid .progress-bar-container {
+  width: 60px;
+  height: 6px;
+  background: var(--bg-tertiary);
+  border-radius: 3px;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
 }
 
-.completed-task-item-meta {
+.dashboard-task-grid .progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #059669);
+  border-radius: 3px;
+}
+
+.dashboard-task-grid .progress-text {
   font-size: 12px;
-  color: var(--text-tertiary);
-  display: flex;
-  gap: 12px;
+  color: var(--text-secondary);
+  margin-left: 8px;
 }
 
-.completed-task-list-empty {
+.dashboard-task-grid .priority-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.dashboard-task-grid .priority-badge.priority-urgent {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.dashboard-task-grid .priority-badge.priority-high {
+  background: rgba(249, 115, 22, 0.15);
+  color: #f97316;
+}
+
+.dashboard-task-grid .priority-badge.priority-medium {
+  background: rgba(234, 179, 8, 0.15);
+  color: #eab308;
+}
+
+.dashboard-task-grid .priority-badge.priority-low {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+}
+
+.dashboard-task-grid .completed-cell {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.dashboard-task-empty {
   text-align: center;
-  padding: 32px;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
+  padding: 40px 24px;
   font-size: 14px;
 }
 
