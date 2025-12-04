@@ -159,13 +159,20 @@ body {
 }
 
 .search-btn {
-  padding: 4px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 14px;
   transition: all 0.2s;
+}
+
+.search-btn svg {
+  width: 16px;
+  height: 16px;
 }
 
 .search-btn:hover {
@@ -514,10 +521,16 @@ body {
 
 /* 進捗アイコン */
 .progress-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 20px;
   margin-right: 8px;
-  text-align: center;
-  font-size: 14px;
+}
+
+.progress-icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 .progress-icon.not-started {

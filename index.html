@@ -29,7 +29,20 @@
           <div class="filter-left">
             <div class="search-container">
               <button class="search-btn" onclick="toggleSearch()" title="検索">
-                🔍
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
               </button>
               <div class="search-box" id="searchBox">
                 <input
@@ -431,7 +444,20 @@
                           value="notStarted"
                           onchange="updateFilter('progress', 'notStarted', this.checked)"
                         />
-                        <span class="progress-icon not-started">○</span>
+                        <span class="progress-icon not-started"
+                          ><svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <circle cx="12" cy="12" r="10" /></svg
+                        ></span>
                         <span>未着手</span>
                       </label>
                       <label class="filter-option">
@@ -440,7 +466,25 @@
                           value="bochibochi"
                           onchange="updateFilter('progress', 'bochibochi', this.checked)"
                         />
-                        <span class="progress-icon bochibochi">◔</span>
+                        <span class="progress-icon bochibochi"
+                          ><svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M12 2a10 10 0 0 1 0 20 10 10 0 0 1 0-20" />
+                            <path
+                              d="M12 2a10 10 0 0 1 0 20"
+                              fill="currentColor"
+                              opacity="0.25"
+                            /></svg
+                        ></span>
                         <span>ぼちぼち</span>
                       </label>
                       <label class="filter-option">
@@ -449,7 +493,25 @@
                           value="sokosoko"
                           onchange="updateFilter('progress', 'sokosoko', this.checked)"
                         />
-                        <span class="progress-icon sokosoko">◑</span>
+                        <span class="progress-icon sokosoko"
+                          ><svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M12 2a10 10 0 0 1 0 20 10 10 0 0 1 0-20" />
+                            <path
+                              d="M12 2a10 10 0 0 1 0 20"
+                              fill="currentColor"
+                              opacity="0.5"
+                            /></svg
+                        ></span>
                         <span>そこそこ</span>
                       </label>
                       <label class="filter-option">
@@ -458,7 +520,25 @@
                           value="hobobobo"
                           onchange="updateFilter('progress', 'hobobobo', this.checked)"
                         />
-                        <span class="progress-icon hobobobo">◕</span>
+                        <span class="progress-icon hobobobo"
+                          ><svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M12 2a10 10 0 0 1 0 20 10 10 0 0 1 0-20" />
+                            <path
+                              d="M12 2a10 10 0 0 1 0 20"
+                              fill="currentColor"
+                              opacity="0.75"
+                            /></svg
+                        ></span>
                         <span>ほぼほぼ</span>
                       </label>
                       <label class="filter-option">
@@ -467,7 +547,20 @@
                           value="completed"
                           onchange="updateFilter('progress', 'completed', this.checked)"
                         />
-                        <span class="progress-icon completed">●</span>
+                        <span class="progress-icon completed"
+                          ><svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <circle cx="12" cy="12" r="10" /></svg
+                        ></span>
                         <span>完了</span>
                       </label>
                     </div>
