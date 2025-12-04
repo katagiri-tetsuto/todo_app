@@ -3300,6 +3300,10 @@ function toggleSettings() {
   const overlay = document.getElementById("settingsModalOverlay");
   if (overlay) {
     overlay.classList.toggle("show");
+    // モーダルが開いたときにストレージ使用量を更新
+    if (overlay.classList.contains("show")) {
+      updateStorageUsage();
+    }
   }
 }
 
@@ -3314,8 +3318,78 @@ function closeSettings(event) {
   }
 }
 
+// ストレージ使用量を計算・更新
+function updateStorageUsage() {
+  const storageUsageEl = document.getElementById("storageUsage");
+  const storageBarEl = document.getElementById("storageBar");
+  if (!storageUsageEl) return;
+
+  // localStorageの使用量を計算
+  let totalSize = 0;
+  let taskDataSize = 0;
+
+  for (let key in localStorage) {
+    if (localStorage.hasOwnProperty(key)) {
+      const itemSize = (localStorage[key].length + key.length) * 2; // UTF-16のため2倍
+      totalSize += itemSize;
+      if (
+        key === "sections" ||
+        key === "collapsedSections" ||
+        key === "sortConfig" ||
+        key === "currentSectionId"
+      ) {
+        taskDataSize += itemSize;
+      }
+    }
+  }
+
+  // タスク数をカウント
+  let taskCount = 0;
+  let completedCount = 0;
+  sections.forEach((section) => {
+    section.tasks.forEach((task) => {
+      taskCount++;
+      if (task.completed) completedCount++;
+      if (task.children) {
+        task.children.forEach((child) => {
+          taskCount++;
+          if (child.completed) completedCount++;
+        });
+      }
+    });
+  });
+
+  // サイズをフォーマット
+  const formatSize = (bytes) => {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  };
+
+  // 5MBを上限として使用率を計算
+  const maxSize = 5 * 1024 * 1024;
+  const usagePercent = Math.min((totalSize / maxSize) * 100, 100);
+
+  // 表示を更新
+  storageUsageEl.innerHTML = `
+    <div class="storage-info">
+      <div class="storage-stats">
+        <span>使用量: <strong>${formatSize(totalSize)}</strong> / 5 MB</span>
+        <span>タスク: <strong>${taskCount}</strong>件 (完了: ${completedCount}件)</span>
+      </div>
+      <div class="storage-bar-container">
+        <div class="storage-bar" style="width: ${usagePercent}%"></div>
+      </div>
+      <span class="storage-percent">${usagePercent.toFixed(1)}% 使用中</span>
+    </div>
+  `;
+}
+
 // 完了済みタスクを削除
-function deleteCompletedTasks(period) {
+function deleteCompletedTasks() {
+  const selectEl = document.getElementById("deleteCompletedPeriod");
+  const period = selectEl ? selectEl.value : "all";
+
   const now = new Date();
   let cutoffDate = null;
 
@@ -3414,11 +3488,8 @@ function deleteCompletedTasks(period) {
     alert("削除対象のタスクはありませんでした。");
   }
 
-  // モーダルを閉じる
-  const overlay = document.getElementById("settingsModalOverlay");
-  if (overlay) {
-    overlay.classList.remove("show");
-  }
+  // ストレージ使用量を更新
+  updateStorageUsage();
 }
 
 // アプリを初期化
