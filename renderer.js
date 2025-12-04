@@ -436,44 +436,61 @@ function renderBucketList() {
     return;
   }
 
-  content.innerHTML = buckets
-    .map((bucket) => {
-      const isActive = currentBucketId === bucket.id;
-      const taskCount = getTaskCountForBucket(bucket.id);
-      return `
-        <div class="bucket-list-item ${
-          isActive ? "active" : ""
-        }" data-bucket-id="${bucket.id}">
-          <div class="bucket-item-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
-              <path d="M18 14h-8"/>
-              <path d="M15 18h-5"/>
-              <path d="M10 6h8v4h-8V6Z"/>
-            </svg>
-          </div>
-          <div class="bucket-item-info" onclick="switchBucket(${bucket.id})">
-            <span class="bucket-item-name">${escapeHtml(bucket.name)}</span>
-            <span class="bucket-item-count">${taskCount} タスク</span>
-          </div>
-          <div class="bucket-item-actions">
-            <button class="bucket-item-edit" onclick="event.stopPropagation(); editBucketName(${
-              bucket.id
-            })" title="名前を編集">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-            </button>
-            ${
-              !bucket.isDefault
-                ? `<button class="bucket-item-delete" onclick="event.stopPropagation(); deleteBucket(${bucket.id})" title="削除">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                  </button>`
-                : ""
-            }
-          </div>
-        </div>
-      `;
-    })
-    .join("");
+  content.innerHTML = `
+    <div class="bucket-cards-grid">
+      ${buckets
+        .map((bucket) => {
+          const isActive = currentBucketId === bucket.id;
+          const taskCount = getTaskCountForBucket(bucket.id);
+          const sectionCount = getSectionCountForBucket(bucket.id);
+          const createdDate = new Date(bucket.createdAt).toLocaleDateString("ja-JP");
+          return `
+            <div class="bucket-card ${isActive ? "active" : ""}" data-bucket-id="${bucket.id}" onclick="switchBucket(${bucket.id})">
+              <div class="bucket-card-header">
+                <div class="bucket-card-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+                    <path d="M18 14h-8"/>
+                    <path d="M15 18h-5"/>
+                    <path d="M10 6h8v4h-8V6Z"/>
+                  </svg>
+                </div>
+                <div class="bucket-card-actions">
+                  <button class="bucket-card-edit" onclick="event.stopPropagation(); editBucketName(${bucket.id})" title="名前を編集">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                  </button>
+                  ${!bucket.isDefault
+                    ? `<button class="bucket-card-delete" onclick="event.stopPropagation(); deleteBucket(${bucket.id})" title="削除">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                      </button>`
+                    : ""
+                  }
+                </div>
+              </div>
+              <div class="bucket-card-body">
+                <h3 class="bucket-card-name">${escapeHtml(bucket.name)}</h3>
+                ${bucket.isDefault ? '<span class="bucket-card-badge">デフォルト</span>' : ''}
+              </div>
+              <div class="bucket-card-stats">
+                <div class="bucket-stat">
+                  <span class="bucket-stat-value">${taskCount}</span>
+                  <span class="bucket-stat-label">タスク</span>
+                </div>
+                <div class="bucket-stat">
+                  <span class="bucket-stat-value">${sectionCount}</span>
+                  <span class="bucket-stat-label">セクション</span>
+                </div>
+              </div>
+              <div class="bucket-card-footer">
+                <span class="bucket-card-date">作成日: ${createdDate}</span>
+                ${isActive ? '<span class="bucket-card-current">使用中</span>' : ''}
+              </div>
+            </div>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
 }
 
 // バケット内のタスク数を取得
@@ -484,6 +501,21 @@ function getTaskCountForBucket(bucketId) {
     try {
       const bucketTasks = JSON.parse(stored);
       return bucketTasks.length;
+    } catch (e) {
+      return 0;
+    }
+  }
+  return 0;
+}
+
+// バケット内のセクション数を取得
+function getSectionCountForBucket(bucketId) {
+  const sectionsKey = `sections_${bucketId}`;
+  const stored = localStorage.getItem(sectionsKey);
+  if (stored) {
+    try {
+      const bucketSections = JSON.parse(stored);
+      return bucketSections.length;
     } catch (e) {
       return 0;
     }
@@ -511,16 +543,24 @@ function editBucketName(bucketId) {
   const bucket = buckets.find((b) => b.id === bucketId);
   if (!bucket) return;
 
-  const item = document.querySelector(
-    `.bucket-list-item[data-bucket-id="${bucketId}"]`
+  // カード形式を優先して検索
+  let card = document.querySelector(
+    `.bucket-card[data-bucket-id="${bucketId}"]`
   );
-  if (!item) return;
+  let nameElement = card ? card.querySelector(".bucket-card-name") : null;
 
-  const nameSpan = item.querySelector(".bucket-item-name");
-  if (!nameSpan) return;
+  // リスト形式にフォールバック
+  if (!nameElement) {
+    const item = document.querySelector(
+      `.bucket-list-item[data-bucket-id="${bucketId}"]`
+    );
+    nameElement = item ? item.querySelector(".bucket-item-name") : null;
+  }
+
+  if (!nameElement) return;
 
   // 既に編集中なら何もしない
-  if (nameSpan.querySelector("input")) return;
+  if (nameElement.querySelector("input")) return;
 
   const currentName = bucket.name;
   const input = document.createElement("input");
@@ -528,8 +568,8 @@ function editBucketName(bucketId) {
   input.value = currentName;
   input.className = "bucket-name-edit-input";
 
-  nameSpan.innerHTML = "";
-  nameSpan.appendChild(input);
+  nameElement.innerHTML = "";
+  nameElement.appendChild(input);
   input.focus();
   input.select();
 

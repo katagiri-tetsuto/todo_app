@@ -3239,9 +3239,9 @@ body {
 .bucket-list-modal {
   background: var(--bg-secondary);
   border-radius: 16px;
-  width: 480px;
+  width: 680px;
   max-width: 90%;
-  max-height: 80vh;
+  max-height: 85vh;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   transform: scale(0.9);
   transition: transform 0.2s;
@@ -3290,7 +3290,7 @@ body {
 .bucket-list-content {
   flex: 1;
   overflow-y: auto;
-  padding: 12px;
+  padding: 16px;
 }
 
 .bucket-list-empty {
@@ -3300,6 +3300,175 @@ body {
   font-size: 14px;
 }
 
+/* カードグリッドレイアウト */
+.bucket-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+/* バケットカード */
+.bucket-card {
+  background: var(--bg-tertiary);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bucket-card:hover {
+  background: var(--bg-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.bucket-card.active {
+  border-color: var(--accent-purple);
+  background: rgba(139, 92, 246, 0.1);
+}
+
+.bucket-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.bucket-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-purple), #a855f7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+}
+
+.bucket-card.active .bucket-card-icon {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+}
+
+.bucket-card-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.bucket-card:hover .bucket-card-actions {
+  opacity: 1;
+}
+
+.bucket-card-edit,
+.bucket-card-delete {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+
+.bucket-card-edit:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.bucket-card-delete:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.bucket-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bucket-card-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.bucket-card-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 500;
+  background: rgba(139, 92, 246, 0.2);
+  color: var(--accent-purple);
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.bucket-card-stats {
+  display: flex;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.bucket-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+}
+
+.bucket-stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.bucket-stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.bucket-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+
+.bucket-card-date {
+  color: var(--text-tertiary);
+}
+
+.bucket-card-current {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--accent-purple);
+  color: white;
+  border-radius: 4px;
+}
+
+/* 古いリストスタイルは維持（互換性のため） */
 .bucket-list-item {
   display: flex;
   align-items: center;
