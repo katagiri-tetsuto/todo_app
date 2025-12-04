@@ -4438,9 +4438,11 @@ function renderKanbanCard(task) {
       </div>
       <div class="kanban-card-footer">
         <div class="kanban-card-footer-left">
-          <div class="kanban-card-progress-bar">
-            <div class="kanban-card-progress-fill ${progressClass}" style="width: ${progress}%"></div>
-          </div>
+          <input type="range" class="kanban-progress-slider" min="0" max="100" value="${progress}" 
+            style="background: linear-gradient(to right, var(--accent-purple) ${progress}%, var(--bg-tertiary) ${progress}%)"
+            onclick="event.stopPropagation()" 
+            oninput="updateKanbanProgress(${task.id}, this.value, this)"
+            onchange="saveKanbanProgress(${task.id}, this.value)">
         </div>
         <div class="kanban-card-footer-right">
           ${dueHtml}
@@ -4459,6 +4461,31 @@ function toggleKanbanTask(taskId) {
     if (task.completed) {
       task.progress = 100;
     }
+    saveTasks();
+    renderKanban();
+    renderSections();
+  }
+}
+
+// カンバンから進捗を更新（リアルタイム表示用）
+function updateKanbanProgress(taskId, value, slider) {
+  const progress = parseInt(value);
+  // スライダーの背景を更新
+  slider.style.background = `linear-gradient(to right, var(--accent-purple) ${progress}%, var(--bg-tertiary) ${progress}%)`;
+  // 進捗テキストを更新
+  const card = slider.closest(".kanban-card");
+  const progressText = card.querySelector(".kanban-card-progress-text");
+  if (progressText) {
+    progressText.textContent = `${progress}%`;
+  }
+}
+
+// カンバンから進捗を保存
+function saveKanbanProgress(taskId, value) {
+  const task = tasks.find((t) => t.id === taskId);
+  if (task) {
+    task.progress = parseInt(value);
+    task.completed = task.progress === 100;
     saveTasks();
     renderKanban();
     renderSections();
