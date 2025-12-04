@@ -4434,14 +4434,18 @@ function renderKanbanCard(task) {
         </div>
         <div class="kanban-card-right">
           ${linkHtml}
-          ${dueHtml}
         </div>
       </div>
       <div class="kanban-card-footer">
-        <div class="kanban-card-progress-bar">
-          <div class="kanban-card-progress-fill ${progressClass}" style="width: ${progress}%"></div>
+        <div class="kanban-card-footer-left">
+          <div class="kanban-card-progress-bar">
+            <div class="kanban-card-progress-fill ${progressClass}" style="width: ${progress}%"></div>
+          </div>
         </div>
-        ${priorityHtml}
+        <div class="kanban-card-footer-right">
+          ${dueHtml}
+          ${priorityHtml}
+        </div>
       </div>
     </div>
   `;

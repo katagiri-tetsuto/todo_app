@@ -3849,9 +3849,22 @@ body {
 
 .kanban-card-footer {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 6px;
   margin-top: 3px;
+}
+
+.kanban-card-footer-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.kanban-card-footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
 }
 
 .kanban-card-progress-bar {
