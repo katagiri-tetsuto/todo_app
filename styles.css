@@ -771,6 +771,16 @@ body {
   flex: 1;
   height: 100%;
   position: relative;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.chart-bar-wrapper:hover {
+  transform: scale(1.05);
+}
+
+.chart-bar-wrapper:hover .chart-bar {
+  background: linear-gradient(180deg, #c4b5fd, #a78bfa);
 }
 
 .chart-bar {
@@ -778,7 +788,7 @@ body {
   min-height: 2px;
   background: linear-gradient(180deg, #a78bfa, #8b5cf6);
   border-radius: 4px 4px 0 0;
-  transition: height 0.5s ease;
+  transition: height 0.5s ease, background 0.2s ease;
   position: absolute;
   bottom: 0;
 }
@@ -803,6 +813,94 @@ body {
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
+}
+
+/* 完了タスク一覧モーダル */
+#completedTaskListModal {
+  display: none;
+}
+
+#completedTaskListModal.active {
+  display: flex;
+}
+
+.completed-task-list-modal {
+  width: 500px;
+  max-width: 90vw;
+  max-height: 70vh;
+}
+
+.completed-task-list-modal .modal-body {
+  max-height: calc(70vh - 60px);
+  overflow-y: auto;
+}
+
+.completed-task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.completed-task-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.2s ease;
+}
+
+.completed-task-list-item:last-child {
+  border-bottom: none;
+}
+
+.completed-task-list-item:hover {
+  background-color: var(--bg-tertiary);
+}
+
+.completed-task-item-checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--accent-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.completed-task-item-checkbox svg {
+  width: 12px;
+  height: 12px;
+  color: white;
+}
+
+.completed-task-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.completed-task-item-title {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.completed-task-item-meta {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  display: flex;
+  gap: 12px;
+}
+
+.completed-task-list-empty {
+  text-align: center;
+  padding: 32px;
+  color: var(--text-tertiary);
+  font-size: 14px;
 }
 
 /* セクションコンテナ */

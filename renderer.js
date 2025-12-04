@@ -3680,5 +3680,163 @@ function parseDate(dateStr) {
   return null;
 }
 
+// 完了タスク一覧を表示
+function showCompletedTaskList(period) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const oneWeekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const oneMonthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const threeMonthsAgo = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000);
+
+  // 期間のタイトルを設定
+  const periodTitles = {
+    today: "今日の完了タスク",
+    week: "過去1週間の完了タスク",
+    month: "過去1ヶ月の完了タスク",
+    "3months": "過去3ヶ月の完了タスク",
+    all: "すべての完了タスク",
+  };
+
+  const titleEl = document.getElementById("completedTaskListTitle");
+  if (titleEl) {
+    titleEl.textContent = periodTitles[period] || "完了タスク一覧";
+  }
+
+  // 該当期間の完了タスクを収集
+  const completedTasks = [];
+
+  const collectCompletedTasks = (task, parentName = null) => {
+    const progress = getTaskProgress(task);
+    const isCompleted = progress === 100 || task.completed;
+
+    if (isCompleted) {
+      let includeTask = false;
+
+      if (period === "all") {
+        includeTask = true;
+      } else if (task.completedAt) {
+        const completedDate = new Date(task.completedAt);
+        const completedDay = new Date(
+          completedDate.getFullYear(),
+          completedDate.getMonth(),
+          completedDate.getDate()
+        );
+
+        switch (period) {
+          case "today":
+            includeTask = completedDay >= today;
+            break;
+          case "week":
+            includeTask = completedDay >= oneWeekAgo;
+            break;
+          case "month":
+            includeTask = completedDay >= oneMonthAgo;
+            break;
+          case "3months":
+            includeTask = completedDay >= threeMonthsAgo;
+            break;
+        }
+      }
+
+      if (includeTask) {
+        completedTasks.push({
+          id: task.id,
+          title: task.title,
+          completedAt: task.completedAt,
+          parentName: parentName,
+        });
+      }
+    }
+
+    // 子タスクも収集
+    if (task.children && task.children.length > 0) {
+      task.children.forEach((child) =>
+        collectCompletedTasks(child, task.title)
+      );
+    }
+  };
+
+  tasks.forEach((task) => collectCompletedTasks(task));
+
+  // 完了日時でソート（新しい順）
+  completedTasks.sort((a, b) => {
+    if (!a.completedAt && !b.completedAt) return 0;
+    if (!a.completedAt) return 1;
+    if (!b.completedAt) return -1;
+    return new Date(b.completedAt) - new Date(a.completedAt);
+  });
+
+  // リストを生成
+  const listEl = document.getElementById("completedTaskListContent");
+  if (listEl) {
+    if (completedTasks.length === 0) {
+      listEl.innerHTML =
+        '<li class="completed-task-list-empty">該当する完了タスクはありません</li>';
+    } else {
+      listEl.innerHTML = completedTasks
+        .map((task) => {
+          const completedDate = task.completedAt
+            ? formatDateTime(new Date(task.completedAt))
+            : "日時不明";
+          const parentInfo = task.parentName
+            ? `<span>親: ${escapeHtml(task.parentName)}</span>`
+            : "";
+
+          return `
+            <li class="completed-task-list-item">
+              <div class="completed-task-item-checkbox">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <path d="M20 6L9 17l-5-5"/>
+                </svg>
+              </div>
+              <div class="completed-task-item-content">
+                <div class="completed-task-item-title">${escapeHtml(
+                  task.title
+                )}</div>
+                <div class="completed-task-item-meta">
+                  <span>完了: ${completedDate}</span>
+                  ${parentInfo}
+                </div>
+              </div>
+            </li>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  // モーダルを表示
+  const modal = document.getElementById("completedTaskListModal");
+  if (modal) {
+    modal.classList.add("active");
+  }
+}
+
+// 完了タスク一覧モーダルを閉じる
+function closeCompletedTaskListModal() {
+  const modal = document.getElementById("completedTaskListModal");
+  if (modal) {
+    modal.classList.remove("active");
+  }
+}
+
+// 日時をフォーマット
+function formatDateTime(date) {
+  if (!date) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${year}/${month}/${day} ${hours}:${minutes}`;
+}
+
+// HTMLエスケープ（既存の関数がない場合）
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
 // アプリを初期化
 init();

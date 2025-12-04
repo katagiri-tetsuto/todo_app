@@ -801,28 +801,72 @@
                   <!-- Y軸の目盛りはJSで生成 -->
                 </div>
                 <div class="chart-bars" id="chartBars">
-                  <div class="chart-bar-wrapper">
+                  <div
+                    class="chart-bar-wrapper"
+                    onclick="showCompletedTaskList('all')"
+                  >
                     <div class="chart-bar" id="barAll" data-value="0"></div>
                     <span class="chart-bar-label">すべて</span>
                   </div>
-                  <div class="chart-bar-wrapper">
+                  <div
+                    class="chart-bar-wrapper"
+                    onclick="showCompletedTaskList('3months')"
+                  >
                     <div class="chart-bar" id="bar3Months" data-value="0"></div>
                     <span class="chart-bar-label">過去3ヶ月</span>
                   </div>
-                  <div class="chart-bar-wrapper">
+                  <div
+                    class="chart-bar-wrapper"
+                    onclick="showCompletedTaskList('month')"
+                  >
                     <div class="chart-bar" id="barMonth" data-value="0"></div>
                     <span class="chart-bar-label">過去1ヶ月</span>
                   </div>
-                  <div class="chart-bar-wrapper">
+                  <div
+                    class="chart-bar-wrapper"
+                    onclick="showCompletedTaskList('week')"
+                  >
                     <div class="chart-bar" id="barWeek" data-value="0"></div>
                     <span class="chart-bar-label">過去1週間</span>
                   </div>
-                  <div class="chart-bar-wrapper">
+                  <div
+                    class="chart-bar-wrapper"
+                    onclick="showCompletedTaskList('today')"
+                  >
                     <div class="chart-bar" id="barToday" data-value="0"></div>
                     <span class="chart-bar-label">今日</span>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 完了タスク一覧モーダル -->
+        <div class="modal-overlay" id="completedTaskListModal">
+          <div class="modal completed-task-list-modal">
+            <div class="modal-header">
+              <h3 id="completedTaskListTitle">完了タスク一覧</h3>
+              <button
+                class="modal-close"
+                onclick="closeCompletedTaskListModal()"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div class="modal-body">
+              <ul class="completed-task-list" id="completedTaskListContent">
+                <!-- タスク一覧はJSで生成 -->
+              </ul>
             </div>
           </div>
         </div>
