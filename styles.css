@@ -708,10 +708,14 @@ body {
 }
 
 .chart-title {
-  margin: 0 0 20px 0;
+  margin: 0 0 12px 0;
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.dashboard-chart-section {
+  padding-top: 12px;
 }
 
 .completed-chart {
