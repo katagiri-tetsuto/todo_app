@@ -4081,7 +4081,6 @@ function deleteCompletedTasks() {
 // カンバン列の定義
 const KANBAN_COLUMNS = {
   unassigned: { id: "unassigned", name: "未割当" },
-  immediate: { id: "immediate", name: "すぐ対応" },
   today: { id: "today", name: "今日の作業" },
   thisWeek: { id: "thisWeek", name: "今週の作業" },
   nextWeek: { id: "nextWeek", name: "来週の作業" },
@@ -4097,7 +4096,6 @@ function renderKanban() {
   // 各列のタスクを分類
   const columns = {
     unassigned: [],
-    immediate: [],
     today: [],
     thisWeek: [],
     nextWeek: [],

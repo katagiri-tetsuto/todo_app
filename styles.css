@@ -3630,8 +3630,8 @@ body {
 }
 
 .kanban-column {
-  flex: 0 0 280px;
-  min-width: 280px;
+  flex: 1;
+  min-width: 200px;
   background: var(--bg-secondary);
   border-radius: 12px;
   display: flex;
@@ -3783,15 +3783,6 @@ body {
 .kanban-column[data-column="unassigned"] .kanban-column-count {
   background: rgba(107, 114, 128, 0.2);
   color: #9ca3af;
-}
-
-.kanban-column[data-column="immediate"] .kanban-column-header {
-  border-bottom-color: #ef4444;
-}
-
-.kanban-column[data-column="immediate"] .kanban-column-count {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
 }
 
 .kanban-column[data-column="today"] .kanban-column-header {
