@@ -881,7 +881,38 @@
 
           <!-- 期限別未完了タスク棒グラフ -->
           <div class="dashboard-chart-section">
-            <h3 class="chart-title">未完了タスクの合計</h3>
+            <div class="chart-header">
+              <h3 class="chart-title">未完了タスクの合計</h3>
+              <div class="custom-date-range">
+                <span class="custom-date-label">カスタム</span>
+                <div class="custom-date-fields">
+                  <div
+                    class="custom-date-field"
+                    onclick="showCustomDatePicker('incompleteStart', this)"
+                  >
+                    <span class="custom-date-field-label">開始:</span>
+                    <span
+                      class="custom-date-value"
+                      id="incompleteStartDateDisplay"
+                      >-</span
+                    >
+                    <input type="hidden" id="incompleteStartDate" />
+                  </div>
+                  <div
+                    class="custom-date-field"
+                    onclick="showCustomDatePicker('incompleteEnd', this)"
+                  >
+                    <span class="custom-date-field-label">終了:</span>
+                    <span
+                      class="custom-date-value"
+                      id="incompleteEndDateDisplay"
+                      >-</span
+                    >
+                    <input type="hidden" id="incompleteEndDate" />
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="completed-chart">
               <div class="chart-container">
                 <div class="chart-y-axis" id="incompleteChartYAxis">
@@ -953,6 +984,17 @@
                       data-value="0"
                     ></div>
                     <span class="chart-bar-label">すべて</span>
+                  </div>
+                  <div
+                    class="chart-bar-wrapper incomplete"
+                    onclick="showIncompleteTaskList('custom')"
+                  >
+                    <div
+                      class="chart-bar incomplete"
+                      id="incompleteBarCustom"
+                      data-value="0"
+                    ></div>
+                    <span class="chart-bar-label">カスタム</span>
                   </div>
                 </div>
               </div>

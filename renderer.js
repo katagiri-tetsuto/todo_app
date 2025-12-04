@@ -3769,9 +3769,26 @@ function showCustomDatePicker(type, element) {
     existingPicker.remove();
   }
 
-  const inputId = type === "start" ? "customStartDate" : "customEndDate";
-  const displayId =
-    type === "start" ? "customStartDateDisplay" : "customEndDateDisplay";
+  // タイプに応じてinputとdisplayのIDを決定
+  let inputId, displayId, updateCallback;
+  if (type === "start") {
+    inputId = "customStartDate";
+    displayId = "customStartDateDisplay";
+    updateCallback = updateCustomCompletedBar;
+  } else if (type === "end") {
+    inputId = "customEndDate";
+    displayId = "customEndDateDisplay";
+    updateCallback = updateCustomCompletedBar;
+  } else if (type === "incompleteStart") {
+    inputId = "incompleteStartDate";
+    displayId = "incompleteStartDateDisplay";
+    updateCallback = updateCustomIncompleteBar;
+  } else if (type === "incompleteEnd") {
+    inputId = "incompleteEndDate";
+    displayId = "incompleteEndDateDisplay";
+    updateCallback = updateCustomIncompleteBar;
+  }
+
   const input = document.getElementById(inputId);
   const display = document.getElementById(displayId);
 
@@ -3891,7 +3908,7 @@ function showCustomDatePicker(type, element) {
         input.value = dateStr;
         display.textContent = formatDateDisplay(today);
         picker.remove();
-        updateCustomCompletedBar();
+        updateCallback();
       });
 
     picker
@@ -3901,7 +3918,7 @@ function showCustomDatePicker(type, element) {
         input.value = "";
         display.textContent = "-";
         picker.remove();
-        updateCustomCompletedBar();
+        updateCallback();
       });
 
     const clearBtn = picker.querySelector(".clear-date-btn");
@@ -3911,7 +3928,7 @@ function showCustomDatePicker(type, element) {
         input.value = "";
         display.textContent = "-";
         picker.remove();
-        updateCustomCompletedBar();
+        updateCallback();
       });
     }
 
@@ -3926,7 +3943,7 @@ function showCustomDatePicker(type, element) {
             const date = new Date(dateStr);
             display.textContent = formatDateDisplay(date);
             picker.remove();
-            updateCustomCompletedBar();
+            updateCallback();
           }
         });
       });
@@ -4072,6 +4089,9 @@ function updateIncompleteChart() {
   updateBar("incompleteBarMonth", monthCount);
   updateBar("incompleteBarAll", allCount);
 
+  // カスタム期間のバーも更新
+  updateCustomIncompleteBar(yAxisMax, step);
+
   // Y軸の目盛りを更新
   const yAxis = document.getElementById("incompleteChartYAxis");
   if (yAxis) {
@@ -4082,6 +4102,88 @@ function updateIncompleteChart() {
       label.textContent = step * i;
       yAxis.appendChild(label);
     }
+  }
+}
+
+// カスタム期間の未完了タスクバーを更新
+function updateCustomIncompleteBar(yAxisMax, step) {
+  const startDateInput = document.getElementById("incompleteStartDate");
+  const endDateInput = document.getElementById("incompleteEndDate");
+
+  if (!startDateInput || !endDateInput) return;
+
+  const startDate = startDateInput.value
+    ? new Date(startDateInput.value)
+    : null;
+  const endDate = endDateInput.value ? new Date(endDateInput.value) : null;
+
+  let customCount = 0;
+
+  if (startDate && endDate && startDate <= endDate) {
+    const startDay = new Date(
+      startDate.getFullYear(),
+      startDate.getMonth(),
+      startDate.getDate()
+    );
+    const endDay = new Date(
+      endDate.getFullYear(),
+      endDate.getMonth(),
+      endDate.getDate(),
+      23,
+      59,
+      59,
+      999
+    );
+
+    // カスタム期間の未完了タスクをカウント（期限がカスタム期間内のもの）
+    const countCustomIncompleteTask = (task) => {
+      const progress = getTaskProgress(task);
+      const isCompleted = progress === 100 || task.completed;
+
+      if (!isCompleted && task.dueDate) {
+        const dueDate = parseDate(task.dueDate);
+        if (dueDate && dueDate >= startDay && dueDate <= endDay) {
+          customCount++;
+        }
+      }
+
+      if (task.children && task.children.length > 0) {
+        task.children.forEach(countCustomIncompleteTask);
+      }
+    };
+
+    tasks.forEach(countCustomIncompleteTask);
+  }
+
+  // バーの高さを更新
+  const bar = document.getElementById("incompleteBarCustom");
+  if (bar) {
+    if (!yAxisMax) {
+      const bars = [
+        "incompleteBarOverdue",
+        "incompleteBarToday",
+        "incompleteBar3Days",
+        "incompleteBarWeek",
+        "incompleteBarMonth",
+        "incompleteBarAll",
+      ];
+      let maxValue = customCount;
+      bars.forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) {
+          maxValue = Math.max(
+            maxValue,
+            parseInt(b.getAttribute("data-value") || "0", 10)
+          );
+        }
+      });
+      step = Math.ceil(maxValue / 4) || 1;
+      yAxisMax = step * 4;
+    }
+
+    const heightPercent = yAxisMax > 0 ? (customCount / yAxisMax) * 100 : 0;
+    bar.style.height = `${Math.max(heightPercent, customCount > 0 ? 2 : 0)}%`;
+    bar.setAttribute("data-value", customCount);
   }
 }
 
@@ -4292,6 +4394,7 @@ function showIncompleteTaskList(period) {
     week: "incompleteBarWeek",
     month: "incompleteBarMonth",
     all: "incompleteBarAll",
+    custom: "incompleteBarCustom",
   };
 
   const selectedBarId = barIds[period];
@@ -4307,6 +4410,30 @@ function showIncompleteTaskList(period) {
   const threeDaysLater = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000);
   const oneWeekLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
   const oneMonthLater = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+  // カスタム期間用の日付を取得
+  let customStartDay = null;
+  let customEndDay = null;
+  if (period === "custom") {
+    const startDateInput = document.getElementById("incompleteStartDate");
+    const endDateInput = document.getElementById("incompleteEndDate");
+    if (startDateInput && startDateInput.value) {
+      const sd = new Date(startDateInput.value);
+      customStartDay = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate());
+    }
+    if (endDateInput && endDateInput.value) {
+      const ed = new Date(endDateInput.value);
+      customEndDay = new Date(
+        ed.getFullYear(),
+        ed.getMonth(),
+        ed.getDate(),
+        23,
+        59,
+        59,
+        999
+      );
+    }
+  }
 
   // タイトルを設定
   const titleEl = document.getElementById("completedTaskListTitle");
@@ -4326,6 +4453,14 @@ function showIncompleteTaskList(period) {
 
       if (period === "all") {
         includeTask = true;
+      } else if (period === "custom") {
+        // カスタム期間
+        if (customStartDay && customEndDay && task.dueDate) {
+          const dueDate = parseDate(task.dueDate);
+          if (dueDate) {
+            includeTask = dueDate >= customStartDay && dueDate <= customEndDay;
+          }
+        }
       } else if (task.dueDate) {
         const dueDate = parseDate(task.dueDate);
         if (dueDate) {
