@@ -537,6 +537,7 @@ body {
 
 .progress-icon.sokosoko {
   color: var(--accent-blue);
+  font-size: 11px;
 }
 
 .progress-icon.hobobobo {
