@@ -521,16 +521,10 @@ body {
 
 /* 進捗アイコン */
 .progress-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 20px;
   margin-right: 8px;
-}
-
-.progress-icon svg {
-  width: 14px;
-  height: 14px;
+  text-align: center;
+  font-size: 14px;
 }
 
 .progress-icon.not-started {
