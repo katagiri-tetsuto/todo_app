@@ -1063,6 +1063,76 @@
 
         <!-- カンバンコンテナ -->
         <div class="kanban-container" id="kanbanContainer">
+          <!-- カンバン用フィルターバー -->
+          <div class="kanban-filter-bar">
+            <div class="kanban-filter-left">
+              <div class="search-container">
+                <button
+                  class="search-btn"
+                  onclick="toggleKanbanSearch()"
+                  title="検索"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </button>
+                <div class="search-box" id="kanbanSearchBox">
+                  <input
+                    type="text"
+                    class="search-input"
+                    id="kanbanSearchInput"
+                    placeholder="タスク名を検索..."
+                    oninput="handleKanbanSearch(this.value)"
+                  />
+                  <button
+                    class="search-clear-btn"
+                    onclick="clearKanbanSearch()"
+                    title="クリア"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+              <div class="filter-tabs-wrapper">
+                <button
+                  class="filter-scroll-btn filter-scroll-left"
+                  onclick="scrollKanbanFilterTabs('left')"
+                  title="左にスクロール"
+                >
+                  ◀
+                </button>
+                <div class="filter-tabs-container">
+                  <div class="filter-tabs" id="kanbanFilterTabs">
+                    <button
+                      class="filter-tab active"
+                      data-filter="all"
+                      onclick="filterKanbanBySection('all')"
+                    >
+                      すべて
+                    </button>
+                  </div>
+                </div>
+                <button
+                  class="filter-scroll-btn filter-scroll-right"
+                  onclick="scrollKanbanFilterTabs('right')"
+                  title="右にスクロール"
+                >
+                  ▶
+                </button>
+              </div>
+            </div>
+          </div>
           <div class="kanban-board">
             <div class="kanban-column" data-column="unassigned">
               <div class="kanban-column-header">

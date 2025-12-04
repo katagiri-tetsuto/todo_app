@@ -4087,11 +4087,110 @@ const KANBAN_COLUMNS = {
   later: { id: "later", name: "後回し" },
 };
 
+// カンバン用フィルター状態
+let kanbanSearchQuery = "";
+let kanbanSectionFilter = "all";
+
+// カンバン用検索トグル
+function toggleKanbanSearch() {
+  const searchBox = document.getElementById("kanbanSearchBox");
+  const searchInput = document.getElementById("kanbanSearchInput");
+  if (searchBox) {
+    searchBox.classList.toggle("active");
+    if (searchBox.classList.contains("active")) {
+      searchInput.focus();
+    }
+  }
+}
+
+// カンバン用検索処理
+function handleKanbanSearch(query) {
+  kanbanSearchQuery = query.toLowerCase().trim();
+  renderKanban();
+}
+
+// カンバン用検索クリア
+function clearKanbanSearch() {
+  const searchInput = document.getElementById("kanbanSearchInput");
+  if (searchInput) {
+    searchInput.value = "";
+  }
+  kanbanSearchQuery = "";
+  renderKanban();
+}
+
+// カンバン用セクションフィルター
+function filterKanbanBySection(sectionId) {
+  kanbanSectionFilter = sectionId;
+
+  // タブのアクティブ状態を更新
+  document.querySelectorAll("#kanbanFilterTabs .filter-tab").forEach((tab) => {
+    if (tab.dataset.filter === String(sectionId)) {
+      tab.classList.add("active");
+    } else {
+      tab.classList.remove("active");
+    }
+  });
+
+  renderKanban();
+}
+
+// カンバン用フィルタータブをスクロール
+function scrollKanbanFilterTabs(direction) {
+  const container = document.querySelector("#kanbanFilterTabs").parentElement;
+  if (container) {
+    const scrollAmount = 150;
+    if (direction === "left") {
+      container.scrollLeft -= scrollAmount;
+    } else {
+      container.scrollLeft += scrollAmount;
+    }
+  }
+}
+
+// カンバン用フィルタータブをレンダリング
+function renderKanbanFilterTabs() {
+  const filterTabsContainer = document.getElementById("kanbanFilterTabs");
+  if (!filterTabsContainer) return;
+
+  let html = `<button class="filter-tab ${
+    kanbanSectionFilter === "all" ? "active" : ""
+  }" data-filter="all" onclick="filterKanbanBySection('all')">すべて</button>`;
+
+  sections.forEach((section) => {
+    const isActive = kanbanSectionFilter === section.id;
+    html += `<button class="filter-tab ${
+      isActive ? "active" : ""
+    }" data-filter="${section.id}" onclick="filterKanbanBySection(${
+      section.id
+    })">${escapeHtml(section.name)}</button>`;
+  });
+
+  filterTabsContainer.innerHTML = html;
+}
+
 // カンバンをレンダリング
 function renderKanban() {
-  const incompleteTasks = tasks.filter(
+  // フィルタータブを更新
+  renderKanbanFilterTabs();
+
+  let incompleteTasks = tasks.filter(
     (t) => !t.completed && getTaskProgress(t) < 100
   );
+
+  // セクションフィルター適用
+  if (kanbanSectionFilter !== "all") {
+    incompleteTasks = incompleteTasks.filter(
+      (t) => t.sectionId === kanbanSectionFilter
+    );
+  }
+
+  // 検索フィルター適用
+  if (kanbanSearchQuery) {
+    incompleteTasks = incompleteTasks.filter((t) =>
+      t.title.toLowerCase().includes(kanbanSearchQuery)
+    );
+  }
 
   // 各列のタスクを分類
   const columns = {

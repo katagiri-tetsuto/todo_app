@@ -3619,6 +3619,25 @@ body {
   height: calc(100vh - 140px);
   padding: 16px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* カンバン用フィルターバー */
+.kanban-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 16px 0;
+  flex-shrink: 0;
+}
+
+.kanban-filter-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
 }
 
 .kanban-board {
