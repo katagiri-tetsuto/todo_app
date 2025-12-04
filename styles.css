@@ -593,7 +593,7 @@ body {
 
 .dashboard-score-panels {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1fr 1.5fr 1fr 1fr;
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -660,6 +660,42 @@ body {
 .score-panel-label {
   font-size: 13px;
   color: var(--text-secondary);
+}
+
+.score-panel-details {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.detail-label {
+  color: var(--text-tertiary);
+}
+
+.detail-value {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.detail-item.bochibochi .detail-value {
+  color: #60a5fa;
+}
+
+.detail-item.sokosoko .detail-value {
+  color: #fbbf24;
+}
+
+.detail-item.hobobobo .detail-value {
+  color: #34d399;
 }
 
 /* セクションコンテナ */

@@ -3495,6 +3495,11 @@ function updateDashboard() {
   let completedCount = 0;
   let overdueCount = 0;
 
+  // 着手中の詳細カウント
+  let bochibochiCount = 0; // 1-33%
+  let sokosokoCount = 0; // 34-66%
+  let hoboboboCount = 0; // 67-99%
+
   // すべてのタスク（親と子）をカウント
   const countTask = (task) => {
     const progress = getTaskProgress(task);
@@ -3503,6 +3508,16 @@ function updateDashboard() {
       completedCount++;
     } else if (progress > 0) {
       inProgressCount++;
+
+      // 着手中の詳細分類
+      if (progress >= 67) {
+        hoboboboCount++;
+      } else if (progress >= 34) {
+        sokosokoCount++;
+      } else {
+        bochibochiCount++;
+      }
+
       // 着手中でも期限超過ならカウント
       if (task.dueDate) {
         const dueDate = parseDate(task.dueDate);
@@ -3534,11 +3549,17 @@ function updateDashboard() {
   const inProgressEl = document.getElementById("inProgressCount");
   const completedEl = document.getElementById("completedCount");
   const overdueEl = document.getElementById("overdueCount");
+  const bochibochiEl = document.getElementById("bochibochiCount");
+  const sokosokoEl = document.getElementById("sokosokoCount");
+  const hoboboboEl = document.getElementById("hoboboboCount");
 
   if (notStartedEl) notStartedEl.textContent = notStartedCount;
   if (inProgressEl) inProgressEl.textContent = inProgressCount;
   if (completedEl) completedEl.textContent = completedCount;
   if (overdueEl) overdueEl.textContent = overdueCount;
+  if (bochibochiEl) bochibochiEl.textContent = bochibochiCount;
+  if (sokosokoEl) sokosokoEl.textContent = sokosokoCount;
+  if (hoboboboEl) hoboboboEl.textContent = hoboboboCount;
 }
 
 // 日付文字列をDateオブジェクトに変換
