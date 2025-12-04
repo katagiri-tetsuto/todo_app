@@ -888,6 +888,25 @@ body {
   color: var(--text-secondary);
 }
 
+.dashboard-task-grid .task-header-cell.sortable-header {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+}
+
+.dashboard-task-grid .task-header-cell.sortable-header:hover {
+  color: var(--text-primary);
+}
+
+.dashboard-task-grid .task-header-cell.sortable-header.active {
+  color: var(--primary-color);
+}
+
+.dashboard-task-grid .task-header-cell .sort-icon {
+  font-size: 10px;
+  margin-left: 4px;
+}
+
 .dashboard-task-grid .task-row {
   display: grid;
   grid-template-columns: 1fr 100px 80px 140px 60px;

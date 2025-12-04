@@ -48,6 +48,15 @@ let sortState = {
   direction: "asc", // "asc" or "desc"
 };
 
+// ダッシュボード用ソート状態
+let dashboardSortState = {
+  column: null, // "name", "dueDate", "priority", "completedAt"
+  direction: "asc", // "asc" or "desc"
+};
+
+// 現在表示中のダッシュボードの期間
+let currentDashboardPeriod = null;
+
 // フィルター状態
 let activeFilters = {
   dueDate: new Set(),
@@ -3772,15 +3781,13 @@ function showCompletedTaskList(period) {
     }
   });
 
-  // 各セクション内で完了日時でソート（新しい順）
+  // 各セクション内でソート（ダッシュボードソート状態に基づく）
   tasksBySection.forEach((sectionTasks) => {
-    sectionTasks.sort((a, b) => {
-      if (!a.completedAt && !b.completedAt) return 0;
-      if (!a.completedAt) return 1;
-      if (!b.completedAt) return -1;
-      return new Date(b.completedAt) - new Date(a.completedAt);
-    });
+    sortDashboardTasks(sectionTasks);
   });
+
+  // 現在の期間を保存
+  currentDashboardPeriod = period;
 
   // ダッシュボード内のタイトルを更新
   const dashboardTitleEl = document.getElementById("dashboardTaskListTitle");
@@ -3893,6 +3900,26 @@ function renderDashboardTaskGrid(taskList) {
 function renderDashboardTaskGridBySection(tasksBySection) {
   let html = "";
 
+  // ソートアイコンを取得
+  const getDashboardSortIcon = (column) => {
+    if (dashboardSortState.column === column) {
+      return dashboardSortState.direction === "asc" ? "▲" : "▼";
+    }
+    return "";
+  };
+
+  // ソート可能なヘッダーを生成
+  const getDashboardSortableHeader = (column, label, cellClass) => {
+    const isActive = dashboardSortState.column === column;
+    const icon = getDashboardSortIcon(column);
+    return `<div class="task-header-cell ${cellClass} sortable-header${
+      isActive ? " active" : ""
+    }" 
+      onclick="handleDashboardSort('${column}')">
+      ${label}${icon ? ` <span class="sort-icon active">${icon}</span>` : ""}
+    </div>`;
+  };
+
   // sections配列の順序でセクションを表示
   sections.forEach((section) => {
     const sectionTasks = tasksBySection.get(section.id);
@@ -3909,14 +3936,18 @@ function renderDashboardTaskGridBySection(tasksBySection) {
         <div class="dashboard-section-content">
     `;
 
-    // ヘッダー行
+    // ヘッダー行（ソート可能）
     html += `
       <div class="task-grid dashboard-grid">
         <div class="task-header">
-          <div class="task-header-cell name-cell">タスク名</div>
-          <div class="task-header-cell duedate-cell">期限</div>
-          <div class="task-header-cell priority-cell">優先度</div>
-          <div class="task-header-cell completed-cell">完了日</div>
+          ${getDashboardSortableHeader("name", "タスク名", "name-cell")}
+          ${getDashboardSortableHeader("dueDate", "期限", "duedate-cell")}
+          ${getDashboardSortableHeader("priority", "優先度", "priority-cell")}
+          ${getDashboardSortableHeader(
+            "completedAt",
+            "完了日",
+            "completed-cell"
+          )}
           <div class="task-header-cell link-cell">リンク</div>
         </div>
     `;
@@ -3992,6 +4023,87 @@ function closeDashboardTaskList() {
   if (section) {
     section.style.display = "none";
   }
+  // ソート状態をリセット
+  dashboardSortState.column = null;
+  dashboardSortState.direction = "asc";
+  currentDashboardPeriod = null;
+}
+
+// ダッシュボード用ソート処理
+function handleDashboardSort(column) {
+  if (dashboardSortState.column === column) {
+    // 同じ列をクリックした場合
+    if (dashboardSortState.direction === "asc") {
+      // 昇順 → 降順
+      dashboardSortState.direction = "desc";
+    } else {
+      // 降順 → 解除
+      dashboardSortState.column = null;
+      dashboardSortState.direction = "asc";
+    }
+  } else {
+    // 別の列をクリックした場合
+    dashboardSortState.column = column;
+    dashboardSortState.direction = "asc";
+  }
+  // 現在の期間でリストを再表示
+  if (currentDashboardPeriod) {
+    showCompletedTaskList(currentDashboardPeriod);
+  }
+}
+
+// ダッシュボード用タスクソート関数
+function sortDashboardTasks(taskList) {
+  const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3 };
+
+  if (!dashboardSortState.column) {
+    // デフォルト: 完了日時の新しい順
+    taskList.sort((a, b) => {
+      if (!a.completedAt && !b.completedAt) return 0;
+      if (!a.completedAt) return 1;
+      if (!b.completedAt) return -1;
+      return new Date(b.completedAt) - new Date(a.completedAt);
+    });
+    return;
+  }
+
+  const dir = dashboardSortState.direction === "asc" ? 1 : -1;
+
+  taskList.sort((a, b) => {
+    const taskA = tasks.find((t) => t.id === a.id);
+    const taskB = tasks.find((t) => t.id === b.id);
+
+    switch (dashboardSortState.column) {
+      case "name":
+        const nameA = (taskA?.title || taskA?.name || "").toLowerCase();
+        const nameB = (taskB?.title || taskB?.name || "").toLowerCase();
+        return nameA.localeCompare(nameB, "ja") * dir;
+
+      case "dueDate":
+        const dateA = taskA?.dueDate ? new Date(taskA.dueDate) : null;
+        const dateB = taskB?.dueDate ? new Date(taskB.dueDate) : null;
+        if (!dateA && !dateB) return 0;
+        if (!dateA) return 1 * dir;
+        if (!dateB) return -1 * dir;
+        return (dateA - dateB) * dir;
+
+      case "priority":
+        const prioA = priorityOrder[taskA?.priority] ?? 4;
+        const prioB = priorityOrder[taskB?.priority] ?? 4;
+        return (prioA - prioB) * dir;
+
+      case "completedAt":
+        const compA = a.completedAt ? new Date(a.completedAt) : null;
+        const compB = b.completedAt ? new Date(b.completedAt) : null;
+        if (!compA && !compB) return 0;
+        if (!compA) return 1 * dir;
+        if (!compB) return -1 * dir;
+        return (compA - compB) * dir;
+
+      default:
+        return 0;
+    }
+  });
 }
 
 // 日時をフォーマット
