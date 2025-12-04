@@ -1804,6 +1804,7 @@ body {
   color: var(--text-primary);
   font-size: 11px;
   cursor: pointer;
+  max-height: 150px;
 }
 
 .recurrence-options {
@@ -1838,6 +1839,23 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.custom-dayofmonth-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.custom-dayofmonth-select {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 3px 8px;
+  color: var(--text-primary);
+  font-size: 11px;
+  cursor: pointer;
+  max-height: 150px;
 }
 
 .weekday-checkboxes {

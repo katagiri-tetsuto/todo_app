@@ -681,12 +681,16 @@ function getRecurrenceLabel(recurrence) {
     if (recurrence.type === "periodic") {
       return `${recurrence.days}日後`;
     } else if (recurrence.type === "custom") {
-      const weekdayLabels = ["日", "月", "火", "水", "木", "金", "土"];
-      const selectedDays = recurrence.weekdays
-        .map((d, i) => (d ? weekdayLabels[i] : null))
-        .filter(Boolean)
-        .join("");
-      return `${recurrence.interval}週毎 ${selectedDays}`;
+      if (recurrence.unit === "month") {
+        return `${recurrence.interval}か月毎 ${recurrence.dayOfMonth}日`;
+      } else {
+        const weekdayLabels = ["日", "月", "火", "水", "木", "金", "土"];
+        const selectedDays = (recurrence.weekdays || [])
+          .map((d, i) => (d ? weekdayLabels[i] : null))
+          .filter(Boolean)
+          .join("");
+        return `${recurrence.interval}週毎 ${selectedDays}`;
+      }
     }
   }
   const labels = {
@@ -713,30 +717,53 @@ function getNextRecurrenceDate(currentDate, recurrence) {
       date.setDate(date.getDate() + (recurrence.days || 7));
       return formatDate(date);
     } else if (recurrence.type === "custom") {
-      // カスタム：指定した間隔と曜日
-      const interval = recurrence.interval || 1;
-      const weekdays = recurrence.weekdays || [
-        false,
-        false,
-        false,
-        false,
-        false,
-        false,
-        false,
-      ];
+      if (recurrence.unit === "month") {
+        // 月ベース：指定した間隔と日付
+        const interval = recurrence.interval || 1;
+        const dayOfMonth = recurrence.dayOfMonth || 1;
 
-      // 次の該当曜日を探す
-      for (let i = 1; i <= interval * 7 + 7; i++) {
-        const nextDate = new Date(date);
-        nextDate.setDate(date.getDate() + i);
-        const dayOfWeek = nextDate.getDay();
-        if (weekdays[dayOfWeek]) {
-          return formatDate(nextDate);
+        // 次の該当月を探す
+        let nextDate = new Date(date);
+        nextDate.setMonth(nextDate.getMonth() + interval);
+        nextDate.setDate(dayOfMonth);
+
+        // 月の日数を超える場合は月末に調整
+        const lastDay = new Date(
+          nextDate.getFullYear(),
+          nextDate.getMonth() + 1,
+          0
+        ).getDate();
+        if (dayOfMonth > lastDay) {
+          nextDate.setDate(lastDay);
         }
+
+        return formatDate(nextDate);
+      } else {
+        // 週ベース：指定した間隔と曜日
+        const interval = recurrence.interval || 1;
+        const weekdays = recurrence.weekdays || [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+        ];
+
+        // 次の該当曜日を探す
+        for (let i = 1; i <= interval * 7 + 7; i++) {
+          const nextDate = new Date(date);
+          nextDate.setDate(date.getDate() + i);
+          const dayOfWeek = nextDate.getDay();
+          if (weekdays[dayOfWeek]) {
+            return formatDate(nextDate);
+          }
+        }
+        // 該当曜日がなければ間隔分だけ進める
+        date.setDate(date.getDate() + interval * 7);
+        return formatDate(date);
       }
-      // 該当曜日がなければ間隔分だけ進める
-      date.setDate(date.getDate() + interval * 7);
-      return formatDate(date);
     }
   }
 
@@ -852,9 +879,21 @@ function showCalendarPicker(cell, task) {
 
     const periodicDays = isPeriodicType ? currentRecurrence.days : 7;
     const customInterval = isCustomType ? currentRecurrence.interval : 1;
+    const customUnit = isCustomType ? currentRecurrence.unit || "week" : "week";
     const customWeekdays = isCustomType
-      ? currentRecurrence.weekdays
+      ? currentRecurrence.weekdays || [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+        ]
       : [false, false, false, false, false, false, false];
+    const customDayOfMonth = isCustomType
+      ? currentRecurrence.dayOfMonth || 1
+      : 1;
 
     // 繰り返しタイプを判定
     let recurrenceType = "none";
@@ -938,7 +977,7 @@ function showCalendarPicker(cell, task) {
           <div class="custom-interval-row">
             <span class="recurrence-label">間隔</span>
             <select class="custom-interval-select">
-              ${[1, 2, 3, 4]
+              ${Array.from({ length: 12 }, (_, i) => i + 1)
                 .map(
                   (i) =>
                     `<option value="${i}" ${
@@ -947,9 +986,18 @@ function showCalendarPicker(cell, task) {
                 )
                 .join("")}
             </select>
-            <span class="recurrence-unit">週</span>
+            <select class="custom-unit-select">
+              <option value="week" ${
+                customUnit === "week" ? "selected" : ""
+              }>週</option>
+              <option value="month" ${
+                customUnit === "month" ? "selected" : ""
+              }>か月</option>
+            </select>
           </div>
-          <div class="custom-weekdays-row">
+          <div class="custom-weekdays-row" style="display: ${
+            customUnit === "week" ? "flex" : "none"
+          }">
             <span class="recurrence-label">以下の曜日</span>
             <div class="weekday-checkboxes">
               <label><input type="checkbox" class="weekday-cb" data-day="0" ${
@@ -975,6 +1023,21 @@ function showCalendarPicker(cell, task) {
               }><span>土</span></label>
             </div>
           </div>
+          <div class="custom-dayofmonth-row" style="display: ${
+            customUnit === "month" ? "flex" : "none"
+          }">
+            <span class="recurrence-label">日付</span>
+            <select class="custom-dayofmonth-select">
+              ${Array.from({ length: 31 }, (_, i) => i + 1)
+                .map(
+                  (d) =>
+                    `<option value="${d}" ${
+                      customDayOfMonth === d ? "selected" : ""
+                    }>${d}</option>`
+                )
+                .join("")}
+            </select>
+          </div>
         </div>
       </div>
       <div class="calendar-footer">
@@ -998,13 +1061,29 @@ function showCalendarPicker(cell, task) {
       };
     } else if (type === "custom") {
       const intervalSelect = picker.querySelector(".custom-interval-select");
-      const weekdayCheckboxes = picker.querySelectorAll(".weekday-cb");
-      const weekdays = Array.from(weekdayCheckboxes).map((cb) => cb.checked);
-      return {
-        type: "custom",
-        interval: parseInt(intervalSelect.value, 10),
-        weekdays: weekdays,
-      };
+      const unitSelect = picker.querySelector(".custom-unit-select");
+      const unit = unitSelect.value;
+
+      if (unit === "week") {
+        const weekdayCheckboxes = picker.querySelectorAll(".weekday-cb");
+        const weekdays = Array.from(weekdayCheckboxes).map((cb) => cb.checked);
+        return {
+          type: "custom",
+          unit: "week",
+          interval: parseInt(intervalSelect.value, 10),
+          weekdays: weekdays,
+        };
+      } else {
+        const dayOfMonthSelect = picker.querySelector(
+          ".custom-dayofmonth-select"
+        );
+        return {
+          type: "custom",
+          unit: "month",
+          interval: parseInt(intervalSelect.value, 10),
+          dayOfMonth: parseInt(dayOfMonthSelect.value, 10),
+        };
+      }
     }
     return type;
   }
@@ -1048,6 +1127,24 @@ function showCalendarPicker(cell, task) {
       customOptions.style.display =
         e.target.value === "custom" ? "block" : "none";
     });
+
+    // カスタム週/月の切り替え
+    const unitSelect = picker.querySelector(".custom-unit-select");
+    if (unitSelect) {
+      unitSelect.addEventListener("change", (e) => {
+        e.stopPropagation();
+        const weekdaysRow = picker.querySelector(".custom-weekdays-row");
+        const dayOfMonthRow = picker.querySelector(".custom-dayofmonth-row");
+
+        if (e.target.value === "week") {
+          weekdaysRow.style.display = "flex";
+          dayOfMonthRow.style.display = "none";
+        } else {
+          weekdaysRow.style.display = "none";
+          dayOfMonthRow.style.display = "flex";
+        }
+      });
+    }
 
     // 日付クリック - ワンクリックで保存して閉じる
     picker.querySelectorAll(".calendar-day").forEach((dayEl) => {
