@@ -979,16 +979,19 @@ function showCalendarPicker(cell, task) {
         }">
           <div class="custom-interval-row">
             <span class="recurrence-label">間隔</span>
-            <select class="custom-interval-select">
-              ${Array.from({ length: 12 }, (_, i) => i + 1)
-                .map(
-                  (i) =>
-                    `<option value="${i}" ${
-                      customInterval === i ? "selected" : ""
-                    }>${i}</option>`
-                )
-                .join("")}
-            </select>
+            <div class="custom-dropdown interval-dropdown">
+              <div class="custom-dropdown-selected" data-value="${customInterval}">${customInterval}</div>
+              <div class="custom-dropdown-list">
+                ${Array.from({ length: 12 }, (_, i) => i + 1)
+                  .map(
+                    (i) =>
+                      `<div class="custom-dropdown-item${
+                        customInterval === i ? " selected" : ""
+                      }" data-value="${i}">${i}</div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
             <select class="custom-unit-select">
               <option value="week" ${
                 customUnit === "week" ? "selected" : ""
@@ -1068,7 +1071,9 @@ function showCalendarPicker(cell, task) {
         days: parseInt(daysDropdown.dataset.value, 10),
       };
     } else if (type === "custom") {
-      const intervalSelect = picker.querySelector(".custom-interval-select");
+      const intervalDropdown = picker.querySelector(
+        ".interval-dropdown .custom-dropdown-selected"
+      );
       const unitSelect = picker.querySelector(".custom-unit-select");
       const unit = unitSelect.value;
 
@@ -1078,7 +1083,7 @@ function showCalendarPicker(cell, task) {
         return {
           type: "custom",
           unit: "week",
-          interval: parseInt(intervalSelect.value, 10),
+          interval: parseInt(intervalDropdown.dataset.value, 10),
           weekdays: weekdays,
         };
       } else {
@@ -1088,7 +1093,7 @@ function showCalendarPicker(cell, task) {
         return {
           type: "custom",
           unit: "month",
-          interval: parseInt(intervalSelect.value, 10),
+          interval: parseInt(intervalDropdown.dataset.value, 10),
           dayOfMonth: parseInt(dayOfMonthDropdown.dataset.value, 10),
         };
       }
