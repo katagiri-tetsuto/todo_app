@@ -435,13 +435,22 @@ function toggleTask(id) {
     updateDescendants(id, newCompletedState);
 
     // 親タスクの完了状態も更新（子タスクがすべて完了したら親も完了）
-    updateParentCompletedState(task.parentId);
+    const completedParents = updateParentCompletedState(task.parentId);
 
     saveTasks();
 
-    // 完了時にアニメーションを実行してからレンダリング
+    // 完了時：アニメーション実行後にレンダリング（非表示になる前にアニメーション）
     if (newCompletedState) {
-      playTaskCompleteAnimation(id, () => {
+      // アニメーション対象のタスクIDリスト（自分 + 完了した親）
+      const animationTargets = [id, ...completedParents];
+
+      // 先に進捗バーの表示だけ更新（自分と完了した親）
+      animationTargets.forEach((targetId) => {
+        updateTaskRowDisplay(targetId);
+      });
+
+      // アニメーション実行後にレンダリング
+      playMultipleTaskCompleteAnimation(animationTargets, () => {
         renderSections();
         showUndoToast(task.name);
       });
@@ -451,32 +460,73 @@ function toggleTask(id) {
   }
 }
 
-// タスク完了アニメーション
-function playTaskCompleteAnimation(taskId, callback) {
+// タスク行の表示を更新（進捗バー、チェックボックス、タスク名）
+function updateTaskRowDisplay(taskId) {
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task) return;
+
   const taskRow = document.querySelector(`.task-row[data-id="${taskId}"]`);
-  if (!taskRow) {
+  if (!taskRow) return;
+
+  const progressSlider = taskRow.querySelector(".progress-slider");
+  if (progressSlider) {
+    const progress = task.progress || 0;
+    progressSlider.value = progress;
+    progressSlider.style.background = `linear-gradient(to right, var(--accent-purple) ${progress}%, var(--bg-tertiary) ${progress}%)`;
+  }
+  const progressValue = taskRow.querySelector(".progress-value");
+  if (progressValue) {
+    progressValue.textContent = (task.progress || 0) + "%";
+    if (task.completed) {
+      progressValue.classList.add("completed");
+    } else {
+      progressValue.classList.remove("completed");
+    }
+  }
+  // チェックボックスも更新
+  const checkbox = taskRow.querySelector(".task-checkbox input");
+  if (checkbox) {
+    checkbox.checked = task.completed;
+  }
+  // タスク名に完了スタイルを追加/削除
+  const taskName = taskRow.querySelector(".task-name");
+  if (taskName) {
+    if (task.completed) {
+      taskName.classList.add("completed");
+    } else {
+      taskName.classList.remove("completed");
+    }
+  }
+}
+
+// 複数タスクの完了アニメーション
+function playMultipleTaskCompleteAnimation(taskIds, callback) {
+  if (taskIds.length === 0) {
     callback();
     return;
   }
 
-  // チェックボックスにエフェクトを追加
-  const checkbox = taskRow.querySelector(".task-checkbox input");
-  if (checkbox) {
-    // チェックエフェクト（波紋）を作成
-    const ripple = document.createElement("div");
-    ripple.className = "complete-ripple";
-    checkbox.parentElement.appendChild(ripple);
+  // 各タスクにアニメーションを適用
+  taskIds.forEach((taskId) => {
+    const taskRow = document.querySelector(`.task-row[data-id="${taskId}"]`);
+    if (!taskRow) return;
 
-    // タスク行にアニメーションクラスを追加
-    taskRow.classList.add("completing");
+    const checkbox = taskRow.querySelector(".task-checkbox input");
+    if (checkbox) {
+      // チェックエフェクト（波紋）を作成
+      const ripple = document.createElement("div");
+      ripple.className = "complete-ripple";
+      checkbox.parentElement.appendChild(ripple);
 
-    // アニメーション終了後にコールバック
-    setTimeout(() => {
-      callback();
-    }, 800);
-  } else {
+      // タスク行にアニメーションクラスを追加
+      taskRow.classList.add("completing");
+    }
+  });
+
+  // アニメーション終了後にコールバック
+  setTimeout(() => {
     callback();
-  }
+  }, 800);
 }
 
 // 元に戻す状態を保存
@@ -2246,13 +2296,22 @@ function updateProgress(id, value) {
     task.completed = newCompleted;
 
     // 親タスクの完了状態も更新
-    updateParentCompletedState(task.parentId);
+    const completedParents = updateParentCompletedState(task.parentId);
 
     saveTasks();
 
     // 完了時にアニメーションを実行してからレンダリング
     if (!prevCompleted && newCompleted) {
-      playTaskCompleteAnimation(id, () => {
+      // アニメーション対象のタスクIDリスト（自分 + 完了した親）
+      const animationTargets = [id, ...completedParents];
+
+      // 先に進捗バーの表示だけ更新（自分と完了した親）
+      animationTargets.forEach((targetId) => {
+        updateTaskRowDisplay(targetId);
+      });
+
+      // アニメーション実行後にレンダリング
+      playMultipleTaskCompleteAnimation(animationTargets, () => {
         renderSections();
         showUndoToast(task.name);
       });
@@ -2262,19 +2321,28 @@ function updateProgress(id, value) {
   }
 }
 
-// 親タスクの完了状態を子タスクの進捗から更新
-function updateParentCompletedState(parentId) {
-  if (!parentId) return;
+// 親タスクの完了状態を子タスクの進捗から更新（完了した親のIDリストを返す）
+function updateParentCompletedState(parentId, completedParents = []) {
+  if (!parentId) return completedParents;
 
   const parent = tasks.find((t) => t.id === parentId);
-  if (!parent) return;
+  if (!parent) return completedParents;
 
   // 親の進捗を計算
   const parentProgress = calculateParentProgress(parentId);
-  parent.completed = parentProgress === 100;
+  const wasCompleted = parent.completed;
+  const nowCompleted = parentProgress === 100;
+
+  parent.completed = nowCompleted;
+  parent.progress = parentProgress;
+
+  // 新しく完了した場合はリストに追加
+  if (!wasCompleted && nowCompleted) {
+    completedParents.push(parent.id);
+  }
 
   // さらに上の親も更新
-  updateParentCompletedState(parent.parentId);
+  return updateParentCompletedState(parent.parentId, completedParents);
 }
 
 // スライダー操作中の表示更新（リアルタイム）
