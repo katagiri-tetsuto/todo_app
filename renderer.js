@@ -3797,16 +3797,16 @@ function showCompletedTaskList(period) {
 
 // ダッシュボード用タスクグリッドをレンダリング
 function renderDashboardTaskGrid(taskList) {
-  // ヘッダー行
+  // ヘッダー行（リストタブと同じ順序）
   let html = `
     <div class="task-grid dashboard-grid">
       <div class="task-header">
         <div class="task-header-cell checkbox-cell"></div>
         <div class="task-header-cell name-cell">タスク名</div>
-        <div class="task-header-cell progress-cell">進捗</div>
         <div class="task-header-cell duedate-cell">期限</div>
         <div class="task-header-cell priority-cell">優先度</div>
         <div class="task-header-cell completed-cell">完了日</div>
+        <div class="task-header-cell link-cell">リンク</div>
       </div>
   `;
 
@@ -3830,6 +3830,21 @@ function renderDashboardTaskGrid(taskList) {
       : "-";
     const priorityClass = task.priority ? `priority-${task.priority}` : "";
 
+    // リンクの表示
+    const linkHtml = task.link
+      ? `<a href="${escapeHtml(
+          task.link
+        )}" target="_blank" class="task-link-icon" title="${escapeHtml(
+          task.link
+        )}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </a>`
+      : "-";
+
     html += `
       <div class="task-row completed-task-row" data-task-id="${task.id}">
         <div class="task-cell checkbox-cell">
@@ -3851,17 +3866,12 @@ function renderDashboardTaskGrid(taskList) {
               : ""
           }
         </div>
-        <div class="task-cell progress-cell">
-          <div class="progress-bar-container">
-            <div class="progress-bar" style="width: 100%"></div>
-          </div>
-          <span class="progress-text">100%</span>
-        </div>
         <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
         <div class="task-cell priority-cell">
           <span class="priority-badge ${priorityClass}">${priorityLabel}</span>
         </div>
         <div class="task-cell completed-cell">${completedDate}</div>
+        <div class="task-cell link-cell">${linkHtml}</div>
       </div>
     `;
   });

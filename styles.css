@@ -870,7 +870,7 @@ body {
 
 .dashboard-task-grid .task-header {
   display: grid;
-  grid-template-columns: 40px 1fr 120px 100px 80px 140px;
+  grid-template-columns: 40px 1fr 100px 80px 140px 60px;
   gap: 8px;
   padding: 8px 12px;
   background: var(--bg-secondary);
@@ -889,7 +889,7 @@ body {
 
 .dashboard-task-grid .task-row {
   display: grid;
-  grid-template-columns: 40px 1fr 120px 100px 80px 140px;
+  grid-template-columns: 40px 1fr 100px 80px 140px 60px;
   gap: 8px;
   padding: 10px 12px;
   border-radius: 8px;
@@ -945,26 +945,18 @@ body {
   margin-left: 8px;
 }
 
-.dashboard-task-grid .progress-bar-container {
-  width: 60px;
-  height: 6px;
-  background: var(--bg-tertiary);
-  border-radius: 3px;
-  overflow: hidden;
-  display: inline-block;
-  vertical-align: middle;
+.dashboard-task-grid .link-cell {
+  display: flex;
+  justify-content: center;
 }
 
-.dashboard-task-grid .progress-bar {
-  height: 100%;
-  background: linear-gradient(90deg, #10b981, #059669);
-  border-radius: 3px;
-}
-
-.dashboard-task-grid .progress-text {
-  font-size: 12px;
+.dashboard-task-grid .task-link-icon {
   color: var(--text-secondary);
-  margin-left: 8px;
+  transition: color 0.2s;
+}
+
+.dashboard-task-grid .task-link-icon:hover {
+  color: var(--accent-color);
 }
 
 .dashboard-task-grid .priority-badge {
