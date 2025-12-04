@@ -3897,7 +3897,7 @@ body {
   border-radius: 4px;
   font-size: 11px;
   flex-shrink: 0;
-  min-width: 50px;
+  min-width: 40px;
 }
 
 .kanban-card-priority .priority-dot {
