@@ -4,6 +4,12 @@ const SECTIONS_STORAGE_KEY = "sections";
 const COLLAPSED_TASKS_KEY = "collapsedTasks";
 const COLLAPSED_SECTIONS_KEY = "collapsedSections";
 const BUCKET_NAME_KEY = "bucketName";
+const SETTINGS_KEY = "settings";
+
+// 設定
+let appSettings = {
+  showCompletedTasks: true,
+};
 
 // DOM要素
 const sectionsContainer = document.getElementById("sectionsContainer");
@@ -82,6 +88,7 @@ let currentView = "list";
 
 // 初期化
 function init() {
+  loadSettings();
   loadSections();
   loadTasks();
   loadCollapsedState();
@@ -148,6 +155,38 @@ function loadBucketName() {
     if (h1) {
       h1.textContent = storedName;
     }
+  }
+}
+
+// 設定を読み込み
+function loadSettings() {
+  const stored = localStorage.getItem(SETTINGS_KEY);
+  if (stored) {
+    try {
+      appSettings = { ...appSettings, ...JSON.parse(stored) };
+    } catch (e) {
+      console.error("Failed to load settings:", e);
+    }
+  }
+  // チェックボックスの状態を反映
+  const checkbox = document.getElementById("showCompletedTasks");
+  if (checkbox) {
+    checkbox.checked = appSettings.showCompletedTasks;
+  }
+}
+
+// 設定を保存
+function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+}
+
+// 完了タスク表示のトグル
+function toggleShowCompletedTasks() {
+  const checkbox = document.getElementById("showCompletedTasks");
+  if (checkbox) {
+    appSettings.showCompletedTasks = checkbox.checked;
+    saveSettings();
+    renderSections();
   }
 }
 
@@ -1992,9 +2031,10 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
     });
   }
 
-  // 完了タスクのフィルタリング（進捗フィルターで「完了」が選択されていない限り非表示）
-  const showCompleted = activeFilters.progress.has("completed");
-  if (!showCompleted) {
+  // 完了タスクのフィルタリング（設定または進捗フィルターで「完了」が選択されている場合のみ表示）
+  const showCompletedByFilter = activeFilters.progress.has("completed");
+  const showCompletedBySetting = appSettings.showCompletedTasks;
+  if (!showCompletedByFilter && !showCompletedBySetting) {
     visibleTasks = visibleTasks.filter((task) => {
       const progress = getTaskProgress(task);
       return progress < 100;
