@@ -1160,8 +1160,8 @@ body {
 }
 
 .dashboard-task-grid .priority-badge.priority-urgent {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: rgba(213, 0, 249, 0.15);
+  color: var(--priority-urgent);
 }
 
 .dashboard-task-grid .priority-badge.priority-high {
@@ -1743,7 +1743,7 @@ body {
   height: auto;
   border-radius: 0;
   background: transparent;
-  color: #ff1744;
+  color: var(--priority-urgent);
   font-size: 14px;
   font-weight: bold;
 }
