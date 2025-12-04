@@ -3295,5 +3295,131 @@ function openExternal(url) {
   }
 }
 
+// 設定モーダルの表示切り替え
+function toggleSettings() {
+  const overlay = document.getElementById("settingsModalOverlay");
+  if (overlay) {
+    overlay.classList.toggle("show");
+  }
+}
+
+// 設定モーダルを閉じる
+function closeSettings(event) {
+  const overlay = document.getElementById("settingsModalOverlay");
+  if (overlay) {
+    // オーバーレイ自体がクリックされた場合のみ閉じる
+    if (!event || event.target === overlay) {
+      overlay.classList.remove("show");
+    }
+  }
+}
+
+// 完了済みタスクを削除
+function deleteCompletedTasks(period) {
+  const now = new Date();
+  let cutoffDate = null;
+
+  // 期間に応じたカットオフ日を設定
+  if (period === "week") {
+    cutoffDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  } else if (period === "month") {
+    cutoffDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  } else if (period === "year") {
+    cutoffDate = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+  }
+  // period === 'all' の場合は cutoffDate = null (すべて削除)
+
+  // 確認メッセージ
+  let confirmMessage = "";
+  if (period === "all") {
+    confirmMessage =
+      "すべての完了済みタスクを削除しますか？\nこの操作は取り消せません。";
+  } else if (period === "week") {
+    confirmMessage =
+      "1週間以上前に完了したタスクを削除しますか？\nこの操作は取り消せません。";
+  } else if (period === "month") {
+    confirmMessage =
+      "1ヶ月以上前に完了したタスクを削除しますか？\nこの操作は取り消せません。";
+  } else if (period === "year") {
+    confirmMessage =
+      "1年以上前に完了したタスクを削除しますか？\nこの操作は取り消せません。";
+  }
+
+  if (!confirm(confirmMessage)) {
+    return;
+  }
+
+  let deletedCount = 0;
+
+  // 各セクションのタスクを処理
+  sections.forEach((section) => {
+    // 削除対象ではないタスクをフィルタリング
+    section.tasks = section.tasks.filter((task) => {
+      // 未完了のタスクは保持
+      if (!task.completed) {
+        // ただし子タスクは処理が必要
+        if (task.children && task.children.length > 0) {
+          const originalChildCount = task.children.length;
+          task.children = task.children.filter((child) => {
+            if (!child.completed) return true;
+            if (!child.completedAt) return true; // completedAtがない場合は保持
+
+            const completedDate = new Date(child.completedAt);
+            if (cutoffDate === null) {
+              deletedCount++;
+              return false; // すべて削除
+            }
+            if (completedDate < cutoffDate) {
+              deletedCount++;
+              return false; // カットオフ日より古いものを削除
+            }
+            return true;
+          });
+        }
+        return true;
+      }
+
+      // completedAtがない完了済みタスクは保持（古いデータ互換性）
+      if (!task.completedAt) {
+        return true;
+      }
+
+      const completedDate = new Date(task.completedAt);
+
+      // すべて削除の場合
+      if (cutoffDate === null) {
+        deletedCount++;
+        return false;
+      }
+
+      // カットオフ日より古い場合は削除
+      if (completedDate < cutoffDate) {
+        deletedCount++;
+        return false;
+      }
+
+      // それ以外は保持
+      return true;
+    });
+  });
+
+  // データを保存して再描画
+  saveData();
+  renderSections();
+
+  // 結果を表示
+  if (deletedCount > 0) {
+    alert(`${deletedCount}件のタスクを削除しました。`);
+  } else {
+    alert("削除対象のタスクはありませんでした。");
+  }
+
+  // モーダルを閉じる
+  const overlay = document.getElementById("settingsModalOverlay");
+  if (overlay) {
+    overlay.classList.remove("show");
+  }
+}
+
 // アプリを初期化
 init();
