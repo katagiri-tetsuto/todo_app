@@ -3189,5 +3189,29 @@ function updateDescendantsSectionId(parentId, newSectionId) {
   });
 }
 
+// 作成者情報モーダルを開く
+function toggleAuthorInfo() {
+  const overlay = document.getElementById("authorModalOverlay");
+  overlay.classList.add("show");
+}
+
+// 作成者情報モーダルを閉じる
+function closeAuthorInfo(event) {
+  const overlay = document.getElementById("authorModalOverlay");
+  // オーバーレイクリック時のみ閉じる（モーダル内クリックは除く）
+  if (!event || event.target === overlay) {
+    overlay.classList.remove("show");
+  }
+}
+
+// 外部リンクを開く
+function openExternal(url) {
+  if (window.electron && window.electron.openExternal) {
+    window.electron.openExternal(url);
+  } else {
+    window.open(url, "_blank");
+  }
+}
+
 // アプリを初期化
 init();
