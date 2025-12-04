@@ -630,23 +630,27 @@ function switchView(view) {
   // コンテナの表示を切り替え
   const sectionsContainer = document.getElementById("sectionsContainer");
   const dashboardContainer = document.getElementById("dashboardContainer");
+  const kanbanContainer = document.getElementById("kanbanContainer");
   const filterBar = document.querySelector(".filter-bar");
 
   if (view === "dashboard") {
     if (sectionsContainer) sectionsContainer.style.display = "none";
     if (dashboardContainer) dashboardContainer.classList.add("active");
+    if (kanbanContainer) kanbanContainer.classList.remove("active");
     if (filterBar) filterBar.style.display = "none";
     updateDashboard();
   } else if (view === "list") {
     if (sectionsContainer) sectionsContainer.style.display = "block";
     if (dashboardContainer) dashboardContainer.classList.remove("active");
+    if (kanbanContainer) kanbanContainer.classList.remove("active");
     if (filterBar) filterBar.style.display = "flex";
   } else if (view === "board") {
-    // カンバンビューは未実装
+    // カンバンビュー
     if (sectionsContainer) sectionsContainer.style.display = "none";
     if (dashboardContainer) dashboardContainer.classList.remove("active");
+    if (kanbanContainer) kanbanContainer.classList.add("active");
     if (filterBar) filterBar.style.display = "none";
-    alert("カンバンビューは現在開発中です");
+    renderKanban();
   }
 }
 
@@ -4067,6 +4071,223 @@ function deleteCompletedTasks() {
 
   // ストレージ使用量を更新
   updateStorageUsage();
+}
+
+// ================== カンバンビュー ==================
+
+// カンバン列の定義
+const KANBAN_COLUMNS = {
+  unassigned: { id: "unassigned", name: "未割当" },
+  immediate: { id: "immediate", name: "すぐ対応" },
+  today: { id: "today", name: "今日の作業" },
+  thisWeek: { id: "thisWeek", name: "今週の作業" },
+  nextWeek: { id: "nextWeek", name: "来週の作業" },
+  later: { id: "later", name: "後回し" },
+};
+
+// カンバンをレンダリング
+function renderKanban() {
+  const incompleteTasks = tasks.filter(
+    (t) => !t.completed && getTaskProgress(t) < 100
+  );
+
+  // 各列のタスクを分類
+  const columns = {
+    unassigned: [],
+    immediate: [],
+    today: [],
+    thisWeek: [],
+    nextWeek: [],
+    later: [],
+  };
+
+  incompleteTasks.forEach((task) => {
+    const column = task.kanbanColumn || "unassigned";
+    if (columns[column]) {
+      columns[column].push(task);
+    } else {
+      columns.unassigned.push(task);
+    }
+  });
+
+  // 各列をレンダリング
+  Object.keys(columns).forEach((columnId) => {
+    const columnContent = document.getElementById(
+      `kanbanColumn${capitalizeFirst(columnId)}`
+    );
+    const columnCount = document.getElementById(
+      `kanbanCount${capitalizeFirst(columnId)}`
+    );
+
+    if (columnContent) {
+      if (columns[columnId].length === 0) {
+        columnContent.innerHTML =
+          '<div class="kanban-empty">タスクがありません</div>';
+      } else {
+        columnContent.innerHTML = columns[columnId]
+          .map((task) => renderKanbanCard(task))
+          .join("");
+      }
+
+      // ドラッグ&ドロップのイベントを設定
+      setupKanbanColumnDragEvents(columnContent, columnId);
+    }
+
+    if (columnCount) {
+      columnCount.textContent = columns[columnId].length;
+    }
+  });
+
+  // カードにドラッグイベントを設定
+  setupKanbanCardDragEvents();
+}
+
+// 文字列の最初の文字を大文字にする
+function capitalizeFirst(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+// カンバンカードをレンダリング
+function renderKanbanCard(task) {
+  const section = sections.find((s) => s.id === task.sectionId);
+  const sectionName = section ? section.name : "";
+  const progress = getTaskProgress(task);
+  const progressClass = getProgressClass(progress);
+  const progressLabel = getProgressLabel(progress);
+
+  // 期限情報
+  let dueHtml = "";
+  if (task.dueDate) {
+    const dueDate = new Date(task.dueDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    dueDate.setHours(0, 0, 0, 0);
+
+    const diffDays = Math.floor((dueDate - today) / (1000 * 60 * 60 * 24));
+    let dueClass = "";
+    let dueText = "";
+
+    if (diffDays < 0) {
+      dueClass = "overdue";
+      dueText = `${Math.abs(diffDays)}日超過`;
+    } else if (diffDays === 0) {
+      dueClass = "today";
+      dueText = "今日";
+    } else if (diffDays === 1) {
+      dueText = "明日";
+    } else {
+      dueText = `${diffDays}日後`;
+    }
+
+    dueHtml = `<span class="kanban-card-due ${dueClass}">${dueText}</span>`;
+  }
+
+  return `
+    <div class="kanban-card" draggable="true" data-task-id="${task.id}">
+      <div class="kanban-card-title">${escapeHtml(task.title)}</div>
+      <div class="kanban-card-meta">
+        ${
+          sectionName
+            ? `<span class="kanban-card-section">${escapeHtml(
+                sectionName
+              )}</span>`
+            : ""
+        }
+        <span class="kanban-card-progress ${progressClass}">${progressLabel}</span>
+        ${dueHtml}
+      </div>
+    </div>
+  `;
+}
+
+// 進捗のクラスを取得
+function getProgressClass(progress) {
+  if (progress === 100) return "completed";
+  if (progress >= 67) return "hobobobo";
+  if (progress >= 34) return "sokosoko";
+  if (progress > 0) return "bochibochi";
+  return "not-started";
+}
+
+// 進捗のラベルを取得
+function getProgressLabel(progress) {
+  if (progress === 100) return "完了";
+  if (progress >= 67) return "ほぼほぼ";
+  if (progress >= 34) return "そこそこ";
+  if (progress > 0) return "ぼちぼち";
+  return "未着手";
+}
+
+// カンバン列のドラッグイベントを設定
+function setupKanbanColumnDragEvents(columnContent, columnId) {
+  columnContent.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    columnContent.classList.add("drag-over");
+  });
+
+  columnContent.addEventListener("dragleave", (e) => {
+    if (!columnContent.contains(e.relatedTarget)) {
+      columnContent.classList.remove("drag-over");
+    }
+  });
+
+  columnContent.addEventListener("drop", (e) => {
+    e.preventDefault();
+    columnContent.classList.remove("drag-over");
+
+    const taskId = parseInt(e.dataTransfer.getData("text/plain"), 10);
+    if (taskId) {
+      moveTaskToKanbanColumn(taskId, columnId);
+    }
+  });
+}
+
+// カンバンカードのドラッグイベントを設定
+function setupKanbanCardDragEvents() {
+  document.querySelectorAll(".kanban-card").forEach((card) => {
+    card.addEventListener("dragstart", (e) => {
+      e.dataTransfer.setData("text/plain", card.dataset.taskId);
+      card.classList.add("dragging");
+    });
+
+    card.addEventListener("dragend", () => {
+      card.classList.remove("dragging");
+    });
+
+    // カードをクリックしたときにタスク詳細を開く
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".kanban-card")) {
+        const taskId = parseInt(card.dataset.taskId, 10);
+        const task = findTaskById(taskId);
+        if (task) {
+          openTaskDetail(task);
+        }
+      }
+    });
+  });
+}
+
+// タスクをカンバン列に移動
+function moveTaskToKanbanColumn(taskId, columnId) {
+  const task = findTaskById(taskId);
+  if (!task) return;
+
+  task.kanbanColumn = columnId;
+  saveTasks();
+  renderKanban();
+}
+
+// タスクIDからタスクを検索（サブタスクも含む）
+function findTaskById(taskId) {
+  for (const task of tasks) {
+    if (task.id === taskId) return task;
+    if (task.subtasks) {
+      for (const subtask of task.subtasks) {
+        if (subtask.id === taskId) return subtask;
+      }
+    }
+  }
+  return null;
 }
 
 // ダッシュボードのスコアパネルを更新

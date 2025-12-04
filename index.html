@@ -1061,6 +1061,74 @@
           </div>
         </div>
 
+        <!-- カンバンコンテナ -->
+        <div class="kanban-container" id="kanbanContainer">
+          <div class="kanban-board">
+            <div class="kanban-column" data-column="unassigned">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">未割当</span>
+                <span class="kanban-column-count" id="kanbanCountUnassigned"
+                  >0</span
+                >
+              </div>
+              <div
+                class="kanban-column-content"
+                id="kanbanColumnUnassigned"
+              ></div>
+            </div>
+            <div class="kanban-column" data-column="immediate">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">すぐ対応</span>
+                <span class="kanban-column-count" id="kanbanCountImmediate"
+                  >0</span
+                >
+              </div>
+              <div
+                class="kanban-column-content"
+                id="kanbanColumnImmediate"
+              ></div>
+            </div>
+            <div class="kanban-column" data-column="today">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">今日の作業</span>
+                <span class="kanban-column-count" id="kanbanCountToday">0</span>
+              </div>
+              <div class="kanban-column-content" id="kanbanColumnToday"></div>
+            </div>
+            <div class="kanban-column" data-column="thisWeek">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">今週の作業</span>
+                <span class="kanban-column-count" id="kanbanCountThisWeek"
+                  >0</span
+                >
+              </div>
+              <div
+                class="kanban-column-content"
+                id="kanbanColumnThisWeek"
+              ></div>
+            </div>
+            <div class="kanban-column" data-column="nextWeek">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">来週の作業</span>
+                <span class="kanban-column-count" id="kanbanCountNextWeek"
+                  >0</span
+                >
+              </div>
+              <div
+                class="kanban-column-content"
+                id="kanbanColumnNextWeek"
+              ></div>
+            </div>
+            <div class="kanban-column" data-column="later">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">後回し</span>
+                <span class="kanban-column-count" id="kanbanCountLater">0</span>
+              </div>
+              <div class="kanban-column-content" id="kanbanColumnLater"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- セクションコンテナ -->
         <div class="sections-container" id="sectionsContainer">
           <!-- セクションはJSで動的に生成 -->
