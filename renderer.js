@@ -3697,18 +3697,10 @@ function showCompletedTaskList(period) {
   const oneMonthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
   const threeMonthsAgo = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000);
 
-  // 期間のタイトルを設定
-  const periodTitles = {
-    today: "今日の完了タスク",
-    week: "過去1週間の完了タスク",
-    month: "過去1ヶ月の完了タスク",
-    "3months": "過去3ヶ月の完了タスク",
-    all: "チャートデータ",
-  };
-
+  // タイトルを設定
   const titleEl = document.getElementById("completedTaskListTitle");
   if (titleEl) {
-    titleEl.textContent = periodTitles[period] || "完了タスク一覧";
+    titleEl.textContent = "チャートデータ";
   }
 
   // 該当期間の完了タスクを収集
@@ -3792,7 +3784,7 @@ function showCompletedTaskList(period) {
   // ダッシュボード内のタイトルを更新
   const dashboardTitleEl = document.getElementById("dashboardTaskListTitle");
   if (dashboardTitleEl) {
-    dashboardTitleEl.textContent = periodTitles[period] || "完了タスク一覧";
+    dashboardTitleEl.textContent = "チャートデータ";
   }
 
   // グリッド形式でタスクを生成（リストタブと同じUI）
