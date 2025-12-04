@@ -1796,7 +1796,9 @@ body {
 
 .recurrence-type-select,
 .periodic-days-select,
-.custom-interval-select {
+.custom-interval-select,
+.custom-unit-select,
+.custom-dayofmonth-select {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   border-radius: 4px;
@@ -1804,7 +1806,71 @@ body {
   color: var(--text-primary);
   font-size: 11px;
   cursor: pointer;
-  max-height: 150px;
+}
+
+/* カスタムドロップダウン */
+.custom-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-dropdown-selected {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 3px 24px 3px 8px;
+  color: var(--text-primary);
+  font-size: 11px;
+  cursor: pointer;
+  min-width: 40px;
+  text-align: center;
+}
+
+.custom-dropdown-selected::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid var(--text-secondary);
+}
+
+.custom-dropdown-list {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 1001;
+  min-width: 100%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.custom-dropdown-list.open {
+  display: block;
+}
+
+.custom-dropdown-item {
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: center;
+}
+
+.custom-dropdown-item:hover {
+  background: var(--hover-bg);
+}
+
+.custom-dropdown-item.selected {
+  background: var(--accent-color);
+  color: white;
 }
 
 .recurrence-options {
@@ -1845,17 +1911,6 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.custom-dayofmonth-select {
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 3px 8px;
-  color: var(--text-primary);
-  font-size: 11px;
-  cursor: pointer;
-  max-height: 150px;
 }
 
 .weekday-checkboxes {

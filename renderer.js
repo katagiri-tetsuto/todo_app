@@ -960,16 +960,19 @@ function showCalendarPicker(cell, task) {
           recurrenceType === "periodic" ? "flex" : "none"
         }">
           <span class="recurrence-label">完了後の日数</span>
-          <select class="periodic-days-select">
-            ${Array.from({ length: 30 }, (_, i) => i + 1)
-              .map(
-                (d) =>
-                  `<option value="${d}" ${
-                    periodicDays === d ? "selected" : ""
-                  }>${d}</option>`
-              )
-              .join("")}
-          </select>
+          <div class="custom-dropdown periodic-days-dropdown">
+            <div class="custom-dropdown-selected" data-value="${periodicDays}">${periodicDays}</div>
+            <div class="custom-dropdown-list">
+              ${Array.from({ length: 30 }, (_, i) => i + 1)
+                .map(
+                  (d) =>
+                    `<div class="custom-dropdown-item${
+                      periodicDays === d ? " selected" : ""
+                    }" data-value="${d}">${d}</div>`
+                )
+                .join("")}
+            </div>
+          </div>
         </div>
         <div class="recurrence-options custom-options" style="display: ${
           recurrenceType === "custom" ? "block" : "none"
@@ -1027,16 +1030,19 @@ function showCalendarPicker(cell, task) {
             customUnit === "month" ? "flex" : "none"
           }">
             <span class="recurrence-label">日付</span>
-            <select class="custom-dayofmonth-select">
-              ${Array.from({ length: 31 }, (_, i) => i + 1)
-                .map(
-                  (d) =>
-                    `<option value="${d}" ${
-                      customDayOfMonth === d ? "selected" : ""
-                    }>${d}</option>`
-                )
-                .join("")}
-            </select>
+            <div class="custom-dropdown dayofmonth-dropdown">
+              <div class="custom-dropdown-selected" data-value="${customDayOfMonth}">${customDayOfMonth}</div>
+              <div class="custom-dropdown-list">
+                ${Array.from({ length: 31 }, (_, i) => i + 1)
+                  .map(
+                    (d) =>
+                      `<div class="custom-dropdown-item${
+                        customDayOfMonth === d ? " selected" : ""
+                      }" data-value="${d}">${d}</div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1054,10 +1060,12 @@ function showCalendarPicker(cell, task) {
     const type = typeSelect.value;
 
     if (type === "periodic") {
-      const daysSelect = picker.querySelector(".periodic-days-select");
+      const daysDropdown = picker.querySelector(
+        ".periodic-days-dropdown .custom-dropdown-selected"
+      );
       return {
         type: "periodic",
-        days: parseInt(daysSelect.value, 10),
+        days: parseInt(daysDropdown.dataset.value, 10),
       };
     } else if (type === "custom") {
       const intervalSelect = picker.querySelector(".custom-interval-select");
@@ -1074,14 +1082,14 @@ function showCalendarPicker(cell, task) {
           weekdays: weekdays,
         };
       } else {
-        const dayOfMonthSelect = picker.querySelector(
-          ".custom-dayofmonth-select"
+        const dayOfMonthDropdown = picker.querySelector(
+          ".dayofmonth-dropdown .custom-dropdown-selected"
         );
         return {
           type: "custom",
           unit: "month",
           interval: parseInt(intervalSelect.value, 10),
-          dayOfMonth: parseInt(dayOfMonthSelect.value, 10),
+          dayOfMonth: parseInt(dayOfMonthDropdown.dataset.value, 10),
         };
       }
     }
@@ -1146,6 +1154,35 @@ function showCalendarPicker(cell, task) {
       });
     }
 
+    // カスタムドロップダウンのイベント
+    picker.querySelectorAll(".custom-dropdown").forEach((dropdown) => {
+      const selected = dropdown.querySelector(".custom-dropdown-selected");
+      const list = dropdown.querySelector(".custom-dropdown-list");
+
+      selected.addEventListener("click", (e) => {
+        e.stopPropagation();
+        // 他のドロップダウンを閉じる
+        picker.querySelectorAll(".custom-dropdown-list.open").forEach((l) => {
+          if (l !== list) l.classList.remove("open");
+        });
+        list.classList.toggle("open");
+      });
+
+      dropdown.querySelectorAll(".custom-dropdown-item").forEach((item) => {
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const value = item.dataset.value;
+          selected.dataset.value = value;
+          selected.textContent = value;
+          // 選択状態を更新
+          dropdown
+            .querySelectorAll(".custom-dropdown-item")
+            .forEach((i) => i.classList.remove("selected"));
+          item.classList.add("selected");
+          list.classList.remove("open");
+        });
+      });
+    });
     // 日付クリック - ワンクリックで保存して閉じる
     picker.querySelectorAll(".calendar-day").forEach((dayEl) => {
       dayEl.addEventListener("click", (e) => {
