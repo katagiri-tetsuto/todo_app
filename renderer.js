@@ -1139,6 +1139,9 @@ function showCalendarPicker(cell, task) {
         e.target.value === "periodic" ? "flex" : "none";
       customOptions.style.display =
         e.target.value === "custom" ? "block" : "none";
+
+      // オプション表示変更後に位置を再調整
+      setTimeout(adjustPickerPosition, 0);
     });
 
     // カスタム週/月の切り替え
@@ -1156,6 +1159,9 @@ function showCalendarPicker(cell, task) {
           weekdaysRow.style.display = "none";
           dayOfMonthRow.style.display = "flex";
         }
+
+        // オプション表示変更後に位置を再調整
+        setTimeout(adjustPickerPosition, 0);
       });
     }
 
@@ -1256,6 +1262,32 @@ function showCalendarPicker(cell, task) {
     }
   }
 
+  function adjustPickerPosition() {
+    const rect = cell.getBoundingClientRect();
+    const pickerRect = picker.getBoundingClientRect();
+
+    // 下に表示する場合の位置
+    let top = rect.bottom + 4;
+    let left = rect.left;
+
+    // 右端がはみ出る場合
+    if (left + pickerRect.width > window.innerWidth) {
+      left = window.innerWidth - pickerRect.width - 10;
+    }
+
+    // 下端がはみ出る場合は上に表示
+    if (top + pickerRect.height > window.innerHeight) {
+      top = rect.top - pickerRect.height - 4;
+      // 上にもはみ出る場合は画面上部に固定
+      if (top < 10) {
+        top = 10;
+      }
+    }
+
+    picker.style.top = `${top}px`;
+    picker.style.left = `${left}px`;
+  }
+
   // 位置を計算
   const rect = cell.getBoundingClientRect();
   picker.style.position = "fixed";
@@ -1265,14 +1297,8 @@ function showCalendarPicker(cell, task) {
   document.body.appendChild(picker);
   renderCalendar();
 
-  // 画面外に出る場合は調整
-  const pickerRect = picker.getBoundingClientRect();
-  if (pickerRect.right > window.innerWidth) {
-    picker.style.left = `${window.innerWidth - pickerRect.width - 10}px`;
-  }
-  if (pickerRect.bottom > window.innerHeight) {
-    picker.style.top = `${rect.top - pickerRect.height - 4}px`;
-  }
+  // 初回の位置調整
+  adjustPickerPosition();
 
   setTimeout(() => {
     document.addEventListener("click", handleOutsideClick);
