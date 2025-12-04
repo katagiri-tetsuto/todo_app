@@ -440,10 +440,13 @@ function toggleTask(id) {
 
     task.completed = newCompletedState;
     task.progress = newCompletedState ? 100 : 0;
+    // 完了日を記録（完了時）またはクリア（未完了時）
+    task.completedAt = newCompletedState ? new Date().toISOString() : null;
 
     // 下位階層のタスクも同じ状態に変更し、IDを収集
     const completedDescendants = [];
     function updateDescendants(parentId, completed) {
+      const completedTime = completed ? new Date().toISOString() : null;
       tasks
         .filter((t) => t.parentId === parentId)
         .forEach((child) => {
@@ -453,6 +456,7 @@ function toggleTask(id) {
           }
           child.completed = completed;
           child.progress = completed ? 100 : 0;
+          child.completedAt = completedTime;
           updateDescendants(child.id, completed);
         });
     }
@@ -589,6 +593,7 @@ function saveUndoState(task, action) {
     id: task.id,
     completed: task.completed,
     progress: task.progress,
+    completedAt: task.completedAt,
     name: task.name,
   };
 
@@ -602,6 +607,7 @@ function saveUndoState(task, action) {
           id: child.id,
           completed: child.completed,
           progress: child.progress,
+          completedAt: child.completedAt,
         });
         collectChildStates(child.id);
       });
@@ -701,6 +707,7 @@ function undoComplete() {
     // タスクの状態を復元
     task.completed = undoState.task.completed;
     task.progress = undoState.task.progress;
+    task.completedAt = undoState.task.completedAt;
 
     // 子タスクの状態も復元
     undoState.children.forEach((childState) => {
@@ -708,6 +715,7 @@ function undoComplete() {
       if (child) {
         child.completed = childState.completed;
         child.progress = childState.progress;
+        child.completedAt = childState.completedAt;
       }
     });
 
@@ -2344,6 +2352,12 @@ function updateProgress(id, value) {
     task.progress = newProgress;
     // 100%の場合は完了状態にする
     task.completed = newCompleted;
+    // 完了日を記録（完了時）またはクリア（未完了時）
+    if (!prevCompleted && newCompleted) {
+      task.completedAt = new Date().toISOString();
+    } else if (prevCompleted && !newCompleted) {
+      task.completedAt = null;
+    }
 
     // 親タスクの完了状態も更新
     const completedParents = updateParentCompletedState(task.parentId);
@@ -2386,9 +2400,13 @@ function updateParentCompletedState(parentId, completedParents = []) {
   parent.completed = nowCompleted;
   parent.progress = parentProgress;
 
-  // 新しく完了した場合はリストに追加
+  // 新しく完了した場合はリストに追加し、完了日を記録
   if (!wasCompleted && nowCompleted) {
     completedParents.push(parent.id);
+    parent.completedAt = new Date().toISOString();
+  } else if (wasCompleted && !nowCompleted) {
+    // 完了解除時はクリア
+    parent.completedAt = null;
   }
 
   // さらに上の親も更新
