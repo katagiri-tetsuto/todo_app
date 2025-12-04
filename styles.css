@@ -427,9 +427,17 @@ body {
 }
 
 .filter-section-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 24px;
-  text-align: center;
   margin-right: 8px;
+  color: var(--text-secondary);
+}
+
+.filter-section-icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 .filter-section-name {
