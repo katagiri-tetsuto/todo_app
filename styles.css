@@ -926,10 +926,10 @@ body {
 }
 
 .chart-bar {
-  width: 48px;
+  width: 30px;
   min-height: 2px;
   background: linear-gradient(180deg, #a78bfa, #8b5cf6);
-  border-radius: 4px 4px 0 0;
+  border-radius: 3px 3px 0 0;
   transition: height 0.5s ease, background 0.2s ease;
   position: absolute;
   bottom: 0;

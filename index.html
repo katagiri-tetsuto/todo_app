@@ -796,211 +796,217 @@
           <div class="dashboard-charts-row">
             <!-- 完了タスク棒グラフ -->
             <div class="dashboard-chart-section">
-            <div class="chart-header">
-              <h3 class="chart-title">完了タスクの合計</h3>
-              <div class="custom-date-range">
-                <span class="custom-date-label">カスタム</span>
-                <div class="custom-date-fields">
-                  <div
-                    class="custom-date-field"
-                    onclick="showCustomDatePicker('start', this)"
-                  >
-                    <span class="custom-date-field-label">開始:</span>
-                    <span class="custom-date-value" id="customStartDateDisplay"
-                      >-</span
-                    >
-                    <input type="hidden" id="customStartDate" />
-                  </div>
-                  <div
-                    class="custom-date-field"
-                    onclick="showCustomDatePicker('end', this)"
-                  >
-                    <span class="custom-date-field-label">終了:</span>
-                    <span class="custom-date-value" id="customEndDateDisplay"
-                      >-</span
-                    >
-                    <input type="hidden" id="customEndDate" />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="completed-chart">
-              <div class="chart-container">
-                <div class="chart-y-axis" id="chartYAxis">
-                  <!-- Y軸の目盛りはJSで生成 -->
-                </div>
-                <div class="chart-bars" id="chartBars">
-                  <div
-                    class="chart-bar-wrapper"
-                    onclick="showCompletedTaskList('all')"
-                  >
-                    <div class="chart-bar" id="barAll" data-value="0"></div>
-                    <span class="chart-bar-label">すべて</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper"
-                    onclick="showCompletedTaskList('3months')"
-                  >
-                    <div class="chart-bar" id="bar3Months" data-value="0"></div>
-                    <span class="chart-bar-label">過去3ヶ月</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper"
-                    onclick="showCompletedTaskList('month')"
-                  >
-                    <div class="chart-bar" id="barMonth" data-value="0"></div>
-                    <span class="chart-bar-label">過去1ヶ月</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper"
-                    onclick="showCompletedTaskList('week')"
-                  >
-                    <div class="chart-bar" id="barWeek" data-value="0"></div>
-                    <span class="chart-bar-label">過去1週間</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper"
-                    onclick="showCompletedTaskList('today')"
-                  >
-                    <div class="chart-bar" id="barToday" data-value="0"></div>
-                    <span class="chart-bar-label">今日</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper custom"
-                    onclick="showCompletedTaskList('custom')"
-                  >
+              <div class="chart-header">
+                <h3 class="chart-title">完了タスクの合計</h3>
+                <div class="custom-date-range">
+                  <span class="custom-date-label">カスタム</span>
+                  <div class="custom-date-fields">
                     <div
-                      class="chart-bar custom"
-                      id="barCustom"
-                      data-value="0"
-                    ></div>
-                    <span class="chart-bar-label">カスタム</span>
+                      class="custom-date-field"
+                      onclick="showCustomDatePicker('start', this)"
+                    >
+                      <span class="custom-date-field-label">開始:</span>
+                      <span
+                        class="custom-date-value"
+                        id="customStartDateDisplay"
+                        >-</span
+                      >
+                      <input type="hidden" id="customStartDate" />
+                    </div>
+                    <div
+                      class="custom-date-field"
+                      onclick="showCustomDatePicker('end', this)"
+                    >
+                      <span class="custom-date-field-label">終了:</span>
+                      <span class="custom-date-value" id="customEndDateDisplay"
+                        >-</span
+                      >
+                      <input type="hidden" id="customEndDate" />
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+              <div class="completed-chart">
+                <div class="chart-container">
+                  <div class="chart-y-axis" id="chartYAxis">
+                    <!-- Y軸の目盛りはJSで生成 -->
+                  </div>
+                  <div class="chart-bars" id="chartBars">
+                    <div
+                      class="chart-bar-wrapper"
+                      onclick="showCompletedTaskList('all')"
+                    >
+                      <div class="chart-bar" id="barAll" data-value="0"></div>
+                      <span class="chart-bar-label">すべて</span>
+                    </div>
+                    <div
+                      class="chart-bar-wrapper"
+                      onclick="showCompletedTaskList('3months')"
+                    >
+                      <div
+                        class="chart-bar"
+                        id="bar3Months"
+                        data-value="0"
+                      ></div>
+                      <span class="chart-bar-label">過去3ヶ月</span>
+                    </div>
+                    <div
+                      class="chart-bar-wrapper"
+                      onclick="showCompletedTaskList('month')"
+                    >
+                      <div class="chart-bar" id="barMonth" data-value="0"></div>
+                      <span class="chart-bar-label">過去1ヶ月</span>
+                    </div>
+                    <div
+                      class="chart-bar-wrapper"
+                      onclick="showCompletedTaskList('week')"
+                    >
+                      <div class="chart-bar" id="barWeek" data-value="0"></div>
+                      <span class="chart-bar-label">過去1週間</span>
+                    </div>
+                    <div
+                      class="chart-bar-wrapper"
+                      onclick="showCompletedTaskList('today')"
+                    >
+                      <div class="chart-bar" id="barToday" data-value="0"></div>
+                      <span class="chart-bar-label">今日</span>
+                    </div>
+                    <div
+                      class="chart-bar-wrapper custom"
+                      onclick="showCompletedTaskList('custom')"
+                    >
+                      <div
+                        class="chart-bar custom"
+                        id="barCustom"
+                        data-value="0"
+                      ></div>
+                      <span class="chart-bar-label">カスタム</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- 期限別未完了タスク棒グラフ -->
             <div class="dashboard-chart-section">
               <div class="chart-header">
                 <h3 class="chart-title">未完了タスクの合計</h3>
-              <div class="custom-date-range">
-                <span class="custom-date-label">カスタム</span>
-                <div class="custom-date-fields">
-                  <div
-                    class="custom-date-field"
-                    onclick="showCustomDatePicker('incompleteStart', this)"
-                  >
-                    <span class="custom-date-field-label">開始:</span>
-                    <span
-                      class="custom-date-value"
-                      id="incompleteStartDateDisplay"
-                      >-</span
+                <div class="custom-date-range">
+                  <span class="custom-date-label">カスタム</span>
+                  <div class="custom-date-fields">
+                    <div
+                      class="custom-date-field"
+                      onclick="showCustomDatePicker('incompleteStart', this)"
                     >
-                    <input type="hidden" id="incompleteStartDate" />
-                  </div>
-                  <div
-                    class="custom-date-field"
-                    onclick="showCustomDatePicker('incompleteEnd', this)"
-                  >
-                    <span class="custom-date-field-label">終了:</span>
-                    <span
-                      class="custom-date-value"
-                      id="incompleteEndDateDisplay"
-                      >-</span
+                      <span class="custom-date-field-label">開始:</span>
+                      <span
+                        class="custom-date-value"
+                        id="incompleteStartDateDisplay"
+                        >-</span
+                      >
+                      <input type="hidden" id="incompleteStartDate" />
+                    </div>
+                    <div
+                      class="custom-date-field"
+                      onclick="showCustomDatePicker('incompleteEnd', this)"
                     >
-                    <input type="hidden" id="incompleteEndDate" />
+                      <span class="custom-date-field-label">終了:</span>
+                      <span
+                        class="custom-date-value"
+                        id="incompleteEndDateDisplay"
+                        >-</span
+                      >
+                      <input type="hidden" id="incompleteEndDate" />
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="completed-chart">
-              <div class="chart-container">
-                <div class="chart-y-axis" id="incompleteChartYAxis">
-                  <!-- Y軸の目盛りはJSで生成 -->
-                </div>
-                <div class="chart-bars" id="incompleteChartBars">
-                  <div
-                    class="chart-bar-wrapper incomplete"
-                    onclick="showIncompleteTaskList('overdue')"
-                  >
-                    <div
-                      class="chart-bar incomplete"
-                      id="incompleteBarOverdue"
-                      data-value="0"
-                    ></div>
-                    <span class="chart-bar-label">期限超過</span>
+              <div class="completed-chart">
+                <div class="chart-container">
+                  <div class="chart-y-axis" id="incompleteChartYAxis">
+                    <!-- Y軸の目盛りはJSで生成 -->
                   </div>
-                  <div
-                    class="chart-bar-wrapper incomplete"
-                    onclick="showIncompleteTaskList('today')"
-                  >
+                  <div class="chart-bars" id="incompleteChartBars">
                     <div
-                      class="chart-bar incomplete"
-                      id="incompleteBarToday"
-                      data-value="0"
-                    ></div>
-                    <span class="chart-bar-label">今日</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper incomplete"
-                    onclick="showIncompleteTaskList('3days')"
-                  >
+                      class="chart-bar-wrapper incomplete"
+                      onclick="showIncompleteTaskList('overdue')"
+                    >
+                      <div
+                        class="chart-bar incomplete"
+                        id="incompleteBarOverdue"
+                        data-value="0"
+                      ></div>
+                      <span class="chart-bar-label">期限超過</span>
+                    </div>
                     <div
-                      class="chart-bar incomplete"
-                      id="incompleteBar3Days"
-                      data-value="0"
-                    ></div>
-                    <span class="chart-bar-label">3日間以内</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper incomplete"
-                    onclick="showIncompleteTaskList('week')"
-                  >
+                      class="chart-bar-wrapper incomplete"
+                      onclick="showIncompleteTaskList('today')"
+                    >
+                      <div
+                        class="chart-bar incomplete"
+                        id="incompleteBarToday"
+                        data-value="0"
+                      ></div>
+                      <span class="chart-bar-label">今日</span>
+                    </div>
                     <div
-                      class="chart-bar incomplete"
-                      id="incompleteBarWeek"
-                      data-value="0"
-                    ></div>
-                    <span class="chart-bar-label">1週間以内</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper incomplete"
-                    onclick="showIncompleteTaskList('month')"
-                  >
+                      class="chart-bar-wrapper incomplete"
+                      onclick="showIncompleteTaskList('3days')"
+                    >
+                      <div
+                        class="chart-bar incomplete"
+                        id="incompleteBar3Days"
+                        data-value="0"
+                      ></div>
+                      <span class="chart-bar-label">3日間以内</span>
+                    </div>
                     <div
-                      class="chart-bar incomplete"
-                      id="incompleteBarMonth"
-                      data-value="0"
-                    ></div>
-                    <span class="chart-bar-label">1ヶ月以内</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper incomplete"
-                    onclick="showIncompleteTaskList('all')"
-                  >
+                      class="chart-bar-wrapper incomplete"
+                      onclick="showIncompleteTaskList('week')"
+                    >
+                      <div
+                        class="chart-bar incomplete"
+                        id="incompleteBarWeek"
+                        data-value="0"
+                      ></div>
+                      <span class="chart-bar-label">1週間以内</span>
+                    </div>
                     <div
-                      class="chart-bar incomplete"
-                      id="incompleteBarAll"
-                      data-value="0"
-                    ></div>
-                    <span class="chart-bar-label">すべて</span>
-                  </div>
-                  <div
-                    class="chart-bar-wrapper incomplete"
-                    onclick="showIncompleteTaskList('custom')"
-                  >
+                      class="chart-bar-wrapper incomplete"
+                      onclick="showIncompleteTaskList('month')"
+                    >
+                      <div
+                        class="chart-bar incomplete"
+                        id="incompleteBarMonth"
+                        data-value="0"
+                      ></div>
+                      <span class="chart-bar-label">1ヶ月以内</span>
+                    </div>
                     <div
-                      class="chart-bar incomplete"
-                      id="incompleteBarCustom"
-                      data-value="0"
-                    ></div>
-                    <span class="chart-bar-label">カスタム</span>
+                      class="chart-bar-wrapper incomplete"
+                      onclick="showIncompleteTaskList('all')"
+                    >
+                      <div
+                        class="chart-bar incomplete"
+                        id="incompleteBarAll"
+                        data-value="0"
+                      ></div>
+                      <span class="chart-bar-label">すべて</span>
+                    </div>
+                    <div
+                      class="chart-bar-wrapper incomplete"
+                      onclick="showIncompleteTaskList('custom')"
+                    >
+                      <div
+                        class="chart-bar incomplete"
+                        id="incompleteBarCustom"
+                        data-value="0"
+                      ></div>
+                      <span class="chart-bar-label">カスタム</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
             </div>
           </div>
 
