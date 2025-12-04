@@ -3618,8 +3618,10 @@ body {
   display: none;
   flex-direction: column;
   height: calc(100vh - 190px);
+  width: 100%;
   padding: 16px;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 /* カンバン用フィルターバー（ビュータブの下に配置） */
@@ -3692,13 +3694,15 @@ body {
   display: flex;
   gap: 16px;
   height: 100%;
-  overflow-x: auto;
+  width: 100%;
+  overflow-x: hidden;
   padding-bottom: 16px;
 }
 
 .kanban-column {
-  flex: 1;
-  min-width: 200px;
+  flex: 1 1 0;
+  width: calc((100% - 64px) / 5);
+  min-width: 0;
   background: var(--bg-secondary);
   border-radius: 12px;
   display: flex;
