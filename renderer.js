@@ -4120,13 +4120,19 @@ function sortKanban(sortKey) {
     }
   });
 
-  // ソート方向の矢印を更新
+  // ソート方向のアイコンを更新
   document.querySelectorAll(".sort-direction").forEach((el) => {
-    el.textContent = "";
+    el.innerHTML = "";
   });
   const dirEl = document.getElementById(`sortDir${capitalizeFirst(sortKey)}`);
   if (dirEl) {
-    dirEl.textContent = kanbanSortAsc ? "▲" : "▼";
+    if (kanbanSortAsc) {
+      // 昇順: ArrowUp
+      dirEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>`;
+    } else {
+      // 降順: ArrowDown
+      dirEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>`;
+    }
   }
 
   renderKanban();
