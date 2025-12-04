@@ -3685,15 +3685,18 @@ function updateIncompleteChart() {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+  const threeDaysLater = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000);
   const oneWeekLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const oneMonthLater = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   let allCount = 0;
   let overdueCount = 0;
   let todayCount = 0;
+  let threeDaysCount = 0;
   let weekCount = 0;
-  let laterCount = 0;
+  let monthCount = 0;
 
-  // 未完了タスクをカウント
+  // 未完了タスクをカウント（累積）
   const countIncompleteTask = (task) => {
     const progress = getTaskProgress(task);
     const isCompleted = progress === 100 || task.completed;
@@ -3713,23 +3716,24 @@ function updateIncompleteChart() {
           if (dueDateOnly < today) {
             // 期限超過
             overdueCount++;
-          } else if (dueDateOnly.getTime() === today.getTime()) {
+          }
+          if (dueDateOnly.getTime() === today.getTime()) {
             // 今日が期限
             todayCount++;
-          } else if (dueDateOnly < oneWeekLater) {
-            // 1週間以内
-            weekCount++;
-          } else {
-            // それ以降
-            laterCount++;
           }
-        } else {
-          // 日付パースできない場合はそれ以降にカウント
-          laterCount++;
+          if (dueDateOnly >= today && dueDateOnly < threeDaysLater) {
+            // 3日間以内（累積：今日〜3日後）
+            threeDaysCount++;
+          }
+          if (dueDateOnly >= today && dueDateOnly < oneWeekLater) {
+            // 1週間以内（累積）
+            weekCount++;
+          }
+          if (dueDateOnly >= today && dueDateOnly < oneMonthLater) {
+            // 1ヶ月以内（累積）
+            monthCount++;
+          }
         }
-      } else {
-        // 期限なしはそれ以降にカウント
-        laterCount++;
       }
     }
 
@@ -3746,8 +3750,9 @@ function updateIncompleteChart() {
     allCount,
     overdueCount,
     todayCount,
+    threeDaysCount,
     weekCount,
-    laterCount,
+    monthCount,
     1
   );
 
@@ -3765,11 +3770,12 @@ function updateIncompleteChart() {
     }
   };
 
-  updateBar("incompleteBarAll", allCount);
   updateBar("incompleteBarOverdue", overdueCount);
   updateBar("incompleteBarToday", todayCount);
+  updateBar("incompleteBar3Days", threeDaysCount);
   updateBar("incompleteBarWeek", weekCount);
-  updateBar("incompleteBarLater", laterCount);
+  updateBar("incompleteBarMonth", monthCount);
+  updateBar("incompleteBarAll", allCount);
 
   // Y軸の目盛りを更新
   const yAxis = document.getElementById("incompleteChartYAxis");
@@ -3953,11 +3959,12 @@ function showIncompleteTaskList(period) {
   });
 
   const barIds = {
-    all: "incompleteBarAll",
     overdue: "incompleteBarOverdue",
     today: "incompleteBarToday",
+    "3days": "incompleteBar3Days",
     week: "incompleteBarWeek",
-    later: "incompleteBarLater",
+    month: "incompleteBarMonth",
+    all: "incompleteBarAll",
   };
 
   const selectedBarId = barIds[period];
@@ -3970,7 +3977,9 @@ function showIncompleteTaskList(period) {
 
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const threeDaysLater = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000);
   const oneWeekLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const oneMonthLater = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   // タイトルを設定
   const titleEl = document.getElementById("completedTaskListTitle");
@@ -4006,19 +4015,21 @@ function showIncompleteTaskList(period) {
             case "today":
               includeTask = dueDateOnly.getTime() === today.getTime();
               break;
-            case "week":
-              includeTask = dueDateOnly > today && dueDateOnly < oneWeekLater;
+            case "3days":
+              // 3日間以内（累積：今日〜3日後）
+              includeTask =
+                dueDateOnly >= today && dueDateOnly < threeDaysLater;
               break;
-            case "later":
-              includeTask = dueDateOnly >= oneWeekLater;
+            case "week":
+              // 1週間以内（累積）
+              includeTask = dueDateOnly >= today && dueDateOnly < oneWeekLater;
+              break;
+            case "month":
+              // 1ヶ月以内（累積）
+              includeTask = dueDateOnly >= today && dueDateOnly < oneMonthLater;
               break;
           }
-        } else if (period === "later") {
-          includeTask = true;
         }
-      } else if (period === "later") {
-        // 期限なしはそれ以降に含める
-        includeTask = true;
       }
 
       if (includeTask) {

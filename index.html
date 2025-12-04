@@ -794,7 +794,19 @@
 
           <!-- 完了タスク棒グラフ -->
           <div class="dashboard-chart-section">
-            <h3 class="chart-title">完了タスクの合計</h3>
+            <div class="chart-header">
+              <h3 class="chart-title">完了タスクの合計</h3>
+              <div class="custom-date-range">
+                <label>
+                  <span>開始:</span>
+                  <input type="date" id="customStartDate" onchange="updateCustomCompletedBar()" />
+                </label>
+                <label>
+                  <span>終了:</span>
+                  <input type="date" id="customEndDate" onchange="updateCustomCompletedBar()" />
+                </label>
+              </div>
+            </div>
             <div class="completed-chart">
               <div class="chart-container">
                 <div class="chart-y-axis" id="chartYAxis">
@@ -836,6 +848,13 @@
                     <div class="chart-bar" id="barToday" data-value="0"></div>
                     <span class="chart-bar-label">今日</span>
                   </div>
+                  <div
+                    class="chart-bar-wrapper custom"
+                    onclick="showCompletedTaskList('custom')"
+                  >
+                    <div class="chart-bar custom" id="barCustom" data-value="0"></div>
+                    <span class="chart-bar-label">カスタム</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -850,17 +869,6 @@
                   <!-- Y軸の目盛りはJSで生成 -->
                 </div>
                 <div class="chart-bars" id="incompleteChartBars">
-                  <div
-                    class="chart-bar-wrapper incomplete"
-                    onclick="showIncompleteTaskList('all')"
-                  >
-                    <div
-                      class="chart-bar incomplete"
-                      id="incompleteBarAll"
-                      data-value="0"
-                    ></div>
-                    <span class="chart-bar-label">すべて</span>
-                  </div>
                   <div
                     class="chart-bar-wrapper incomplete"
                     onclick="showIncompleteTaskList('overdue')"
@@ -885,6 +893,17 @@
                   </div>
                   <div
                     class="chart-bar-wrapper incomplete"
+                    onclick="showIncompleteTaskList('3days')"
+                  >
+                    <div
+                      class="chart-bar incomplete"
+                      id="incompleteBar3Days"
+                      data-value="0"
+                    ></div>
+                    <span class="chart-bar-label">3日間以内</span>
+                  </div>
+                  <div
+                    class="chart-bar-wrapper incomplete"
                     onclick="showIncompleteTaskList('week')"
                   >
                     <div
@@ -896,14 +915,25 @@
                   </div>
                   <div
                     class="chart-bar-wrapper incomplete"
-                    onclick="showIncompleteTaskList('later')"
+                    onclick="showIncompleteTaskList('month')"
                   >
                     <div
                       class="chart-bar incomplete"
-                      id="incompleteBarLater"
+                      id="incompleteBarMonth"
                       data-value="0"
                     ></div>
-                    <span class="chart-bar-label">それ以降</span>
+                    <span class="chart-bar-label">1ヶ月以内</span>
+                  </div>
+                  <div
+                    class="chart-bar-wrapper incomplete"
+                    onclick="showIncompleteTaskList('all')"
+                  >
+                    <div
+                      class="chart-bar incomplete"
+                      id="incompleteBarAll"
+                      data-value="0"
+                    ></div>
+                    <span class="chart-bar-label">すべて</span>
                   </div>
                 </div>
               </div>
