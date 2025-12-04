@@ -3383,60 +3383,49 @@ function deleteCompletedTasks() {
 
   let deletedCount = 0;
 
-  // 各セクションのタスクを処理
-  sections.forEach((section) => {
-    // 削除対象ではないタスクをフィルタリング
-    section.tasks = section.tasks.filter((task) => {
-      // 未完了のタスクは保持
-      if (!task.completed) {
-        // ただし子タスクは処理が必要
-        if (task.children && task.children.length > 0) {
-          const originalChildCount = task.children.length;
-          task.children = task.children.filter((child) => {
-            if (!child.completed) return true;
-            if (!child.completedAt) return true; // completedAtがない場合は保持
+  // タスクをフィルタリング（tasks配列を直接操作）
+  const shouldDeleteTask = (task) => {
+    // 未完了のタスクは削除しない
+    if (!task.completed) return false;
 
-            const completedDate = new Date(child.completedAt);
-            if (cutoffDate === null) {
-              deletedCount++;
-              return false; // すべて削除
-            }
-            if (completedDate < cutoffDate) {
-              deletedCount++;
-              return false; // カットオフ日より古いものを削除
-            }
-            return true;
-          });
+    // completedAtがない完了済みタスクは削除しない（古いデータ互換性）
+    if (!task.completedAt) return false;
+
+    const completedDate = new Date(task.completedAt);
+
+    // すべて削除の場合
+    if (cutoffDate === null) return true;
+
+    // カットオフ日より古い場合は削除
+    return completedDate < cutoffDate;
+  };
+
+  // 子タスクを処理
+  tasks.forEach((task) => {
+    if (task.children && task.children.length > 0) {
+      const originalCount = task.children.length;
+      task.children = task.children.filter((child) => {
+        if (shouldDeleteTask(child)) {
+          deletedCount++;
+          return false;
         }
         return true;
-      }
+      });
+    }
+  });
 
-      // completedAtがない完了済みタスクは保持（古いデータ互換性）
-      if (!task.completedAt) {
-        return true;
-      }
-
-      const completedDate = new Date(task.completedAt);
-
-      // すべて削除の場合
-      if (cutoffDate === null) {
-        deletedCount++;
-        return false;
-      }
-
-      // カットオフ日より古い場合は削除
-      if (completedDate < cutoffDate) {
-        deletedCount++;
-        return false;
-      }
-
-      // それ以外は保持
-      return true;
-    });
+  // 親タスクを処理
+  const originalTaskCount = tasks.length;
+  tasks = tasks.filter((task) => {
+    if (shouldDeleteTask(task)) {
+      deletedCount++;
+      return false;
+    }
+    return true;
   });
 
   // データを保存して再描画
-  saveData();
+  saveTasks();
   renderSections();
 
   // 結果を表示
