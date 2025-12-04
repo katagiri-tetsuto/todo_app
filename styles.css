@@ -703,19 +703,16 @@ body {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 12px;
-  padding: 20px;
+  padding: 16px 20px 20px 20px;
   margin-top: 16px;
 }
 
 .chart-title {
-  margin: 0 0 12px 0;
+  margin: 0 0 50px 0;
+  padding-bottom: 8px;
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
-}
-
-.dashboard-chart-section {
-  padding-top: 12px;
 }
 
 .completed-chart {
