@@ -635,11 +635,11 @@ function switchView(view) {
     if (dashboardContainer) dashboardContainer.classList.remove("active");
     if (filterBar) filterBar.style.display = "flex";
   } else if (view === "board") {
-    // ボードビューは未実装
+    // カンバンビューは未実装
     if (sectionsContainer) sectionsContainer.style.display = "none";
     if (dashboardContainer) dashboardContainer.classList.remove("active");
     if (filterBar) filterBar.style.display = "none";
-    alert("ボードビューは現在開発中です");
+    alert("カンバンビューは現在開発中です");
   }
 }
 
