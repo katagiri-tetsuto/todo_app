@@ -42,6 +42,12 @@ let savedCollapsedSections = new Set();
 // 検索キーワード
 let searchKeyword = "";
 
+// ソート状態
+let sortState = {
+  column: null, // "name", "dueDate", "priority", "progress"
+  direction: "asc", // "asc" or "desc"
+};
+
 // フィルター状態
 let activeFilters = {
   dueDate: new Set(),
@@ -532,16 +538,55 @@ function sortTasksHierarchically(taskList) {
   // タスクをIDでマップ化
   taskList.forEach((task) => taskMap.set(task.id, task));
 
-  // ルートタスク（parentIdがないタスク）を取得してorderでソート
+  // ルートタスク（parentIdがないタスク）を取得
   const rootTasks = taskList.filter((t) => !t.parentId);
-  rootTasks.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+  // ソート関数
+  const sortTasks = (tasksToSort) => {
+    if (sortState.column) {
+      tasksToSort.sort((a, b) => {
+        let comparison = 0;
+
+        switch (sortState.column) {
+          case "name":
+            comparison = (a.name || "").localeCompare(b.name || "", "ja");
+            break;
+          case "dueDate":
+            // 空の日付は後ろに
+            if (!a.dueDate && !b.dueDate) comparison = 0;
+            else if (!a.dueDate) comparison = 1;
+            else if (!b.dueDate) comparison = -1;
+            else comparison = a.dueDate.localeCompare(b.dueDate);
+            break;
+          case "priority":
+            const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3 };
+            const aOrder = priorityOrder[a.priority] ?? 4;
+            const bOrder = priorityOrder[b.priority] ?? 4;
+            comparison = aOrder - bOrder;
+            break;
+          case "progress":
+            comparison = getTaskProgress(a) - getTaskProgress(b);
+            break;
+        }
+
+        return sortState.direction === "asc" ? comparison : -comparison;
+      });
+    } else {
+      // デフォルトはorderでソート
+      tasksToSort.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    }
+    return tasksToSort;
+  };
+
+  // ルートタスクをソート
+  sortTasks(rootTasks);
 
   // 再帰的に子タスクを追加する関数
   function addTaskWithChildren(task) {
     result.push(task);
-    // このタスクの子タスクを取得してorderでソート
+    // このタスクの子タスクを取得してソート
     const children = taskList.filter((t) => t.parentId === task.id);
-    children.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    sortTasks(children);
     children.forEach((child) => addTaskWithChildren(child));
   }
 
@@ -1499,18 +1544,44 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
   // このセクションのすべてのタスク（サブタスク含む）を取得
   const allSectionTasks = tasks.filter((t) => t.sectionId === sectionId);
 
+  // ソートアイコンを生成
+  const getSortIcon = (column) => {
+    if (sortState.column === column) {
+      return sortState.direction === "asc" ? "▲" : "▼";
+    }
+    return "▼";
+  };
+
+  // ソート可能なヘッダーを生成
+  const getSortableHeader = (column, label) => {
+    const isActive = sortState.column === column;
+    return `<div class="col-${
+      column === "name" ? "name" : column === "dueDate" ? "due" : column
+    }" 
+      onclick="handleSort('${column}')" 
+      style="cursor: pointer;">
+      ${label} <span class="sort-icon ${
+      isActive ? "active" : ""
+    }">${getSortIcon(column)}</span>
+    </div>`;
+  };
+
+  const gridHeader = `
+    <div class="grid-header">
+      <div class="col-checkbox"></div>
+      ${getSortableHeader("name", "タスクの名前")}
+      ${getSortableHeader("dueDate", "期限")}
+      ${getSortableHeader("priority", "優先度")}
+      ${getSortableHeader("progress", "進捗")}
+      <div class="col-link">リンク</div>
+      <div class="col-actions"></div>
+    </div>
+  `;
+
   if (allSectionTasks.length === 0) {
     return `
       <div class="task-grid">
-        <div class="grid-header">
-          <div class="col-checkbox"></div>
-          <div class="col-name">タスクの名前 <span class="sort-icon">▼</span></div>
-          <div class="col-due">期限 <span class="sort-icon">▼</span></div>
-          <div class="col-priority">優先度 <span class="sort-icon">▼</span></div>
-          <div class="col-progress">進捗 <span class="sort-icon">▼</span></div>
-          <div class="col-link">リンク</div>
-          <div class="col-actions"></div>
-        </div>
+        ${gridHeader}
         <div class="task-list">
         </div>
         <div class="add-task-row" onclick="addNewTaskAndEdit(${sectionId})">
@@ -1705,15 +1776,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
 
   return `
     <div class="task-grid">
-      <div class="grid-header">
-        <div class="col-checkbox"></div>
-        <div class="col-name">タスクの名前 <span class="sort-icon">▼</span></div>
-        <div class="col-due">期限 <span class="sort-icon">▼</span></div>
-        <div class="col-priority">優先度 <span class="sort-icon">▼</span></div>
-        <div class="col-progress">進捗 <span class="sort-icon">▼</span></div>
-        <div class="col-link">リンク</div>
-        <div class="col-actions"></div>
-      </div>
+      ${gridHeader}
       <div class="task-list">
         ${taskRowsHtml}
       </div>
@@ -1723,6 +1786,19 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
       </div>
     </div>
   `;
+}
+
+// ソート処理
+function handleSort(column) {
+  if (sortState.column === column) {
+    // 同じ列をクリックした場合は方向を切り替え
+    sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+  } else {
+    // 別の列をクリックした場合
+    sortState.column = column;
+    sortState.direction = "asc";
+  }
+  renderSections();
 }
 
 // タスクリストをレンダリング（互換性のため残す）

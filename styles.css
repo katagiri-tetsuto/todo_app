@@ -805,6 +805,18 @@ body {
 .sort-icon {
   font-size: 10px;
   margin-left: 4px;
+  color: var(--text-secondary);
+  opacity: 0.5;
+  transition: opacity 0.2s, color 0.2s;
+}
+
+.sort-icon.active {
+  opacity: 1;
+  color: var(--accent-color);
+}
+
+.grid-header > div:hover .sort-icon {
+  opacity: 0.8;
 }
 
 /* タスクリスト */
