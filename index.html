@@ -797,22 +797,25 @@
             <div class="chart-header">
               <h3 class="chart-title">完了タスクの合計</h3>
               <div class="custom-date-range">
-                <label>
-                  <span>開始:</span>
-                  <input
-                    type="date"
-                    id="customStartDate"
-                    onchange="updateCustomCompletedBar()"
-                  />
-                </label>
-                <label>
-                  <span>終了:</span>
-                  <input
-                    type="date"
-                    id="customEndDate"
-                    onchange="updateCustomCompletedBar()"
-                  />
-                </label>
+                <span class="custom-date-label">カスタム</span>
+                <div class="custom-date-fields">
+                  <label>
+                    <span>開始:</span>
+                    <input
+                      type="date"
+                      id="customStartDate"
+                      onchange="updateCustomCompletedBar()"
+                    />
+                  </label>
+                  <label>
+                    <span>終了:</span>
+                    <input
+                      type="date"
+                      id="customEndDate"
+                      onchange="updateCustomCompletedBar()"
+                    />
+                  </label>
+                </div>
               </div>
             </div>
             <div class="completed-chart">
