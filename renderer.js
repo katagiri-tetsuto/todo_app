@@ -922,7 +922,7 @@ function showCalendarPicker(cell, task) {
         }">
           <span class="recurrence-label">完了後の日数</span>
           <select class="periodic-days-select">
-            ${[1, 2, 3, 4, 5, 6, 7, 14, 21, 30]
+            ${Array.from({ length: 30 }, (_, i) => i + 1)
               .map(
                 (d) =>
                   `<option value="${d}" ${
