@@ -499,9 +499,17 @@ body {
 }
 
 .filter-option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 20px;
   margin-right: 8px;
-  text-align: center;
+  color: var(--text-secondary);
+}
+
+.filter-option-icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* 進捗アイコン */
