@@ -3818,7 +3818,6 @@ function renderDashboardTaskGrid(taskList) {
   let html = `
     <div class="task-grid dashboard-grid">
       <div class="task-header">
-        <div class="task-header-cell checkbox-cell"></div>
         <div class="task-header-cell name-cell">タスク名</div>
         <div class="task-header-cell duedate-cell">期限</div>
         <div class="task-header-cell priority-cell">優先度</div>
@@ -3864,13 +3863,6 @@ function renderDashboardTaskGrid(taskList) {
 
     html += `
       <div class="task-row completed-task-row" data-task-id="${task.id}">
-        <div class="task-cell checkbox-cell">
-          <div class="task-checkbox checked">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-              <path d="M20 6L9 17l-5-5"/>
-            </svg>
-          </div>
-        </div>
         <div class="task-cell name-cell">
           <span class="task-name completed">${escapeHtml(
             task.title || task.name || ""
@@ -3921,7 +3913,6 @@ function renderDashboardTaskGridBySection(tasksBySection) {
     html += `
       <div class="task-grid dashboard-grid">
         <div class="task-header">
-          <div class="task-header-cell checkbox-cell"></div>
           <div class="task-header-cell name-cell">タスク名</div>
           <div class="task-header-cell duedate-cell">期限</div>
           <div class="task-header-cell priority-cell">優先度</div>
@@ -3967,13 +3958,6 @@ function renderDashboardTaskGridBySection(tasksBySection) {
 
       html += `
         <div class="task-row completed-task-row" data-task-id="${task.id}">
-          <div class="task-cell checkbox-cell">
-            <div class="task-checkbox checked">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <path d="M20 6L9 17l-5-5"/>
-              </svg>
-            </div>
-          </div>
           <div class="task-cell name-cell">
             <span class="task-name completed">${escapeHtml(
               task.title || task.name || ""

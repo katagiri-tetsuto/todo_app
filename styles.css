@@ -870,7 +870,7 @@ body {
 
 .dashboard-task-grid .task-header {
   display: grid;
-  grid-template-columns: 40px 1fr 100px 80px 140px 60px;
+  grid-template-columns: 1fr 100px 80px 140px 60px;
   gap: 8px;
   padding: 8px 12px;
   background: var(--bg-secondary);
@@ -889,7 +889,7 @@ body {
 
 .dashboard-task-grid .task-row {
   display: grid;
-  grid-template-columns: 40px 1fr 100px 80px 140px 60px;
+  grid-template-columns: 1fr 100px 80px 140px 60px;
   gap: 8px;
   padding: 10px 12px;
   border-radius: 8px;
@@ -904,30 +904,6 @@ body {
 .dashboard-task-grid .task-cell {
   font-size: 13px;
   color: var(--text-primary);
-}
-
-.dashboard-task-grid .checkbox-cell {
-  display: flex;
-  justify-content: center;
-}
-
-.dashboard-task-grid .task-checkbox {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.dashboard-task-grid .task-checkbox.checked {
-  background: linear-gradient(135deg, #10b981, #059669);
-}
-
-.dashboard-task-grid .task-checkbox svg {
-  width: 12px;
-  height: 12px;
-  stroke: white;
 }
 
 .dashboard-task-grid .task-name {
