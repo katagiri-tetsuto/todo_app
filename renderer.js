@@ -4098,22 +4098,30 @@ let kanbanSearchQuery = "";
 let kanbanSectionFilter = "all";
 
 // カンバン用ソート状態
-let kanbanSortKey = "name"; // name, dueDate, priority, progress
+let kanbanSortKey = null; // null, name, dueDate, priority, progress
 let kanbanSortAsc = true; // true: 昇順, false: 降順
 
 // カンバンソート処理
 function sortKanban(sortKey) {
-  // 同じキーをクリックした場合は昇順/降順を切り替え
+  // 同じキーをクリックした場合
   if (kanbanSortKey === sortKey) {
-    kanbanSortAsc = !kanbanSortAsc;
+    if (kanbanSortAsc) {
+      // 1回目→2回目: 昇順→降順
+      kanbanSortAsc = false;
+    } else {
+      // 2回目→3回目: 降順→ソート解除
+      kanbanSortKey = null;
+      kanbanSortAsc = true;
+    }
   } else {
+    // 別のキーをクリック: そのキーで昇順ソート
     kanbanSortKey = sortKey;
     kanbanSortAsc = true;
   }
 
   // ボタンのアクティブ状態を更新
   document.querySelectorAll(".kanban-sort-btn").forEach((btn) => {
-    if (btn.dataset.sort === sortKey) {
+    if (btn.dataset.sort === kanbanSortKey) {
       btn.classList.add("active");
     } else {
       btn.classList.remove("active");
@@ -4124,14 +4132,18 @@ function sortKanban(sortKey) {
   document.querySelectorAll(".sort-direction").forEach((el) => {
     el.innerHTML = "";
   });
-  const dirEl = document.getElementById(`sortDir${capitalizeFirst(sortKey)}`);
-  if (dirEl) {
-    if (kanbanSortAsc) {
-      // 昇順: ArrowUp
-      dirEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>`;
-    } else {
-      // 降順: ArrowDown
-      dirEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>`;
+  if (kanbanSortKey) {
+    const dirEl = document.getElementById(
+      `sortDir${capitalizeFirst(kanbanSortKey)}`
+    );
+    if (dirEl) {
+      if (kanbanSortAsc) {
+        // 昇順: ArrowUp
+        dirEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>`;
+      } else {
+        // 降順: ArrowDown
+        dirEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>`;
+      }
     }
   }
 
@@ -4140,6 +4152,11 @@ function sortKanban(sortKey) {
 
 // タスクをソートする関数
 function sortKanbanTasks(tasksToSort) {
+  // ソートが解除されている場合はそのまま返す
+  if (!kanbanSortKey) {
+    return [...tasksToSort];
+  }
+
   return [...tasksToSort].sort((a, b) => {
     let comparison = 0;
 
