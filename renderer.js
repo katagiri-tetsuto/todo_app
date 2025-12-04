@@ -4359,7 +4359,7 @@ function renderKanbanCard(task) {
   const sectionName = section ? section.name : "";
   const progress = getTaskProgress(task);
   const progressClass = getProgressClass(progress);
-  const progressLabel = getProgressLabel(progress);
+  const priority = PRIORITIES[task.priority];
 
   // 期限情報
   let dueHtml = "";
@@ -4388,9 +4388,43 @@ function renderKanbanCard(task) {
     dueHtml = `<span class="kanban-card-due ${dueClass}">${dueText}</span>`;
   }
 
+  // 優先度
+  const priorityHtml = priority
+    ? `<span class="kanban-card-priority ${priority.dot}"><span class="priority-dot ${priority.dot}"></span>${priority.label}</span>`
+    : "";
+
+  // リンクアイコン
+  const linkHtml = task.link
+    ? `<a href="${escapeHtml(
+        task.link
+      )}" target="_blank" class="kanban-card-link" onclick="event.stopPropagation()" title="${escapeHtml(
+        task.link
+      )}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+      </a>`
+    : "";
+
   return `
     <div class="kanban-card" draggable="true" data-task-id="${task.id}">
-      <div class="kanban-card-title">${escapeHtml(task.title)}</div>
+      <div class="kanban-card-header">
+        <div class="kanban-card-checkbox">
+          <input type="checkbox" ${
+            task.completed ? "checked" : ""
+          } onclick="event.stopPropagation()" onchange="toggleKanbanTask(${
+    task.id
+  })">
+        </div>
+        <div class="kanban-card-title ${
+          task.completed ? "completed" : ""
+        }">${escapeHtml(task.name)}</div>
+        ${linkHtml}
+      </div>
+      <div class="kanban-card-progress-bar">
+        <div class="kanban-card-progress-fill ${progressClass}" style="width: ${progress}%"></div>
+      </div>
       <div class="kanban-card-meta">
         ${
           sectionName
@@ -4399,11 +4433,25 @@ function renderKanbanCard(task) {
               )}</span>`
             : ""
         }
-        <span class="kanban-card-progress ${progressClass}">${progressLabel}</span>
+        ${priorityHtml}
         ${dueHtml}
       </div>
     </div>
   `;
+}
+
+// カンバンからタスクの完了状態を切り替え
+function toggleKanbanTask(taskId) {
+  const task = tasks.find((t) => t.id === taskId);
+  if (task) {
+    task.completed = !task.completed;
+    if (task.completed) {
+      task.progress = 100;
+    }
+    saveTasks();
+    renderKanban();
+    renderSections();
+  }
 }
 
 // 進捗のクラスを取得
