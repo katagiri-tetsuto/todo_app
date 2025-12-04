@@ -4441,6 +4441,10 @@ function renderKanbanCard(task) {
           <input type="range" class="kanban-progress-slider" min="0" max="100" value="${progress}" 
             style="background: linear-gradient(to right, var(--accent-purple) ${progress}%, var(--bg-tertiary) ${progress}%)"
             onclick="event.stopPropagation()" 
+            onmousedown="disableCardDrag(this, event)"
+            onmouseup="enableCardDrag(this)"
+            ontouchstart="disableCardDrag(this, event)"
+            ontouchend="enableCardDrag(this)"
             oninput="updateKanbanProgress(${task.id}, this.value, this)"
             onchange="saveKanbanProgress(${task.id}, this.value)">
         </div>
@@ -4477,6 +4481,23 @@ function updateKanbanProgress(taskId, value, slider) {
   const progressText = card.querySelector(".kanban-card-progress-text");
   if (progressText) {
     progressText.textContent = `${progress}%`;
+  }
+}
+
+// スライダー操作中はカードのドラッグを無効化
+function disableCardDrag(slider, event) {
+  event.stopPropagation();
+  const card = slider.closest(".kanban-card");
+  if (card) {
+    card.setAttribute("draggable", "false");
+  }
+}
+
+// スライダー操作終了後にカードのドラッグを有効化
+function enableCardDrag(slider) {
+  const card = slider.closest(".kanban-card");
+  if (card) {
+    card.setAttribute("draggable", "true");
   }
 }
 
