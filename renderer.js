@@ -370,17 +370,10 @@ function addNewTaskAndEdit(sectionId) {
   }, 50);
 }
 
-// チェックボックスのクリックハンドラー（完了済みまたはアニメーション中はクリックを無効化）
+// チェックボックスのクリックハンドラー（アニメーション中はクリックを無効化）
 function handleCheckboxClick(event, id) {
   // アニメーション中はクリックを無効化
   if (isCompletingAnimation) {
-    event.preventDefault();
-    return false;
-  }
-
-  const task = tasks.find((t) => t.id === id);
-  // 既に完了しているタスクはクリックを無効化
-  if (task && task.completed) {
     event.preventDefault();
     return false;
   }
@@ -398,11 +391,6 @@ function toggleTask(id) {
   const task = tasks.find((t) => t.id === id);
   if (task) {
     const newCompletedState = !task.completed;
-
-    // 既に完了しているタスクの完了解除は許可しない（元に戻すボタンを使う）
-    if (task.completed && !newCompletedState) {
-      return;
-    }
 
     // 繰り返しタスクが完了した場合
     if (
