@@ -3895,49 +3895,61 @@ body {
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 11px;
-}
-
-.kanban-card-priority .priority-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
   flex-shrink: 0;
 }
 
+.kanban-card-priority .priority-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
 .kanban-card-priority.urgent {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: rgba(213, 0, 249, 0.15);
+  color: var(--priority-urgent);
 }
 
 .kanban-card-priority.urgent .priority-dot {
-  background: #ef4444;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  color: var(--priority-urgent);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.kanban-card-priority.urgent .priority-dot::before {
+  content: "!";
 }
 
 .kanban-card-priority.high {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  background: rgba(244, 67, 54, 0.15);
+  color: var(--priority-high);
 }
 
 .kanban-card-priority.high .priority-dot {
-  background: #f59e0b;
+  background: var(--priority-high);
 }
 
 .kanban-card-priority.medium {
-  background: rgba(59, 130, 246, 0.15);
-  color: #3b82f6;
+  background: rgba(255, 152, 0, 0.15);
+  color: var(--priority-medium);
 }
 
 .kanban-card-priority.medium .priority-dot {
-  background: #3b82f6;
+  background: var(--priority-medium);
 }
 
 .kanban-card-priority.low {
-  background: rgba(107, 114, 128, 0.15);
-  color: #6b7280;
+  background: rgba(128, 128, 128, 0.15);
+  color: var(--priority-low);
 }
 
 .kanban-card-priority.low .priority-dot {
-  background: #6b7280;
+  background: var(--priority-low);
 }
 
 .kanban-card-due {
