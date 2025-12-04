@@ -2232,15 +2232,33 @@ function escapeHtml(text) {
 function updateProgress(id, value) {
   const task = tasks.find((t) => t.id === id);
   if (task) {
-    task.progress = parseInt(value);
+    const prevCompleted = task.completed;
+    const newProgress = parseInt(value);
+    const newCompleted = newProgress === 100;
+
+    // 完了状態になる場合、元に戻すための状態を保存
+    if (!prevCompleted && newCompleted) {
+      saveUndoState(task, "complete");
+    }
+
+    task.progress = newProgress;
     // 100%の場合は完了状態にする
-    task.completed = task.progress === 100;
+    task.completed = newCompleted;
 
     // 親タスクの完了状態も更新
     updateParentCompletedState(task.parentId);
 
     saveTasks();
-    renderSections();
+
+    // 完了時にアニメーションを実行してからレンダリング
+    if (!prevCompleted && newCompleted) {
+      playTaskCompleteAnimation(id, () => {
+        renderSections();
+        showUndoToast(task.name);
+      });
+    } else {
+      renderSections();
+    }
   }
 }
 
