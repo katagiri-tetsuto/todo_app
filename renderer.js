@@ -65,6 +65,9 @@ let undoTimeout = null;
 // アニメーション実行中フラグ
 let isCompletingAnimation = false;
 
+// 現在のビュー
+let currentView = "list";
+
 // 初期化
 function init() {
   loadSections();
@@ -78,6 +81,43 @@ function init() {
   setupTaskDragAndDrop();
   setupBucketNameEdit();
   renderHeaderIcon();
+  updateDashboard();
+}
+
+// ビュー切り替え
+function switchView(view) {
+  currentView = view;
+
+  // タブのアクティブ状態を更新
+  document.querySelectorAll(".view-tab").forEach((tab) => {
+    if (tab.dataset.view === view) {
+      tab.classList.add("active");
+    } else {
+      tab.classList.remove("active");
+    }
+  });
+
+  // コンテナの表示を切り替え
+  const sectionsContainer = document.getElementById("sectionsContainer");
+  const dashboardContainer = document.getElementById("dashboardContainer");
+  const filterBar = document.querySelector(".filter-bar");
+
+  if (view === "dashboard") {
+    if (sectionsContainer) sectionsContainer.style.display = "none";
+    if (dashboardContainer) dashboardContainer.classList.add("active");
+    if (filterBar) filterBar.style.display = "none";
+    updateDashboard();
+  } else if (view === "list") {
+    if (sectionsContainer) sectionsContainer.style.display = "block";
+    if (dashboardContainer) dashboardContainer.classList.remove("active");
+    if (filterBar) filterBar.style.display = "flex";
+  } else if (view === "board") {
+    // ボードビューは未実装
+    if (sectionsContainer) sectionsContainer.style.display = "none";
+    if (dashboardContainer) dashboardContainer.classList.remove("active");
+    if (filterBar) filterBar.style.display = "none";
+    alert("ボードビューは現在開発中です");
+  }
 }
 
 // ヘッダーアイコンを描画（Lucide Icons - House）
@@ -1856,6 +1896,9 @@ function renderSections() {
     const percentage = slider.value;
     slider.style.background = `linear-gradient(to right, var(--accent-purple) ${percentage}%, var(--bg-tertiary) ${percentage}%)`;
   });
+
+  // ダッシュボードを更新
+  updateDashboard();
 }
 
 // タスクグリッドをレンダリング（セクションごと）
@@ -3440,6 +3483,77 @@ function deleteCompletedTasks() {
 
   // ストレージ使用量を更新
   updateStorageUsage();
+}
+
+// ダッシュボードのスコアパネルを更新
+function updateDashboard() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  let notStartedCount = 0;
+  let inProgressCount = 0;
+  let completedCount = 0;
+  let overdueCount = 0;
+
+  // すべてのタスク（親と子）をカウント
+  const countTask = (task) => {
+    const progress = getTaskProgress(task);
+
+    if (progress === 100 || task.completed) {
+      completedCount++;
+    } else if (progress > 0) {
+      inProgressCount++;
+      // 着手中でも期限超過ならカウント
+      if (task.dueDate) {
+        const dueDate = parseDate(task.dueDate);
+        if (dueDate && dueDate < today) {
+          overdueCount++;
+        }
+      }
+    } else {
+      notStartedCount++;
+      // 未着手でも期限超過ならカウント
+      if (task.dueDate) {
+        const dueDate = parseDate(task.dueDate);
+        if (dueDate && dueDate < today) {
+          overdueCount++;
+        }
+      }
+    }
+
+    // 子タスクもカウント
+    if (task.children && task.children.length > 0) {
+      task.children.forEach(countTask);
+    }
+  };
+
+  tasks.forEach(countTask);
+
+  // DOMを更新
+  const notStartedEl = document.getElementById("notStartedCount");
+  const inProgressEl = document.getElementById("inProgressCount");
+  const completedEl = document.getElementById("completedCount");
+  const overdueEl = document.getElementById("overdueCount");
+
+  if (notStartedEl) notStartedEl.textContent = notStartedCount;
+  if (inProgressEl) inProgressEl.textContent = inProgressCount;
+  if (completedEl) completedEl.textContent = completedCount;
+  if (overdueEl) overdueEl.textContent = overdueCount;
+}
+
+// 日付文字列をDateオブジェクトに変換
+function parseDate(dateStr) {
+  if (!dateStr) return null;
+  // YYYY/MM/DD 形式
+  const parts = dateStr.split("/");
+  if (parts.length === 3) {
+    return new Date(
+      parseInt(parts[0]),
+      parseInt(parts[1]) - 1,
+      parseInt(parts[2])
+    );
+  }
+  return null;
 }
 
 // アプリを初期化

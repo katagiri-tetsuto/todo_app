@@ -178,9 +178,27 @@
 
         <!-- ビュータブ -->
         <div class="view-tabs">
-          <button class="view-tab active" data-view="list">リスト</button>
-          <button class="view-tab" data-view="board">ボード</button>
-          <button class="view-tab" data-view="dashboard">ダッシュボード</button>
+          <button
+            class="view-tab active"
+            data-view="list"
+            onclick="switchView('list')"
+          >
+            リスト
+          </button>
+          <button
+            class="view-tab"
+            data-view="board"
+            onclick="switchView('board')"
+          >
+            ボード
+          </button>
+          <button
+            class="view-tab"
+            data-view="dashboard"
+            onclick="switchView('dashboard')"
+          >
+            ダッシュボード
+          </button>
         </div>
 
         <!-- フィルターバー -->
@@ -649,6 +667,107 @@
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ダッシュボード -->
+        <div class="dashboard-container" id="dashboardContainer">
+          <div class="dashboard-score-panels">
+            <div class="score-panel not-started">
+              <div class="score-panel-icon">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+              <div class="score-panel-content">
+                <div class="score-panel-value" id="notStartedCount">0</div>
+                <div class="score-panel-label">未着手のタスク</div>
+              </div>
+            </div>
+            <div class="score-panel in-progress">
+              <div class="score-panel-icon">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 2v4" />
+                  <path d="m16.2 7.8 2.9-2.9" />
+                  <path d="M18 12h4" />
+                  <path d="m16.2 16.2 2.9 2.9" />
+                  <path d="M12 18v4" />
+                  <path d="m4.9 19.1 2.9-2.9" />
+                  <path d="M2 12h4" />
+                  <path d="m4.9 4.9 2.9 2.9" />
+                </svg>
+              </div>
+              <div class="score-panel-content">
+                <div class="score-panel-value" id="inProgressCount">0</div>
+                <div class="score-panel-label">着手中のタスク</div>
+              </div>
+            </div>
+            <div class="score-panel completed">
+              <div class="score-panel-icon">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </div>
+              <div class="score-panel-content">
+                <div class="score-panel-value" id="completedCount">0</div>
+                <div class="score-panel-label">完了タスク</div>
+              </div>
+            </div>
+            <div class="score-panel overdue">
+              <div class="score-panel-icon">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+              <div class="score-panel-content">
+                <div class="score-panel-value" id="overdueCount">0</div>
+                <div class="score-panel-label">期限超過のタスク</div>
               </div>
             </div>
           </div>

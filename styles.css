@@ -581,6 +581,87 @@ body {
   border-style: dashed;
 }
 
+/* ダッシュボード */
+.dashboard-container {
+  display: none;
+  padding: 16px 24px;
+}
+
+.dashboard-container.active {
+  display: block;
+}
+
+.dashboard-score-panels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.score-panel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.score-panel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.score-panel-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.score-panel.not-started .score-panel-icon {
+  background: rgba(156, 163, 175, 0.2);
+  color: #9ca3af;
+}
+
+.score-panel.in-progress .score-panel-icon {
+  background: rgba(59, 130, 246, 0.2);
+  color: #3b82f6;
+}
+
+.score-panel.completed .score-panel-icon {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.score-panel.overdue .score-panel-icon {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.score-panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.score-panel-value {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.score-panel-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
 /* セクションコンテナ */
 .sections-container {
   flex: 1;
