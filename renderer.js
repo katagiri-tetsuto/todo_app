@@ -1549,20 +1549,18 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
     if (sortState.column === column) {
       return sortState.direction === "asc" ? "▲" : "▼";
     }
-    return "▼";
+    return ""; // ソートされていない場合は空
   };
 
   // ソート可能なヘッダーを生成
   const getSortableHeader = (column, label) => {
     const isActive = sortState.column === column;
+    const icon = getSortIcon(column);
     return `<div class="col-${
       column === "name" ? "name" : column === "dueDate" ? "due" : column
-    }" 
-      onclick="handleSort('${column}')" 
-      style="cursor: pointer;">
-      ${label} <span class="sort-icon ${
-      isActive ? "active" : ""
-    }">${getSortIcon(column)}</span>
+    } sortable-header" 
+      onclick="handleSort('${column}')">
+      ${label}${icon ? ` <span class="sort-icon active">${icon}</span>` : ""}
     </div>`;
   };
 
@@ -1791,8 +1789,15 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
 // ソート処理
 function handleSort(column) {
   if (sortState.column === column) {
-    // 同じ列をクリックした場合は方向を切り替え
-    sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+    // 同じ列をクリックした場合
+    if (sortState.direction === "asc") {
+      // 昇順 → 降順
+      sortState.direction = "desc";
+    } else {
+      // 降順 → 解除
+      sortState.column = null;
+      sortState.direction = "asc";
+    }
   } else {
     // 別の列をクリックした場合
     sortState.column = column;
