@@ -401,6 +401,19 @@ function toggleTask(id) {
     ) {
       const nextDate = getNextRecurrenceDate(task.dueDate, task.recurrence);
       if (nextDate) {
+        // 繰り返しタスク用の元に戻す状態を保存
+        saveUndoState(task, "recurrence-complete");
+
+        // 完了履歴に記録
+        const completedDate = new Date().toISOString();
+        if (!task.completionHistory) {
+          task.completionHistory = [];
+        }
+        task.completionHistory.push({
+          completedAt: completedDate,
+          dueDate: task.dueDate,
+        });
+
         // 完了状態にせず、次の日付に更新
         task.dueDate = nextDate;
         task.progress = 0;
@@ -409,26 +422,56 @@ function toggleTask(id) {
           tasks
             .filter((t) => t.parentId === parentId)
             .forEach((child) => {
-              child.completed = false;
-              child.progress = 0;
+              // 子タスクにも繰り返しがあれば履歴に記録
               if (
                 child.recurrence &&
                 (typeof child.recurrence === "object" ||
                   child.recurrence !== "none") &&
                 child.dueDate
               ) {
+                if (!child.completionHistory) {
+                  child.completionHistory = [];
+                }
+                child.completionHistory.push({
+                  completedAt: completedDate,
+                  dueDate: child.dueDate,
+                });
                 child.dueDate = getNextRecurrenceDate(
                   child.dueDate,
                   child.recurrence
                 );
               }
+              child.completed = false;
+              child.progress = 0;
               resetDescendants(child.id);
             });
         }
         resetDescendants(id);
 
         saveTasks();
-        renderSections();
+
+        // 繰り返し完了時もアニメーションとUndoボタンを表示
+        const taskRow = document.querySelector(`.task-row[data-id="${id}"]`);
+        if (taskRow) {
+          const checkbox = taskRow.querySelector(".task-checkbox input");
+          if (checkbox) {
+            const ripple = document.createElement("div");
+            ripple.className = "complete-ripple";
+            checkbox.parentElement.appendChild(ripple);
+            taskRow.classList.add("completing");
+
+            setTimeout(() => {
+              renderSections();
+              showUndoToast(task.name);
+            }, 800);
+          } else {
+            renderSections();
+            showUndoToast(task.name);
+          }
+        } else {
+          renderSections();
+          showUndoToast(task.name);
+        }
         return;
       }
     }
@@ -594,6 +637,10 @@ function saveUndoState(task, action) {
     completed: task.completed,
     progress: task.progress,
     completedAt: task.completedAt,
+    completionHistory: task.completionHistory
+      ? [...task.completionHistory]
+      : [],
+    dueDate: task.dueDate,
     name: task.name,
   };
 
@@ -608,6 +655,10 @@ function saveUndoState(task, action) {
           completed: child.completed,
           progress: child.progress,
           completedAt: child.completedAt,
+          completionHistory: child.completionHistory
+            ? [...child.completionHistory]
+            : [],
+          dueDate: child.dueDate,
         });
         collectChildStates(child.id);
       });
@@ -709,6 +760,12 @@ function undoComplete() {
     task.progress = undoState.task.progress;
     task.completedAt = undoState.task.completedAt;
 
+    // 繰り返しタスクの場合は完了履歴と期限日も復元
+    if (undoState.action === "recurrence-complete") {
+      task.completionHistory = undoState.task.completionHistory;
+      task.dueDate = undoState.task.dueDate;
+    }
+
     // 子タスクの状態も復元
     undoState.children.forEach((childState) => {
       const child = tasks.find((t) => t.id === childState.id);
@@ -716,6 +773,11 @@ function undoComplete() {
         child.completed = childState.completed;
         child.progress = childState.progress;
         child.completedAt = childState.completedAt;
+        // 繰り返しタスクの場合は完了履歴と期限日も復元
+        if (undoState.action === "recurrence-complete") {
+          child.completionHistory = childState.completionHistory;
+          child.dueDate = childState.dueDate;
+        }
       }
     });
 
