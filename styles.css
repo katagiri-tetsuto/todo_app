@@ -945,6 +945,12 @@ body {
   align-items: center;
 }
 
+/* 未完了タスク用グリッド（進捗バー付き） */
+.dashboard-task-grid.incomplete-grid .task-header,
+.dashboard-task-grid.incomplete-grid .task-row {
+  grid-template-columns: 1fr 100px 80px 120px 60px;
+}
+
 .dashboard-task-grid .task-row:hover {
   background-color: var(--hover-color);
 }
@@ -971,6 +977,35 @@ body {
 .dashboard-task-grid .link-cell {
   display: flex;
   justify-content: center;
+}
+
+/* ダッシュボード進捗バー */
+.dashboard-task-grid .progress-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-progress-bar {
+  flex: 1;
+  height: 6px;
+  background-color: var(--border-color);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.dashboard-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #a78bfa, #8b5cf6);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.dashboard-progress-value {
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 35px;
+  text-align: right;
 }
 
 .dashboard-task-grid .task-link-icon {

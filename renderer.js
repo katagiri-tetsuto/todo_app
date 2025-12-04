@@ -4410,6 +4410,11 @@ function sortDashboardIncompleteTasks(taskList) {
         const prioB = priorityOrder[taskB?.priority] ?? 4;
         return (prioA - prioB) * dir;
 
+      case "progress":
+        const progA = taskA ? getTaskProgress(taskA) : 0;
+        const progB = taskB ? getTaskProgress(taskB) : 0;
+        return (progA - progB) * dir;
+
       default:
         return 0;
     }
@@ -4456,13 +4461,14 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
         <div class="dashboard-section-content">
     `;
 
-    // ヘッダー行（ソート可能、完了日なし）
+    // ヘッダー行（ソート可能、進捗あり）
     html += `
-      <div class="task-grid dashboard-grid">
+      <div class="task-grid dashboard-grid incomplete-grid">
         <div class="task-header">
           ${getDashboardSortableHeader("name", "タスク名", "name-cell")}
           ${getDashboardSortableHeader("dueDate", "期限", "duedate-cell")}
           ${getDashboardSortableHeader("priority", "優先度", "priority-cell")}
+          ${getDashboardSortableHeader("progress", "進捗", "progress-cell")}
           <div class="task-header-cell link-cell">リンク</div>
         </div>
     `;
@@ -4473,6 +4479,7 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
       if (!task) return;
 
       const priority = PRIORITIES[task.priority];
+      const progressValue = getTaskProgress(task);
 
       // リンクの表示
       const linkHtml = task.link
@@ -4504,6 +4511,12 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
                 ? `<span class="priority-dot ${priority.dot}"></span><span>${priority.label}</span>`
                 : `<span>-</span>`
             }
+          </div>
+          <div class="task-cell progress-cell">
+            <div class="dashboard-progress-bar">
+              <div class="dashboard-progress-fill" style="width: ${progressValue}%"></div>
+            </div>
+            <span class="dashboard-progress-value">${progressValue}%</span>
           </div>
           <div class="task-cell link-cell">${linkHtml}</div>
         </div>
