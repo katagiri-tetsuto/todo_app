@@ -493,22 +493,55 @@ function showUndoToast(taskName) {
     existingToast.remove();
   }
 
+  // 既存のアニメーションフレームをキャンセル
+  if (window.undoAnimationFrame) {
+    cancelAnimationFrame(window.undoAnimationFrame);
+  }
+
+  const UNDO_DURATION = 5000; // 5秒
+
   const toast = document.createElement("div");
   toast.className = "undo-toast";
   toast.title = `「${taskName}」の完了を取り消す`;
   toast.innerHTML = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    <svg class="undo-progress-ring" width="64" height="64" viewBox="0 0 64 64">
+      <circle class="undo-progress-bg" cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+      <circle class="undo-progress-bar" cx="32" cy="32" r="28" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"
+        stroke-dasharray="175.93" stroke-dashoffset="0" transform="rotate(-90 32 32)"/>
+    </svg>
+    <div class="undo-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    </div>
   `;
   toast.addEventListener("click", undoComplete);
   document.body.appendChild(toast);
 
+  // プログレスリングのアニメーション
+  const progressBar = toast.querySelector(".undo-progress-bar");
+  const circumference = 2 * Math.PI * 28; // 175.93
+  const startTime = performance.now();
+
+  function animateProgress() {
+    const elapsed = performance.now() - startTime;
+    const progress = Math.min(elapsed / UNDO_DURATION, 1);
+    const offset = circumference * progress;
+    progressBar.style.strokeDashoffset = offset;
+
+    if (progress < 1) {
+      window.undoAnimationFrame = requestAnimationFrame(animateProgress);
+    }
+  }
+
   // アニメーションのために少し遅延
-  setTimeout(() => toast.classList.add("show"), 10);
+  setTimeout(() => {
+    toast.classList.add("show");
+    animateProgress();
+  }, 10);
 
   // 5秒後に自動で非表示
   undoTimeout = setTimeout(() => {
     hideUndoToast();
-  }, 5000);
+  }, UNDO_DURATION);
 }
 
 // トーストを非表示
@@ -522,6 +555,10 @@ function hideUndoToast() {
   if (undoTimeout) {
     clearTimeout(undoTimeout);
     undoTimeout = null;
+  }
+  if (window.undoAnimationFrame) {
+    cancelAnimationFrame(window.undoAnimationFrame);
+    window.undoAnimationFrame = null;
   }
 }
 
