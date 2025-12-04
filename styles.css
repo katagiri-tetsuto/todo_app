@@ -1648,7 +1648,6 @@ body {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   z-index: 10000;
   width: 220px;
-  overflow: hidden;
   font-size: 11px;
 }
 
@@ -1780,6 +1779,7 @@ body {
 .calendar-recurrence {
   padding: 8px 10px;
   border-top: 1px solid var(--border-color);
+  overflow: visible;
 }
 
 .recurrence-row {
@@ -1845,7 +1845,7 @@ body {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 4px;
-  max-height: 220px;
+  max-height: 140px;
   overflow-y: auto;
   z-index: 1001;
   min-width: 100%;
