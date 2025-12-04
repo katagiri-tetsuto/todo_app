@@ -3834,16 +3834,7 @@ function renderDashboardTaskGrid(taskList) {
       ? formatDateTime(new Date(taskInfo.completedAt))
       : "-";
 
-    const priorityLabels = {
-      urgent: "緊急",
-      high: "高",
-      medium: "中",
-      low: "低",
-    };
-    const priorityLabel = task.priority
-      ? priorityLabels[task.priority] || "-"
-      : "-";
-    const priorityClass = task.priority ? `priority-${task.priority}` : "";
+    const priority = PRIORITIES[task.priority];
 
     // リンクの表示
     const linkHtml = task.link
@@ -3876,7 +3867,11 @@ function renderDashboardTaskGrid(taskList) {
         </div>
         <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
         <div class="task-cell priority-cell">
-          <span class="priority-badge ${priorityClass}">${priorityLabel}</span>
+          ${
+            task.priority && priority
+              ? `<span class="priority-dot ${priority.dot}"></span><span>${priority.label}</span>`
+              : `<span>-</span>`
+          }
         </div>
         <div class="task-cell completed-cell">${completedDate}</div>
         <div class="task-cell link-cell">${linkHtml}</div>
@@ -3953,16 +3948,7 @@ function renderDashboardTaskGridBySection(tasksBySection) {
         ? formatDateTime(new Date(taskInfo.completedAt))
         : "-";
 
-      const priorityLabels = {
-        urgent: "緊急",
-        high: "高",
-        medium: "中",
-        low: "低",
-      };
-      const priorityLabel = task.priority
-        ? priorityLabels[task.priority] || "-"
-        : "-";
-      const priorityClass = task.priority ? `priority-${task.priority}` : "";
+      const priority = PRIORITIES[task.priority];
 
       // リンクの表示
       const linkHtml = task.link
@@ -3995,7 +3981,11 @@ function renderDashboardTaskGridBySection(tasksBySection) {
           </div>
           <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
           <div class="task-cell priority-cell">
-            <span class="priority-badge ${priorityClass}">${priorityLabel}</span>
+            ${
+              task.priority && priority
+                ? `<span class="priority-dot ${priority.dot}"></span><span>${priority.label}</span>`
+                : `<span>-</span>`
+            }
           </div>
           <div class="task-cell completed-cell">${completedDate}</div>
           <div class="task-cell link-cell">${linkHtml}</div>
