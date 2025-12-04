@@ -812,13 +812,15 @@ body {
 }
 
 .sort-icon {
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
   margin-left: 4px;
   color: var(--accent-color);
+  vertical-align: middle;
 }
 
-.sort-icon.active {
-  opacity: 1;
+.sort-icon svg {
+  display: block;
 }
 
 /* タスクリスト */
