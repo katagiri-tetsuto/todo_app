@@ -3627,6 +3627,61 @@ body {
   display: none;
 }
 
+/* カンバンソートボタン */
+.kanban-sort-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.kanban-sort-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-right: 4px;
+}
+
+.kanban-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kanban-sort-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.kanban-sort-btn.active {
+  background: rgba(139, 92, 246, 0.15);
+  color: var(--accent-purple);
+  border-color: var(--accent-purple);
+}
+
+.kanban-sort-btn svg {
+  flex-shrink: 0;
+}
+
+.sort-direction {
+  font-size: 10px;
+  margin-left: 2px;
+  opacity: 0.7;
+}
+
+.kanban-sort-btn.active .sort-direction {
+  opacity: 1;
+}
+
 .kanban-board {
   display: flex;
   gap: 16px;

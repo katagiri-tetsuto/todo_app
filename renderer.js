@@ -4097,6 +4097,78 @@ const KANBAN_COLUMNS = {
 let kanbanSearchQuery = "";
 let kanbanSectionFilter = "all";
 
+// カンバン用ソート状態
+let kanbanSortKey = "name"; // name, dueDate, priority, progress
+let kanbanSortAsc = true; // true: 昇順, false: 降順
+
+// カンバンソート処理
+function sortKanban(sortKey) {
+  // 同じキーをクリックした場合は昇順/降順を切り替え
+  if (kanbanSortKey === sortKey) {
+    kanbanSortAsc = !kanbanSortAsc;
+  } else {
+    kanbanSortKey = sortKey;
+    kanbanSortAsc = true;
+  }
+
+  // ボタンのアクティブ状態を更新
+  document.querySelectorAll(".kanban-sort-btn").forEach((btn) => {
+    if (btn.dataset.sort === sortKey) {
+      btn.classList.add("active");
+    } else {
+      btn.classList.remove("active");
+    }
+  });
+
+  // ソート方向の矢印を更新
+  document.querySelectorAll(".sort-direction").forEach((el) => {
+    el.textContent = "";
+  });
+  const dirEl = document.getElementById(`sortDir${capitalizeFirst(sortKey)}`);
+  if (dirEl) {
+    dirEl.textContent = kanbanSortAsc ? "▲" : "▼";
+  }
+
+  renderKanban();
+}
+
+// タスクをソートする関数
+function sortKanbanTasks(tasksToSort) {
+  return [...tasksToSort].sort((a, b) => {
+    let comparison = 0;
+
+    switch (kanbanSortKey) {
+      case "name":
+        comparison = (a.title || "").localeCompare(b.title || "", "ja");
+        break;
+
+      case "dueDate":
+        const dateA = a.dueDate ? new Date(a.dueDate).getTime() : Infinity;
+        const dateB = b.dueDate ? new Date(b.dueDate).getTime() : Infinity;
+        comparison = dateA - dateB;
+        break;
+
+      case "priority":
+        const priorityOrder = { high: 0, medium: 1, low: 2, none: 3 };
+        const prioA = priorityOrder[a.priority] ?? 3;
+        const prioB = priorityOrder[b.priority] ?? 3;
+        comparison = prioA - prioB;
+        break;
+
+      case "progress":
+        const progressA = getTaskProgress(a);
+        const progressB = getTaskProgress(b);
+        comparison = progressA - progressB;
+        break;
+
+      default:
+        comparison = 0;
+    }
+
+    return kanbanSortAsc ? comparison : -comparison;
+  });
+}
+
 // カンバン用検索トグル
 function toggleKanbanSearch() {
   const searchBox = document.getElementById("kanbanSearchBox");
@@ -4214,6 +4286,11 @@ function renderKanban() {
     } else {
       columns.unassigned.push(task);
     }
+  });
+
+  // 各列のタスクをソート
+  Object.keys(columns).forEach((columnId) => {
+    columns[columnId] = sortKanbanTasks(columns[columnId]);
   });
 
   // 各列をレンダリング

@@ -762,6 +762,101 @@
               </button>
             </div>
           </div>
+          <div class="kanban-sort-buttons">
+            <span class="kanban-sort-label">ソート:</span>
+            <button
+              class="kanban-sort-btn active"
+              data-sort="name"
+              onclick="sortKanban('name')"
+              title="名前順"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 6h18M3 12h12M3 18h6" />
+              </svg>
+              名前
+              <span class="sort-direction" id="sortDirName">▲</span>
+            </button>
+            <button
+              class="kanban-sort-btn"
+              data-sort="dueDate"
+              onclick="sortKanban('dueDate')"
+              title="期限順"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M8 2v4M16 2v4" />
+                <rect width="18" height="18" x="3" y="4" rx="2" />
+                <path d="M3 10h18" />
+              </svg>
+              期限
+              <span class="sort-direction" id="sortDirDueDate"></span>
+            </button>
+            <button
+              class="kanban-sort-btn"
+              data-sort="priority"
+              onclick="sortKanban('priority')"
+              title="優先度順"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+                />
+              </svg>
+              優先度
+              <span class="sort-direction" id="sortDirPriority"></span>
+            </button>
+            <button
+              class="kanban-sort-btn"
+              data-sort="progress"
+              onclick="sortKanban('progress')"
+              title="進捗順"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+              進捗
+              <span class="sort-direction" id="sortDirProgress"></span>
+            </button>
+          </div>
         </div>
 
         <!-- ダッシュボード -->
