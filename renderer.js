@@ -3667,6 +3667,9 @@ function updateCompletedChart() {
   updateBar("bar3Months", threeMonthsCount);
   updateBar("barAll", allCount);
 
+  // カスタム期間のバーも更新
+  updateCustomBar(yAxisMax, step);
+
   // Y軸の目盛りを更新
   const yAxis = document.getElementById("chartYAxis");
   if (yAxis) {
@@ -3677,6 +3680,84 @@ function updateCompletedChart() {
       label.textContent = step * i;
       yAxis.appendChild(label);
     }
+  }
+}
+
+// カスタム期間のバーを更新
+function updateCustomBar(yAxisMax, step) {
+  const startDateInput = document.getElementById("customStartDate");
+  const endDateInput = document.getElementById("customEndDate");
+
+  if (!startDateInput || !endDateInput) return;
+
+  const startDate = startDateInput.value
+    ? new Date(startDateInput.value)
+    : null;
+  const endDate = endDateInput.value ? new Date(endDateInput.value) : null;
+
+  let customCount = 0;
+
+  if (startDate && endDate && startDate <= endDate) {
+    // 開始日の00:00:00と終了日の23:59:59を設定
+    const startDay = new Date(
+      startDate.getFullYear(),
+      startDate.getMonth(),
+      startDate.getDate()
+    );
+    const endDay = new Date(
+      endDate.getFullYear(),
+      endDate.getMonth(),
+      endDate.getDate(),
+      23,
+      59,
+      59,
+      999
+    );
+
+    // カスタム期間の完了タスクをカウント
+    const countCustomTask = (task) => {
+      const progress = getTaskProgress(task);
+      const isCompleted = progress === 100 || task.completed;
+
+      if (isCompleted && task.completedAt) {
+        const completedDate = new Date(task.completedAt);
+        if (completedDate >= startDay && completedDate <= endDay) {
+          customCount++;
+        }
+      }
+
+      // 子タスクもカウント
+      if (task.children && task.children.length > 0) {
+        task.children.forEach(countCustomTask);
+      }
+    };
+
+    tasks.forEach(countCustomTask);
+  }
+
+  // バーの高さを更新
+  const bar = document.getElementById("barCustom");
+  if (bar) {
+    // yAxisMaxが渡されていない場合は再計算
+    if (!yAxisMax) {
+      const bars = ["barToday", "barWeek", "barMonth", "bar3Months", "barAll"];
+      let maxValue = customCount;
+      bars.forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) {
+          maxValue = Math.max(
+            maxValue,
+            parseInt(b.getAttribute("data-value") || "0", 10)
+          );
+        }
+      });
+      step = Math.ceil(maxValue / 4) || 1;
+      yAxisMax = step * 4;
+    }
+
+    const heightPercent = yAxisMax > 0 ? (customCount / yAxisMax) * 100 : 0;
+    bar.style.height = `${Math.max(heightPercent, customCount > 0 ? 2 : 0)}%`;
+    bar.setAttribute("data-value", customCount);
   }
 }
 
@@ -3814,6 +3895,7 @@ function showCompletedTaskList(period) {
     month: "barMonth",
     "3months": "bar3Months",
     all: "barAll",
+    custom: "barCustom",
   };
 
   // すべてのバーからハイライトを削除
@@ -3836,6 +3918,30 @@ function showCompletedTaskList(period) {
   const oneMonthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
   const threeMonthsAgo = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000);
 
+  // カスタム期間用の日付を取得
+  let customStartDay = null;
+  let customEndDay = null;
+  if (period === "custom") {
+    const startDateInput = document.getElementById("customStartDate");
+    const endDateInput = document.getElementById("customEndDate");
+    if (startDateInput && startDateInput.value) {
+      const sd = new Date(startDateInput.value);
+      customStartDay = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate());
+    }
+    if (endDateInput && endDateInput.value) {
+      const ed = new Date(endDateInput.value);
+      customEndDay = new Date(
+        ed.getFullYear(),
+        ed.getMonth(),
+        ed.getDate(),
+        23,
+        59,
+        59,
+        999
+      );
+    }
+  }
+
   // タイトルを設定
   const titleEl = document.getElementById("completedTaskListTitle");
   if (titleEl) {
@@ -3854,6 +3960,13 @@ function showCompletedTaskList(period) {
 
       if (period === "all") {
         includeTask = true;
+      } else if (period === "custom") {
+        // カスタム期間
+        if (customStartDay && customEndDay && task.completedAt) {
+          const completedDate = new Date(task.completedAt);
+          includeTask =
+            completedDate >= customStartDay && completedDate <= customEndDay;
+        }
       } else if (task.completedAt) {
         const completedDate = new Date(task.completedAt);
         const completedDay = new Date(

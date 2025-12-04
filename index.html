@@ -799,11 +799,19 @@
               <div class="custom-date-range">
                 <label>
                   <span>開始:</span>
-                  <input type="date" id="customStartDate" onchange="updateCustomCompletedBar()" />
+                  <input
+                    type="date"
+                    id="customStartDate"
+                    onchange="updateCustomCompletedBar()"
+                  />
                 </label>
                 <label>
                   <span>終了:</span>
-                  <input type="date" id="customEndDate" onchange="updateCustomCompletedBar()" />
+                  <input
+                    type="date"
+                    id="customEndDate"
+                    onchange="updateCustomCompletedBar()"
+                  />
                 </label>
               </div>
             </div>
@@ -852,7 +860,11 @@
                     class="chart-bar-wrapper custom"
                     onclick="showCompletedTaskList('custom')"
                   >
-                    <div class="chart-bar custom" id="barCustom" data-value="0"></div>
+                    <div
+                      class="chart-bar custom"
+                      id="barCustom"
+                      data-value="0"
+                    ></div>
                     <span class="chart-bar-label">カスタム</span>
                   </div>
                 </div>
