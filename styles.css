@@ -567,6 +567,20 @@ body {
   border-style: solid;
 }
 
+.add-section-btn.disabled,
+.add-section-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: var(--text-tertiary);
+  color: var(--text-tertiary);
+}
+
+.add-section-btn.disabled:hover,
+.add-section-btn:disabled:hover {
+  background: transparent;
+  border-style: dashed;
+}
+
 /* セクションコンテナ */
 .sections-container {
   flex: 1;

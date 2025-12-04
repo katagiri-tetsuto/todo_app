@@ -190,6 +190,18 @@ function renderFilterTabs() {
 
   // スクロールボタンの状態を更新
   updateFilterScrollButtons();
+
+  // セクションフィルター選択時はセクション追加ボタンを無効化
+  const addSectionBtn = document.getElementById("addSectionBtn");
+  if (addSectionBtn) {
+    if (currentSectionFilter !== "all") {
+      addSectionBtn.disabled = true;
+      addSectionBtn.classList.add("disabled");
+    } else {
+      addSectionBtn.disabled = false;
+      addSectionBtn.classList.remove("disabled");
+    }
+  }
 }
 
 // セクションでフィルター
