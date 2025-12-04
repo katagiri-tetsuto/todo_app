@@ -3,6 +3,7 @@ const STORAGE_KEY = "tasks";
 const SECTIONS_STORAGE_KEY = "sections";
 const COLLAPSED_TASKS_KEY = "collapsedTasks";
 const COLLAPSED_SECTIONS_KEY = "collapsedSections";
+const BUCKET_NAME_KEY = "bucketName";
 
 // DOM要素
 const sectionsContainer = document.getElementById("sectionsContainer");
@@ -56,11 +57,63 @@ function init() {
   loadSections();
   loadTasks();
   loadCollapsedState();
+  loadBucketName();
   renderFilterTabs();
   renderSections();
   setupFilterPanelClickOutside();
   setupSectionDragAndDrop();
   setupTaskDragAndDrop();
+  setupBucketNameEdit();
+}
+
+// バケット名を読み込み
+function loadBucketName() {
+  const storedName = localStorage.getItem(BUCKET_NAME_KEY);
+  if (storedName) {
+    const h1 = document.querySelector(".header-title h1");
+    if (h1) {
+      h1.textContent = storedName;
+    }
+  }
+}
+
+// バケット名の編集機能をセットアップ
+function setupBucketNameEdit() {
+  const h1 = document.querySelector(".header-title h1");
+  if (!h1) return;
+
+  h1.addEventListener("click", () => {
+    // 既に編集中なら何もしない
+    if (h1.querySelector("input")) return;
+
+    const currentName = h1.textContent;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = currentName;
+    input.className = "bucket-name-input";
+
+    h1.textContent = "";
+    h1.appendChild(input);
+    input.focus();
+    input.select();
+
+    const saveAndClose = () => {
+      const newName = input.value.trim() || "マイタスク";
+      h1.textContent = newName;
+      localStorage.setItem(BUCKET_NAME_KEY, newName);
+    };
+
+    input.addEventListener("blur", saveAndClose);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        input.blur();
+      } else if (e.key === "Escape") {
+        h1.textContent = currentName;
+        input.removeEventListener("blur", saveAndClose);
+      }
+    });
+  });
 }
 
 // 折りたたみ状態をローカルストレージから読み込み
@@ -599,7 +652,8 @@ function getDueStatus(dueDate) {
   const diffDays = Math.floor((due - today) / (1000 * 60 * 60 * 24));
 
   if (diffDays < 0) return "overdue";
-  if (diffDays <= 7) return "soon";
+  if (diffDays === 0) return "today";
+  if (diffDays === 1) return "tomorrow";
   return "normal";
 }
 

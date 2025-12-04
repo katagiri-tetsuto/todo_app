@@ -21,7 +21,8 @@
   --priority-medium: #ff9800;
   --priority-low: #808080;
   --due-overdue: #d32f2f;
-  --due-soon: #f57c00;
+  --due-today: #f57c00;
+  --due-tomorrow: #fbc02d;
 }
 
 body {
@@ -66,6 +67,26 @@ body {
 .header-title h1 {
   font-size: 15px;
   font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background-color 0.15s;
+}
+
+.header-title h1:hover {
+  background-color: var(--bg-tertiary);
+}
+
+.bucket-name-input {
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  padding: 2px 6px;
+  width: 200px;
+  outline: none;
 }
 
 /* ビュータブ */
@@ -966,13 +987,18 @@ body {
   color: white;
 }
 
-.due-badge.soon {
-  background: var(--due-soon);
+.due-badge.today {
+  background: var(--due-today);
   color: white;
 }
 
+.due-badge.tomorrow {
+  background: var(--due-tomorrow);
+  color: #333;
+}
+
 .due-badge.normal {
-  background: var(--bg-tertiary);
+  background: transparent;
   color: var(--text-secondary);
 }
 
