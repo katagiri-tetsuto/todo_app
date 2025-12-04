@@ -3917,10 +3917,20 @@ function showCustomDatePicker(type, element) {
   const rect = element.getBoundingClientRect();
   picker.style.position = "fixed";
   picker.style.top = `${rect.bottom + 4}px`;
-  picker.style.left = `${rect.left}px`;
   picker.style.zIndex = "10000";
 
   document.body.appendChild(picker);
+
+  // カレンダーの幅を取得して右側にはみ出さないように調整
+  const pickerWidth = picker.offsetWidth || 280;
+  const windowWidth = window.innerWidth;
+  let left = rect.left;
+
+  // 右端に収まらない場合は左にずらす
+  if (left + pickerWidth > windowWidth - 10) {
+    left = windowWidth - pickerWidth - 10;
+  }
+  picker.style.left = `${Math.max(10, left)}px`;
 
   // 外側クリックで閉じる
   const closeHandler = (e) => {
