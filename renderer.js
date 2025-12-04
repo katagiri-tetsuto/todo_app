@@ -4409,25 +4409,27 @@ function renderKanbanCard(task) {
 
   return `
     <div class="kanban-card" draggable="true" data-task-id="${task.id}">
-      <div class="kanban-card-header">
-        <div class="kanban-card-checkbox">
-          <input type="checkbox" ${
-            task.completed ? "checked" : ""
-          } onclick="event.stopPropagation()" onchange="toggleKanbanTask(${
-    task.id
-  })">
+      <div class="kanban-card-body">
+        <div class="kanban-card-left">
+          <div class="kanban-card-header">
+            <div class="kanban-card-checkbox">
+              <input type="checkbox" ${
+                task.completed ? "checked" : ""
+              } onclick="event.stopPropagation()" onchange="toggleKanbanTask(${task.id})">
+            </div>
+            <div class="kanban-card-title ${
+              task.completed ? "completed" : ""
+            }">${escapeHtml(task.name)}</div>
+          </div>
+          <div class="kanban-card-progress-bar">
+            <div class="kanban-card-progress-fill ${progressClass}" style="width: ${progress}%"></div>
+          </div>
         </div>
-        <div class="kanban-card-title ${
-          task.completed ? "completed" : ""
-        }">${escapeHtml(task.name)}</div>
-        ${linkHtml}
-      </div>
-      <div class="kanban-card-progress-bar">
-        <div class="kanban-card-progress-fill ${progressClass}" style="width: ${progress}%"></div>
-      </div>
-      <div class="kanban-card-meta">
-        ${priorityHtml}
-        ${dueHtml}
+        <div class="kanban-card-right">
+          ${linkHtml}
+          ${dueHtml}
+          ${priorityHtml}
+        </div>
       </div>
     </div>
   `;

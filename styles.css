@@ -3767,6 +3767,24 @@ body {
   transform: rotate(3deg);
 }
 
+.kanban-card-body {
+  display: flex;
+  gap: 12px;
+}
+
+.kanban-card-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.kanban-card-right {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
 .kanban-card-header {
   display: flex;
   align-items: flex-start;
@@ -3821,7 +3839,6 @@ body {
   background: var(--bg-tertiary);
   border-radius: 2px;
   overflow: hidden;
-  margin-bottom: 8px;
 }
 
 .kanban-card-progress-fill {
