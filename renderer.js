@@ -2352,6 +2352,8 @@ function updateProgress(id, value) {
     task.progress = newProgress;
     // 100%の場合は完了状態にする
     task.completed = newCompleted;
+    // 更新日を記録
+    task.updatedAt = new Date().toISOString();
     // 完了日を記録（完了時）またはクリア（未完了時）
     if (!prevCompleted && newCompleted) {
       task.completedAt = new Date().toISOString();
