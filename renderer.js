@@ -1356,7 +1356,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
                       task.link
                     )}" target="_blank" class="link-icon" onclick="event.stopPropagation()" title="${escapeHtml(
                       task.link
-                    )}">🔗</a><span class="link-edit editable" data-field="link" data-id="${
+                    )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a><span class="link-edit editable" data-field="link" data-id="${
                       task.id
                     }">${escapeHtml(task.link)}</span>`
                   : `<span class="link-edit editable link-empty" data-field="link" data-id="${task.id}">+ リンク追加</span>`
