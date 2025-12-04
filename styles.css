@@ -3879,26 +3879,7 @@ body {
   height: 100%;
   border-radius: 2px;
   transition: width 0.3s ease;
-}
-
-.kanban-card-progress-fill.not-started {
-  background: #ef4444;
-}
-
-.kanban-card-progress-fill.bochibochi {
-  background: #f59e0b;
-}
-
-.kanban-card-progress-fill.sokosoko {
-  background: #3b82f6;
-}
-
-.kanban-card-progress-fill.hobobobo {
-  background: #22c55e;
-}
-
-.kanban-card-progress-fill.completed {
-  background: #10b981;
+  background: var(--accent-purple);
 }
 
 .kanban-card-meta {
