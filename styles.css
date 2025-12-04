@@ -795,8 +795,6 @@ body {
 }
 
 .chart-bar-label {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
   font-size: 12px;
   color: var(--text-secondary);
   white-space: nowrap;
@@ -804,6 +802,7 @@ body {
   top: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
+  text-align: center;
 }
 }
 
