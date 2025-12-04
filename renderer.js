@@ -819,13 +819,16 @@ function showCalendarPicker(cell, task) {
         renderCalendar();
       });
 
-    // 日付クリック
+    // 日付クリック - ワンクリックで保存して閉じる
     picker.querySelectorAll(".calendar-day").forEach((dayEl) => {
       dayEl.addEventListener("click", (e) => {
         e.stopPropagation();
         const dateStr = dayEl.dataset.date;
         selectedDate = new Date(dateStr);
-        renderCalendar();
+        const recurrenceSelect = picker.querySelector(
+          ".recurrence-unit-select"
+        );
+        saveAndClose(formatDate(selectedDate), recurrenceSelect.value);
       });
     });
 
@@ -837,7 +840,10 @@ function showCalendarPicker(cell, task) {
       clearSelectedBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         selectedDate = null;
-        renderCalendar();
+        const recurrenceSelect = picker.querySelector(
+          ".recurrence-unit-select"
+        );
+        saveAndClose("", recurrenceSelect.value);
       });
     }
 
