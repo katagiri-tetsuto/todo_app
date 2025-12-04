@@ -3761,6 +3761,182 @@ function updateCustomBar(yAxisMax, step) {
   }
 }
 
+// カスタム日付ピッカーを表示
+function showCustomDatePicker(type, element) {
+  // 既存のピッカーを削除
+  const existingPicker = document.querySelector(".custom-calendar-picker");
+  if (existingPicker) {
+    existingPicker.remove();
+  }
+
+  const inputId = type === "start" ? "customStartDate" : "customEndDate";
+  const displayId =
+    type === "start" ? "customStartDateDisplay" : "customEndDateDisplay";
+  const input = document.getElementById(inputId);
+  const display = document.getElementById(displayId);
+
+  const currentValue = input.value;
+  const currentDate = currentValue ? new Date(currentValue) : new Date();
+  let displayMonth = currentDate.getMonth();
+  let displayYear = currentDate.getFullYear();
+  let selectedDate = currentValue ? new Date(currentValue) : null;
+
+  const picker = document.createElement("div");
+  picker.className = "custom-calendar-picker calendar-picker";
+
+  function renderCalendar() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const firstDay = new Date(displayYear, displayMonth, 1);
+    const lastDay = new Date(displayYear, displayMonth + 1, 0);
+    const startDay = firstDay.getDay();
+    const daysInMonth = lastDay.getDate();
+    const prevMonthLastDay = new Date(displayYear, displayMonth, 0).getDate();
+
+    let calendarDays = "";
+
+    // 前月の日
+    for (let i = startDay - 1; i >= 0; i--) {
+      const day = prevMonthLastDay - i;
+      calendarDays += `<div class="calendar-day other-month">${day}</div>`;
+    }
+
+    // 当月の日
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateObj = new Date(displayYear, displayMonth, day);
+      const dateStr = `${displayYear}-${String(displayMonth + 1).padStart(
+        2,
+        "0"
+      )}-${String(day).padStart(2, "0")}`;
+      const isToday = dateObj.getTime() === today.getTime();
+      const isSelected =
+        selectedDate && dateObj.getTime() === selectedDate.getTime();
+      let classes = "calendar-day";
+      if (isToday) classes += " today";
+      if (isSelected) classes += " selected";
+      calendarDays += `<div class="${classes}" data-date="${dateStr}">${day}</div>`;
+    }
+
+    // 次月の日
+    const totalCells = startDay + daysInMonth;
+    const remainingCells = totalCells > 35 ? 42 - totalCells : 35 - totalCells;
+    for (let day = 1; day <= remainingCells; day++) {
+      calendarDays += `<div class="calendar-day other-month">${day}</div>`;
+    }
+
+    const labelText = type === "start" ? "開始日を選択" : "終了日を選択";
+
+    picker.innerHTML = `
+      <div class="calendar-header-top">
+        <span class="calendar-start-label">${labelText}</span>
+        <div class="calendar-selected-date">
+          ${
+            selectedDate
+              ? `<span class="selected-date-text">${formatDateDisplay(
+                  selectedDate
+                )}</span><button class="clear-date-btn">×</button>`
+              : ""
+          }
+        </div>
+      </div>
+      <div class="calendar-nav">
+        <button class="calendar-nav-btn prev">＜</button>
+        <span class="calendar-month-year">${displayYear}年 ${
+      displayMonth + 1
+    }月</span>
+        <button class="calendar-nav-btn next">＞</button>
+      </div>
+      <div class="calendar-weekdays">
+        <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+      </div>
+      <div class="calendar-days">
+        ${calendarDays}
+      </div>
+    `;
+
+    // イベントリスナーを設定
+    picker.querySelector(".prev").addEventListener("click", (e) => {
+      e.stopPropagation();
+      displayMonth--;
+      if (displayMonth < 0) {
+        displayMonth = 11;
+        displayYear--;
+      }
+      renderCalendar();
+    });
+
+    picker.querySelector(".next").addEventListener("click", (e) => {
+      e.stopPropagation();
+      displayMonth++;
+      if (displayMonth > 11) {
+        displayMonth = 0;
+        displayYear++;
+      }
+      renderCalendar();
+    });
+
+    const clearBtn = picker.querySelector(".clear-date-btn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        input.value = "";
+        display.textContent = "-";
+        picker.remove();
+        updateCustomCompletedBar();
+      });
+    }
+
+    picker
+      .querySelectorAll(".calendar-day:not(.other-month)")
+      .forEach((dayEl) => {
+        dayEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const dateStr = dayEl.dataset.date;
+          if (dateStr) {
+            input.value = dateStr;
+            const date = new Date(dateStr);
+            display.textContent = formatDateDisplay(date);
+            picker.remove();
+            updateCustomCompletedBar();
+          }
+        });
+      });
+  }
+
+  function formatDateDisplay(date) {
+    return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(
+      2,
+      "0"
+    )}/${String(date.getDate()).padStart(2, "0")}`;
+  }
+
+  renderCalendar();
+
+  // 位置を設定
+  const rect = element.getBoundingClientRect();
+  picker.style.position = "fixed";
+  picker.style.top = `${rect.bottom + 4}px`;
+  picker.style.left = `${rect.left}px`;
+  picker.style.zIndex = "10000";
+
+  document.body.appendChild(picker);
+
+  // 外側クリックで閉じる
+  const closeHandler = (e) => {
+    if (!picker.contains(e.target) && !element.contains(e.target)) {
+      picker.remove();
+      document.removeEventListener("click", closeHandler);
+    }
+  };
+  setTimeout(() => document.addEventListener("click", closeHandler), 0);
+}
+
+// カスタム期間の棒グラフを更新（日付選択時に呼ばれる）
+function updateCustomCompletedBar() {
+  updateCustomBar();
+}
+
 // 未完了タスクの棒グラフを更新
 function updateIncompleteChart() {
   const now = new Date();

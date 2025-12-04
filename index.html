@@ -799,22 +799,26 @@
               <div class="custom-date-range">
                 <span class="custom-date-label">カスタム</span>
                 <div class="custom-date-fields">
-                  <label>
-                    <span>開始:</span>
-                    <input
-                      type="date"
-                      id="customStartDate"
-                      onchange="updateCustomCompletedBar()"
-                    />
-                  </label>
-                  <label>
-                    <span>終了:</span>
-                    <input
-                      type="date"
-                      id="customEndDate"
-                      onchange="updateCustomCompletedBar()"
-                    />
-                  </label>
+                  <div
+                    class="custom-date-field"
+                    onclick="showCustomDatePicker('start', this)"
+                  >
+                    <span class="custom-date-field-label">開始:</span>
+                    <span class="custom-date-value" id="customStartDateDisplay"
+                      >-</span
+                    >
+                    <input type="hidden" id="customStartDate" />
+                  </div>
+                  <div
+                    class="custom-date-field"
+                    onclick="showCustomDatePicker('end', this)"
+                  >
+                    <span class="custom-date-field-label">終了:</span>
+                    <span class="custom-date-value" id="customEndDateDisplay"
+                      >-</span
+                    >
+                    <input type="hidden" id="customEndDate" />
+                  </div>
                 </div>
               </div>
             </div>

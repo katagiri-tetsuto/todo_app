@@ -742,6 +742,34 @@ body {
   gap: 4px;
 }
 
+.custom-date-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  transition: all 0.2s ease;
+}
+
+.custom-date-field:hover {
+  border-color: var(--accent-color);
+  background: var(--bg-hover);
+}
+
+.custom-date-field-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.custom-date-value {
+  font-size: 11px;
+  color: var(--text-primary);
+  min-width: 60px;
+}
+
 .custom-date-range label {
   font-size: 11px;
   color: var(--text-secondary);
