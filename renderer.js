@@ -367,7 +367,7 @@ function toggleTask(id) {
     if (
       newCompletedState &&
       task.recurrence &&
-      task.recurrence !== "none" &&
+      (typeof task.recurrence === "object" || task.recurrence !== "none") &&
       task.dueDate
     ) {
       const nextDate = getNextRecurrenceDate(task.dueDate, task.recurrence);
@@ -384,7 +384,8 @@ function toggleTask(id) {
               child.progress = 0;
               if (
                 child.recurrence &&
-                child.recurrence !== "none" &&
+                (typeof child.recurrence === "object" ||
+                  child.recurrence !== "none") &&
                 child.dueDate
               ) {
                 child.dueDate = getNextRecurrenceDate(
@@ -676,11 +677,22 @@ function formatDate(date) {
 
 // 繰り返しラベルを取得
 function getRecurrenceLabel(recurrence) {
+  if (typeof recurrence === "object") {
+    if (recurrence.type === "periodic") {
+      return `${recurrence.days}日後`;
+    } else if (recurrence.type === "custom") {
+      const weekdayLabels = ["日", "月", "火", "水", "木", "金", "土"];
+      const selectedDays = recurrence.weekdays
+        .map((d, i) => (d ? weekdayLabels[i] : null))
+        .filter(Boolean)
+        .join("");
+      return `${recurrence.interval}週毎 ${selectedDays}`;
+    }
+  }
   const labels = {
     none: "なし",
     daily: "毎日",
     weekly: "毎週",
-    biweekly: "隔週",
     monthly: "毎月",
     yearly: "毎年",
   };
@@ -694,15 +706,46 @@ function getNextRecurrenceDate(currentDate, recurrence) {
   const date = new Date(currentDate.replace(/\//g, "-"));
   date.setHours(0, 0, 0, 0);
 
+  // オブジェクト形式の繰り返し設定
+  if (typeof recurrence === "object") {
+    if (recurrence.type === "periodic") {
+      // 定期的：完了後X日
+      date.setDate(date.getDate() + (recurrence.days || 7));
+      return formatDate(date);
+    } else if (recurrence.type === "custom") {
+      // カスタム：指定した間隔と曜日
+      const interval = recurrence.interval || 1;
+      const weekdays = recurrence.weekdays || [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+      ];
+
+      // 次の該当曜日を探す
+      for (let i = 1; i <= interval * 7 + 7; i++) {
+        const nextDate = new Date(date);
+        nextDate.setDate(date.getDate() + i);
+        const dayOfWeek = nextDate.getDay();
+        if (weekdays[dayOfWeek]) {
+          return formatDate(nextDate);
+        }
+      }
+      // 該当曜日がなければ間隔分だけ進める
+      date.setDate(date.getDate() + interval * 7);
+      return formatDate(date);
+    }
+  }
+
   switch (recurrence) {
     case "daily":
       date.setDate(date.getDate() + 1);
       break;
     case "weekly":
       date.setDate(date.getDate() + 7);
-      break;
-    case "biweekly":
-      date.setDate(date.getDate() + 14);
       break;
     case "monthly":
       date.setMonth(date.getMonth() + 1);
@@ -797,6 +840,32 @@ function showCalendarPicker(cell, task) {
         ).padStart(2, "0")}/${String(selectedDate.getFullYear()).slice(-2)}`
       : "";
 
+    // 現在の繰り返し設定を取得
+    const currentRecurrence = task.recurrence || "none";
+    const isPeriodicType =
+      typeof currentRecurrence === "object" &&
+      currentRecurrence.type === "periodic";
+    const isCustomType =
+      typeof currentRecurrence === "object" &&
+      currentRecurrence.type === "custom";
+    const isSimpleType = typeof currentRecurrence === "string";
+
+    const periodicDays = isPeriodicType ? currentRecurrence.days : 7;
+    const customInterval = isCustomType ? currentRecurrence.interval : 1;
+    const customWeekdays = isCustomType
+      ? currentRecurrence.weekdays
+      : [false, false, false, false, false, false, false];
+
+    // 繰り返しタイプを判定
+    let recurrenceType = "none";
+    if (isSimpleType && currentRecurrence !== "none") {
+      recurrenceType = currentRecurrence;
+    } else if (isPeriodicType) {
+      recurrenceType = "periodic";
+    } else if (isCustomType) {
+      recurrenceType = "custom";
+    }
+
     picker.innerHTML = `
       <div class="calendar-header-top">
         <span class="calendar-start-label">+ 開始日</span>
@@ -822,28 +891,90 @@ function showCalendarPicker(cell, task) {
         ${calendarDays}
       </div>
       <div class="calendar-recurrence">
-        <div class="recurrence-header">
-          <span>繰り返し</span>
-          <select class="recurrence-unit-select">
+        <div class="recurrence-row">
+          <span class="recurrence-label">繰り返し</span>
+          <select class="recurrence-type-select">
             <option value="none" ${
-              !task.recurrence || task.recurrence === "none" ? "selected" : ""
+              recurrenceType === "none" ? "selected" : ""
             }>なし</option>
             <option value="daily" ${
-              task.recurrence === "daily" ? "selected" : ""
+              recurrenceType === "daily" ? "selected" : ""
             }>毎日</option>
             <option value="weekly" ${
-              task.recurrence === "weekly" ? "selected" : ""
+              recurrenceType === "weekly" ? "selected" : ""
             }>毎週</option>
-            <option value="biweekly" ${
-              task.recurrence === "biweekly" ? "selected" : ""
-            }>隔週</option>
             <option value="monthly" ${
-              task.recurrence === "monthly" ? "selected" : ""
+              recurrenceType === "monthly" ? "selected" : ""
             }>毎月</option>
             <option value="yearly" ${
-              task.recurrence === "yearly" ? "selected" : ""
+              recurrenceType === "yearly" ? "selected" : ""
             }>毎年</option>
+            <option value="periodic" ${
+              recurrenceType === "periodic" ? "selected" : ""
+            }>定期的</option>
+            <option value="custom" ${
+              recurrenceType === "custom" ? "selected" : ""
+            }>カスタム</option>
           </select>
+        </div>
+        <div class="recurrence-options periodic-options" style="display: ${
+          recurrenceType === "periodic" ? "flex" : "none"
+        }">
+          <span class="recurrence-label">完了後の日数</span>
+          <select class="periodic-days-select">
+            ${[1, 2, 3, 4, 5, 6, 7, 14, 21, 30]
+              .map(
+                (d) =>
+                  `<option value="${d}" ${
+                    periodicDays === d ? "selected" : ""
+                  }>${d}</option>`
+              )
+              .join("")}
+          </select>
+        </div>
+        <div class="recurrence-options custom-options" style="display: ${
+          recurrenceType === "custom" ? "block" : "none"
+        }">
+          <div class="custom-interval-row">
+            <span class="recurrence-label">間隔</span>
+            <select class="custom-interval-select">
+              ${[1, 2, 3, 4]
+                .map(
+                  (i) =>
+                    `<option value="${i}" ${
+                      customInterval === i ? "selected" : ""
+                    }>${i}</option>`
+                )
+                .join("")}
+            </select>
+            <span class="recurrence-unit">週</span>
+          </div>
+          <div class="custom-weekdays-row">
+            <span class="recurrence-label">以下の曜日</span>
+            <div class="weekday-checkboxes">
+              <label><input type="checkbox" class="weekday-cb" data-day="0" ${
+                customWeekdays[0] ? "checked" : ""
+              }><span>日</span></label>
+              <label><input type="checkbox" class="weekday-cb" data-day="1" ${
+                customWeekdays[1] ? "checked" : ""
+              }><span>月</span></label>
+              <label><input type="checkbox" class="weekday-cb" data-day="2" ${
+                customWeekdays[2] ? "checked" : ""
+              }><span>火</span></label>
+              <label><input type="checkbox" class="weekday-cb" data-day="3" ${
+                customWeekdays[3] ? "checked" : ""
+              }><span>水</span></label>
+              <label><input type="checkbox" class="weekday-cb" data-day="4" ${
+                customWeekdays[4] ? "checked" : ""
+              }><span>木</span></label>
+              <label><input type="checkbox" class="weekday-cb" data-day="5" ${
+                customWeekdays[5] ? "checked" : ""
+              }><span>金</span></label>
+              <label><input type="checkbox" class="weekday-cb" data-day="6" ${
+                customWeekdays[6] ? "checked" : ""
+              }><span>土</span></label>
+            </div>
+          </div>
         </div>
       </div>
       <div class="calendar-footer">
@@ -853,6 +984,29 @@ function showCalendarPicker(cell, task) {
 
     // イベントリスナーを設定
     setupCalendarEvents();
+  }
+
+  function getRecurrenceValue() {
+    const typeSelect = picker.querySelector(".recurrence-type-select");
+    const type = typeSelect.value;
+
+    if (type === "periodic") {
+      const daysSelect = picker.querySelector(".periodic-days-select");
+      return {
+        type: "periodic",
+        days: parseInt(daysSelect.value, 10),
+      };
+    } else if (type === "custom") {
+      const intervalSelect = picker.querySelector(".custom-interval-select");
+      const weekdayCheckboxes = picker.querySelectorAll(".weekday-cb");
+      const weekdays = Array.from(weekdayCheckboxes).map((cb) => cb.checked);
+      return {
+        type: "custom",
+        interval: parseInt(intervalSelect.value, 10),
+        weekdays: weekdays,
+      };
+    }
+    return type;
   }
 
   function setupCalendarEvents() {
@@ -882,16 +1036,26 @@ function showCalendarPicker(cell, task) {
         renderCalendar();
       });
 
+    // 繰り返しタイプ変更
+    const typeSelect = picker.querySelector(".recurrence-type-select");
+    typeSelect.addEventListener("change", (e) => {
+      e.stopPropagation();
+      const periodicOptions = picker.querySelector(".periodic-options");
+      const customOptions = picker.querySelector(".custom-options");
+
+      periodicOptions.style.display =
+        e.target.value === "periodic" ? "flex" : "none";
+      customOptions.style.display =
+        e.target.value === "custom" ? "block" : "none";
+    });
+
     // 日付クリック - ワンクリックで保存して閉じる
     picker.querySelectorAll(".calendar-day").forEach((dayEl) => {
       dayEl.addEventListener("click", (e) => {
         e.stopPropagation();
         const dateStr = dayEl.dataset.date;
         selectedDate = new Date(dateStr);
-        const recurrenceSelect = picker.querySelector(
-          ".recurrence-unit-select"
-        );
-        saveAndClose(formatDate(selectedDate), recurrenceSelect.value);
+        saveAndClose(formatDate(selectedDate), getRecurrenceValue());
       });
     });
 
@@ -903,10 +1067,7 @@ function showCalendarPicker(cell, task) {
       clearSelectedBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         selectedDate = null;
-        const recurrenceSelect = picker.querySelector(
-          ".recurrence-unit-select"
-        );
-        saveAndClose("", recurrenceSelect.value);
+        saveAndClose("", getRecurrenceValue());
       });
     }
 
@@ -916,10 +1077,7 @@ function showCalendarPicker(cell, task) {
       .addEventListener("click", (e) => {
         e.stopPropagation();
         selectedDate = null;
-        const recurrenceSelect = picker.querySelector(
-          ".recurrence-unit-select"
-        );
-        saveAndClose("", recurrenceSelect.value);
+        saveAndClose("", getRecurrenceValue());
       });
   }
 
@@ -940,25 +1098,22 @@ function showCalendarPicker(cell, task) {
     if (cell.contains(e.target)) {
       e.stopPropagation();
       e.preventDefault();
-      const recurrenceSelect = picker.querySelector(".recurrence-unit-select");
       const dateValue = selectedDate ? formatDate(selectedDate) : "";
-      saveAndClose(dateValue, recurrenceSelect.value);
+      saveAndClose(dateValue, getRecurrenceValue());
       return;
     }
 
     if (!picker.contains(e.target)) {
-      const recurrenceSelect = picker.querySelector(".recurrence-unit-select");
       const dateValue = selectedDate ? formatDate(selectedDate) : "";
-      saveAndClose(dateValue, recurrenceSelect.value);
+      saveAndClose(dateValue, getRecurrenceValue());
     }
   }
 
   function handleKeydown(e) {
     if (e.key === "Escape") {
       e.preventDefault();
-      const recurrenceSelect = picker.querySelector(".recurrence-unit-select");
       const dateValue = selectedDate ? formatDate(selectedDate) : "";
-      saveAndClose(dateValue, recurrenceSelect.value);
+      saveAndClose(dateValue, getRecurrenceValue());
     }
   }
 
@@ -1313,7 +1468,10 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
                   ? `<span class="due-badge ${dueStatus}">${
                       task.dueDate
                     }</span>${
-                      task.recurrence && task.recurrence !== "none"
+                      task.recurrence &&
+                      task.recurrence !== "none" &&
+                      (typeof task.recurrence === "object" ||
+                        task.recurrence !== "none")
                         ? `<span class="recurrence-icon" title="${getRecurrenceLabel(
                             task.recurrence
                           )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>`

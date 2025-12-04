@@ -1778,29 +1778,91 @@ body {
 }
 
 .calendar-recurrence {
-  padding: 6px 10px;
+  padding: 8px 10px;
   border-top: 1px solid var(--border-color);
 }
 
-.recurrence-header {
+.recurrence-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.recurrence-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.recurrence-type-select,
+.periodic-days-select,
+.custom-interval-select {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 3px 8px;
+  color: var(--text-primary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.recurrence-options {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.periodic-options {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.recurrence-header span {
-  font-size: 10px;
+.custom-options {
+  display: block;
+}
+
+.custom-interval-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.recurrence-unit {
+  font-size: 11px;
   color: var(--text-secondary);
 }
 
-.recurrence-unit-select {
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 2px 6px;
-  color: var(--text-primary);
-  font-size: 10px;
+.custom-weekdays-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekday-checkboxes {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.weekday-checkboxes label {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--text-secondary);
   cursor: pointer;
+}
+
+.weekday-checkboxes input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+.weekday-checkboxes span {
+  font-size: 11px;
 }
 
 .calendar-footer {
