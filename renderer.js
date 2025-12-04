@@ -4162,7 +4162,7 @@ function sortKanbanTasks(tasksToSort) {
 
     switch (kanbanSortKey) {
       case "name":
-        comparison = (a.title || "").localeCompare(b.title || "", "ja");
+        comparison = (a.name || "").localeCompare(b.name || "", "ja");
         break;
 
       case "dueDate":
@@ -4172,9 +4172,9 @@ function sortKanbanTasks(tasksToSort) {
         break;
 
       case "priority":
-        const priorityOrder = { high: 0, medium: 1, low: 2, none: 3 };
-        const prioA = priorityOrder[a.priority] ?? 3;
-        const prioB = priorityOrder[b.priority] ?? 3;
+        const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3 };
+        const prioA = priorityOrder[a.priority] ?? 4;
+        const prioB = priorityOrder[b.priority] ?? 4;
         comparison = prioA - prioB;
         break;
 
