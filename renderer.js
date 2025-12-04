@@ -656,9 +656,17 @@ function getNextRecurrenceDate(currentDate, recurrence) {
 
 // カレンダーピッカーを表示
 function showCalendarPicker(cell, task) {
-  // 既存のカレンダーを削除
+  // 既存のカレンダーを削除（同じセルをクリックした場合は閉じるだけ）
   const existingPicker = document.querySelector(".calendar-picker");
-  if (existingPicker) existingPicker.remove();
+  if (existingPicker) {
+    const wasOpenForSameCell =
+      existingPicker.dataset.taskId === String(task.id);
+    existingPicker.remove();
+    if (wasOpenForSameCell) {
+      editingCell = null;
+      return;
+    }
+  }
 
   const currentDate = task.dueDate
     ? new Date(task.dueDate.replace(/\//g, "-"))
@@ -671,6 +679,7 @@ function showCalendarPicker(cell, task) {
 
   const picker = document.createElement("div");
   picker.className = "calendar-picker";
+  picker.dataset.taskId = task.id;
 
   function renderCalendar() {
     const today = new Date();
@@ -858,7 +867,17 @@ function showCalendarPicker(cell, task) {
   }
 
   function handleOutsideClick(e) {
-    if (!picker.contains(e.target) && !cell.contains(e.target)) {
+    // 同じセルをクリックした場合は閉じる
+    if (cell.contains(e.target)) {
+      e.stopPropagation();
+      e.preventDefault();
+      const recurrenceSelect = picker.querySelector(".recurrence-unit-select");
+      const dateValue = selectedDate ? formatDate(selectedDate) : "";
+      saveAndClose(dateValue, recurrenceSelect.value);
+      return;
+    }
+
+    if (!picker.contains(e.target)) {
       const recurrenceSelect = picker.querySelector(".recurrence-unit-select");
       const dateValue = selectedDate ? formatDate(selectedDate) : "";
       saveAndClose(dateValue, recurrenceSelect.value);
@@ -1071,7 +1090,9 @@ function renderSections() {
     });
     cell.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!editingCell) {
+      const field = cell.dataset.field;
+      // dueDateの場合は常にstartInlineEditを呼ぶ（トグル処理のため）
+      if (!editingCell || field === "dueDate") {
         startInlineEdit(cell);
       }
     });
@@ -1321,23 +1342,35 @@ function renderTasks() {
 let pendingEditCell = null;
 
 function startInlineEdit(cell) {
+  const field = cell.dataset.field;
+  const id = parseInt(cell.dataset.id);
+
+  // dueDateフィールドでカレンダーが既に開いている場合は閉じる
+  if (field === "dueDate") {
+    const existingPicker = document.querySelector(".calendar-picker");
+    if (existingPicker && existingPicker.dataset.taskId === String(id)) {
+      // 同じタスクのカレンダーが開いている場合は閉じる
+      existingPicker.remove();
+      editingCell = null;
+      return;
+    }
+  }
+
   // 既に同じセルを編集中の場合は何もしない
-  if (editingCell && editingCell.cell === cell) {
+  if (editingCell && editingCell.id === id && editingCell.field === field) {
     return;
   }
 
   if (editingCell) {
     // 別のセルの情報を保存して、保存後に編集を開始する
     pendingEditCell = {
-      field: cell.dataset.field,
-      id: parseInt(cell.dataset.id),
+      field: field,
+      id: id,
     };
     saveInlineEdit();
     return;
   }
 
-  const field = cell.dataset.field;
-  const id = parseInt(cell.dataset.id);
   const task = tasks.find((t) => t.id === id);
   if (!task) return;
 
