@@ -3841,6 +3841,12 @@ body {
   margin-top: 4px;
 }
 
+.kanban-card-progress-text {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
 .kanban-card-footer {
   display: flex;
   align-items: center;

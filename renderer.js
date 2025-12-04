@@ -4425,11 +4425,12 @@ function renderKanbanCard(task) {
           </div>
           ${
             sectionName
-              ? `<span class="kanban-card-section">${escapeHtml(
+              ? `<div class="kanban-card-section">${escapeHtml(
                   sectionName
-                )}</span>`
+                )}</div>`
               : ""
           }
+          <div class="kanban-card-progress-text">${progress}%</div>
         </div>
         <div class="kanban-card-right">
           ${linkHtml}
