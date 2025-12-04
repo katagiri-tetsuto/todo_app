@@ -268,50 +268,8 @@ function loadTasks() {
     });
     saveTasks();
   } else {
-    // デモデータ
-    const defaultSectionId = sections.length > 0 ? sections[0].id : 1;
-    tasks = [
-      {
-        id: 1,
-        name: "タイムシート",
-        dueDate: "2025/11/25",
-        priority: "high",
-        progress: 0,
-        completed: false,
-        createdAt: new Date().toISOString(),
-        sectionId: defaultSectionId,
-      },
-      {
-        id: 2,
-        name: "勤務実績申請",
-        dueDate: "2025/11/24",
-        priority: "high",
-        progress: 0,
-        completed: false,
-        createdAt: new Date().toISOString(),
-        sectionId: defaultSectionId,
-      },
-      {
-        id: 3,
-        name: "週報と1on1セッティング",
-        dueDate: "2025/11/21",
-        priority: "medium",
-        progress: 0,
-        completed: false,
-        createdAt: new Date().toISOString(),
-        sectionId: defaultSectionId,
-      },
-      {
-        id: 4,
-        name: "交通費申請",
-        dueDate: "2025/11/03",
-        priority: "high",
-        progress: 0,
-        completed: false,
-        createdAt: new Date().toISOString(),
-        sectionId: defaultSectionId,
-      },
-    ];
+    // 初期状態は空のタスクリスト
+    tasks = [];
     saveTasks();
   }
 }
