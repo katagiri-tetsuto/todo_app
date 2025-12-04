@@ -634,25 +634,31 @@ function switchView(view) {
   const sectionsContainer = document.getElementById("sectionsContainer");
   const dashboardContainer = document.getElementById("dashboardContainer");
   const kanbanContainer = document.getElementById("kanbanContainer");
-  const filterBar = document.querySelector(".filter-bar");
+  const filterBar = document.querySelector(
+    ".filter-bar:not(.kanban-filter-bar)"
+  );
+  const kanbanFilterBar = document.getElementById("kanbanFilterBar");
 
   if (view === "dashboard") {
     if (sectionsContainer) sectionsContainer.style.display = "none";
     if (dashboardContainer) dashboardContainer.classList.add("active");
     if (kanbanContainer) kanbanContainer.style.display = "none";
     if (filterBar) filterBar.style.display = "none";
+    if (kanbanFilterBar) kanbanFilterBar.style.display = "none";
     updateDashboard();
   } else if (view === "list") {
     if (sectionsContainer) sectionsContainer.style.display = "block";
     if (dashboardContainer) dashboardContainer.classList.remove("active");
     if (kanbanContainer) kanbanContainer.style.display = "none";
     if (filterBar) filterBar.style.display = "flex";
+    if (kanbanFilterBar) kanbanFilterBar.style.display = "none";
   } else if (view === "board") {
     // カンバンビュー
     if (sectionsContainer) sectionsContainer.style.display = "none";
     if (dashboardContainer) dashboardContainer.classList.remove("active");
-    if (kanbanContainer) kanbanContainer.style.display = "block";
+    if (kanbanContainer) kanbanContainer.style.display = "flex";
     if (filterBar) filterBar.style.display = "none";
+    if (kanbanFilterBar) kanbanFilterBar.style.display = "flex";
     renderKanban();
   }
 }
