@@ -2616,6 +2616,39 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
     });
   }
 
+  // 完了タスク表示時は未完了タスクを上に表示（最優先ソート）
+  if (showCompletedByFilter || showCompletedBySetting) {
+    // 階層構造を維持しながらソートするためのヘルパー関数
+    const getTaskCompletionStatus = (task) => {
+      const progress = getTaskProgress(task);
+      return progress >= 100 ? 1 : 0; // 未完了=0, 完了=1
+    };
+
+    // ルートタスクとその子孫をグループ化してソート
+    const rootTasks = visibleTasks.filter(t => !t.parentId);
+    const getDescendants = (parentId) => {
+      const children = visibleTasks.filter(t => t.parentId === parentId);
+      let descendants = [];
+      children.forEach(child => {
+        descendants.push(child);
+        descendants = descendants.concat(getDescendants(child.id));
+      });
+      return descendants;
+    };
+
+    // ルートタスクを完了状態でソート（未完了が先）
+    rootTasks.sort((a, b) => {
+      return getTaskCompletionStatus(a) - getTaskCompletionStatus(b);
+    });
+
+    // ソート済みのルートタスクと子孫を再構築
+    visibleTasks = [];
+    rootTasks.forEach(root => {
+      visibleTasks.push(root);
+      visibleTasks = visibleTasks.concat(getDescendants(root.id));
+    });
+  }
+
   // 親タスクまでの行数を計算する関数
   function getRowsToParent(task, index) {
     if (!task.parentId) return 0;
