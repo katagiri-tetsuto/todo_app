@@ -4476,15 +4476,46 @@ function toggleKanbanTask(taskId) {
     if (task.completed) {
       task.progress = 100;
       task.completedAt = new Date().toISOString();
-      // undoトーストを表示
-      showUndoToast(task.name);
+
+      // アニメーションを実行
+      playKanbanCompleteAnimation(taskId, () => {
+        saveTasks();
+        renderKanban();
+        renderSections();
+        showUndoToast(task.name);
+      });
     } else {
       task.completedAt = null;
+      saveTasks();
+      renderKanban();
+      renderSections();
     }
-    saveTasks();
-    renderKanban();
-    renderSections();
   }
+}
+
+// カンバンカードの完了アニメーション
+function playKanbanCompleteAnimation(taskId, callback) {
+  const card = document.querySelector(`.kanban-card[data-task-id="${taskId}"]`);
+  if (!card) {
+    callback();
+    return;
+  }
+
+  // チェックボックスの波紋エフェクト
+  const checkbox = card.querySelector(".kanban-card-checkbox");
+  if (checkbox) {
+    const ripple = document.createElement("div");
+    ripple.className = "kanban-complete-ripple";
+    checkbox.appendChild(ripple);
+  }
+
+  // カードにアニメーションクラスを追加
+  card.classList.add("completing");
+
+  // アニメーション終了後にコールバック
+  setTimeout(() => {
+    callback();
+  }, 600);
 }
 
 // カンバンから進捗を更新（リアルタイム表示用）
