@@ -1,4 +1,29 @@
-// ローカルストレージのキー
+/**
+ * Planner - タスク管理アプリケーション
+ *
+ * このファイルはアプリケーションのメインロジックを含みます。
+ *
+ * 構造:
+ * 1. 定数定義 (Constants)
+ * 2. 状態管理 (State)
+ * 3. ストレージ操作 (Storage)
+ * 4. バケット管理 (Bucket)
+ * 5. セクション管理 (Section)
+ * 6. タスク管理 (Task)
+ * 7. UI操作 (UI)
+ * 8. フィルター・検索 (Filter/Search)
+ * 9. カンバンビュー (Kanban)
+ * 10. ダッシュボード (Dashboard)
+ * 11. ドラッグ&ドロップ (DragDrop)
+ * 12. カレンダーピッカー (Calendar)
+ * 13. 初期化 (Init)
+ */
+
+/* =============================================================================
+   1. 定数定義 (Constants)
+   ============================================================================= */
+
+/** ローカルストレージのキー */
 const STORAGE_KEY = "tasks";
 const SECTIONS_STORAGE_KEY = "sections";
 const COLLAPSED_TASKS_KEY = "collapsedTasks";
@@ -8,34 +33,7 @@ const SETTINGS_KEY = "settings";
 const BUCKETS_KEY = "buckets";
 const CURRENT_BUCKET_KEY = "currentBucketId";
 
-// 設定
-let appSettings = {
-  showCompletedTasks: false,
-};
-
-// バケット配列
-let buckets = [];
-
-// 現在選択中のバケットID
-let currentBucketId = null;
-
-// DOM要素
-const sectionsContainer = document.getElementById("sectionsContainer");
-const filterTabs = document.querySelectorAll(".filter-tab");
-
-// 現在のフィルター（"all" またはセクションID）
-let currentSectionFilter = "all";
-
-// 現在編集中のセル
-let editingCell = null;
-
-// タスク配列
-let tasks = [];
-
-// セクション配列
-let sections = [];
-
-// 優先度の定義
+/** 優先度の定義 */
 const PRIORITIES = {
   urgent: { label: "緊急", dot: "urgent" },
   high: { label: "高", dot: "high" },
@@ -43,66 +41,99 @@ const PRIORITIES = {
   low: { label: "低", dot: "low" },
 };
 
-// 折りたたみ状態を管理（親タスクIDをキーとして保存）
+/* =============================================================================
+   2. 状態管理 (State)
+   ============================================================================= */
+
+/** アプリケーション設定 */
+let appSettings = {
+  showCompletedTasks: false,
+};
+
+/** バケット配列 */
+let buckets = [];
+
+/** 現在選択中のバケットID */
+let currentBucketId = null;
+
+/** DOM要素 */
+const sectionsContainer = document.getElementById("sectionsContainer");
+const filterTabs = document.querySelectorAll(".filter-tab");
+
+/** 現在のフィルター（"all" またはセクションID） */
+let currentSectionFilter = "all";
+
+/** 現在編集中のセル */
+let editingCell = null;
+
+/** タスク配列 */
+let tasks = [];
+
+/** セクション配列 */
+let sections = [];
+
+/** 折りたたみ状態を管理（親タスクIDをキーとして保存） */
 let collapsedTasks = new Set();
 
-// セクションの折りたたみ状態を管理
+/** セクションの折りたたみ状態を管理 */
 let collapsedSections = new Set();
 
-// 「すべて」表示時の折りたたみ状態を保存（フィルター切り替え時に復元用）
+/** 「すべて」表示時の折りたたみ状態を保存（フィルター切り替え時に復元用） */
 let savedCollapsedTasks = new Set();
 let savedCollapsedSections = new Set();
 
-// 検索キーワード
+/** 検索キーワード */
 let searchKeyword = "";
 
-// ソート状態
+/** ソート状態 */
 let sortState = {
   column: null, // "name", "dueDate", "priority", "progress"
   direction: "asc", // "asc" or "desc"
 };
 
-// ダッシュボード用ソート状態
+/** ダッシュボード用ソート状態 */
 let dashboardSortState = {
   column: null, // "name", "dueDate", "priority", "completedAt"
   direction: "asc", // "asc" or "desc"
 };
 
-// 現在表示中のダッシュボードの期間
+/** 現在表示中のダッシュボードの期間 */
 let currentDashboardPeriod = null;
 
-// 現在表示中のダッシュボードのタイプ（"completed" or "incomplete"）
+/** 現在表示中のダッシュボードのタイプ（"completed" or "incomplete"） */
 let currentDashboardType = null;
 
-// ダッシュボード用フィルター状態
+/** ダッシュボード用フィルター状態 */
 let dashboardSearchQuery = "";
 let dashboardSectionFilter = "all";
 let dashboardFilterTabsScrollPosition = 0;
 
-// カンバン用フィルタータブスクロール位置
+/** カンバン用フィルタータブスクロール位置 */
 let kanbanFilterTabsScrollPosition = 0;
 
-// フィルター状態
+/** フィルター状態 */
 let activeFilters = {
   dueDate: new Set(),
   priority: new Set(),
   progress: new Set(),
 };
 
-// フィルターパネルの展開状態
+/** フィルターパネルの展開状態 */
 let expandedFilterSections = new Set();
 
-// 元に戻す機能のための状態
+/** 元に戻す機能のための状態 */
 let undoState = null;
 let undoTimeout = null;
 
-// アニメーション実行中フラグ
+/** アニメーション実行中フラグ */
 let isCompletingAnimation = false;
 
-// 現在のビュー
+/** 現在のビュー */
 let currentView = "list";
 
-// 初期化
+/* =============================================================================
+   3. 初期化 (Init)
+   ============================================================================= */
 function init() {
   loadBuckets();
   loadCurrentBucket();
@@ -132,7 +163,13 @@ function init() {
   switchView(currentView);
 }
 
-// バケット一覧をローカルストレージから読み込み
+/* =============================================================================
+   4. ストレージ操作 (Storage)
+   ============================================================================= */
+
+/**
+ * バケット一覧をローカルストレージから読み込み
+ */
 function loadBuckets() {
   const stored = localStorage.getItem(BUCKETS_KEY);
   if (stored) {
@@ -150,12 +187,16 @@ function loadBuckets() {
   }
 }
 
-// バケット一覧をローカルストレージに保存
+/**
+ * バケット一覧をローカルストレージに保存
+ */
 function saveBuckets() {
   localStorage.setItem(BUCKETS_KEY, JSON.stringify(buckets));
 }
 
-// 現在のバケットIDを読み込み
+/**
+ * 現在のバケットIDを読み込み
+ */
 function loadCurrentBucket() {
   const stored = localStorage.getItem(CURRENT_BUCKET_KEY);
   if (stored) {
@@ -275,13 +316,24 @@ function saveBucketTasks(bucketId) {
   localStorage.setItem(tasksKey, JSON.stringify(tasks));
 }
 
-// バケットのセクションを保存
+/**
+ * バケットのセクションを保存
+ * @param {number} bucketId - バケットID
+ */
 function saveBucketSections(bucketId) {
   const sectionsKey = `sections_${bucketId}`;
   localStorage.setItem(sectionsKey, JSON.stringify(sections));
 }
 
-// 新しいバケットを作成
+/* =============================================================================
+   5. バケット管理 (Bucket)
+   ============================================================================= */
+
+/**
+ * 新しいバケットを作成
+ * @param {string} name - バケット名
+ * @returns {object} 作成されたバケット
+ */
 function createNewBucket(name) {
   const bucket = {
     id: Date.now(),
@@ -930,7 +982,15 @@ function saveTasks() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
-// タスクを追加
+/* =============================================================================
+   6. タスク管理 (Task)
+   ============================================================================= */
+
+/**
+ * タスクを追加
+ * @param {string} name - タスク名
+ * @param {number} sectionId - セクションID
+ */
 function addTask(name, sectionId) {
   const task = {
     id: Date.now(),
@@ -2319,7 +2379,13 @@ function showCalendarPicker(cell, task) {
   }, 0);
 }
 
-// 新しいセクションを追加
+/* =============================================================================
+   7. セクション管理 (Section)
+   ============================================================================= */
+
+/**
+ * 新しいセクションを追加
+ */
 function addNewSection() {
   const section = {
     id: Date.now(),
@@ -3153,7 +3219,10 @@ function updateParentCompletedState(parentId, completedParents = []) {
   return updateParentCompletedState(parent.parentId, completedParents);
 }
 
-// スライダー操作中の表示更新（リアルタイム）
+/**
+ * スライダー操作中の表示更新（リアルタイム）
+ * @param {HTMLInputElement} slider - 進捗スライダー
+ */
 function updateProgressDisplay(slider) {
   const valueSpan = slider.parentElement.querySelector(".progress-value");
   if (valueSpan) {
@@ -3170,7 +3239,13 @@ function updateProgressDisplay(slider) {
   slider.style.background = `linear-gradient(to right, var(--accent-purple) ${percentage}%, var(--bg-tertiary) ${percentage}%)`;
 }
 
-// 検索ボックスの表示/非表示を切り替え
+/* =============================================================================
+   8. フィルター・検索 (Filter/Search)
+   ============================================================================= */
+
+/**
+ * 検索ボックスの表示/非表示を切り替え
+ */
 function toggleSearch() {
   const searchBox = document.getElementById("searchBox");
   const searchBtn = document.querySelector(".search-btn");
@@ -3556,7 +3631,11 @@ function taskOrDescendantsMatchFilters(taskId) {
   return false;
 }
 
-// 祖先のいずれかがフィルターにマッチするかチェック
+/**
+ * 祖先のいずれかがフィルターにマッチするかチェック
+ * @param {object} task - タスク
+ * @returns {boolean} マッチするかどうか
+ */
 function anyAncestorMatchesFilters(task) {
   if (!task.parentId) return false;
   const parent = tasks.find((t) => t.id === task.parentId);
@@ -3565,9 +3644,16 @@ function anyAncestorMatchesFilters(task) {
   return anyAncestorMatchesFilters(parent);
 }
 
-// セクションドラッグ＆ドロップ
+/* =============================================================================
+   9. ドラッグ&ドロップ (DragDrop)
+   ============================================================================= */
+
+/** セクションドラッグ＆ドロップ */
 let draggingSectionId = null;
 
+/**
+ * セクションのドラッグ&ドロップを設定
+ */
 function setupSectionDragAndDrop() {
   const container = document.getElementById("sectionsContainer");
   if (!container) return;
@@ -4404,7 +4490,13 @@ function renderKanbanFilterTabs() {
   updateKanbanFilterScrollButtons();
 }
 
-// カンバンをレンダリング
+/* =============================================================================
+   10. カンバンビュー (Kanban)
+   ============================================================================= */
+
+/**
+ * カンバンをレンダリング
+ */
 function renderKanban() {
   // フィルタータブを更新
   renderKanbanFilterTabs();
@@ -4950,7 +5042,14 @@ function updateDashboardFilterScrollButtons() {
   rightBtn.disabled = dashboardFilterTabsScrollPosition >= maxScroll;
 }
 
-// ダッシュボード用のタスクフィルタリング
+/* =============================================================================
+   11. ダッシュボード (Dashboard)
+   ============================================================================= */
+
+/**
+ * ダッシュボード用のタスクフィルタリング
+ * @returns {Array} フィルタリングされたタスク配列
+ */
 function getFilteredTasksForDashboard() {
   let filteredTasks = [...tasks];
 
@@ -5143,9 +5242,6 @@ function updateCompletedChart() {
       const heightPercent = (value / yAxisMax) * 100;
       bar.style.height = `${Math.max(heightPercent, 2)}%`;
       bar.setAttribute("data-value", value);
-      console.log(
-        `Chart bar ${id}: value=${value}, yAxisMax=${yAxisMax}, height=${heightPercent}%`
-      );
     }
   };
 
@@ -6506,7 +6602,15 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
   return html;
 }
 
-// 日時をフォーマット
+/* =============================================================================
+   12. ユーティリティ関数 (Utilities)
+   ============================================================================= */
+
+/**
+ * 日時をフォーマット
+ * @param {Date} date - フォーマットする日時
+ * @returns {string} フォーマットされた日時文字列
+ */
 function formatDateTime(date) {
   if (!date) return "";
   const year = date.getFullYear();
@@ -6517,12 +6621,9 @@ function formatDateTime(date) {
   return `${year}/${month}/${day} ${hours}:${minutes}`;
 }
 
-// HTMLエスケープ（既存の関数がない場合）
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-}
+/* =============================================================================
+   アプリケーション起動
+   ============================================================================= */
 
 // アプリを初期化
 init();
