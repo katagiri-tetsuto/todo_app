@@ -2696,7 +2696,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
               ${
                 task.priority && priority
                   ? `<span class="priority-dot ${priority.dot}"></span><span>${priority.label}</span>`
-                  : `<span>-</span>`
+                  : `<span class="priority-badge none">-</span>`
               }
             </div>
             <div class="task-progress" data-field="progress" data-id="${
@@ -4387,13 +4387,13 @@ function renderKanbanCard(task) {
 
     dueHtml = `<span class="kanban-card-due ${dueClass}">${dueText}</span>`;
   } else {
-    dueHtml = `<span class="kanban-card-due empty"></span>`;
+    dueHtml = `<span class="kanban-card-due empty">&nbsp;</span>`;
   }
 
   // 優先度
   const priorityHtml = priority
     ? `<span class="kanban-card-priority ${priority.dot}"><span class="priority-dot ${priority.dot}"></span>${priority.label}</span>`
-    : `<span class="kanban-card-priority empty"></span>`;
+    : `<span class="kanban-card-priority empty">&nbsp;</span>`;
 
   // リンクアイコン
   const linkHtml = task.link

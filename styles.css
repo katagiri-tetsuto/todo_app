@@ -1716,6 +1716,12 @@ body {
   color: var(--text-muted);
 }
 
+.priority-badge.none {
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 .refresh-icon {
   color: var(--text-muted);
   font-size: 14px;
@@ -4006,8 +4012,6 @@ body {
 
 .kanban-card-due.empty,
 .kanban-card-priority.empty {
-  background: transparent;
-  min-width: 40px;
   visibility: hidden;
 }
 
