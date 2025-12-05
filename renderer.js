@@ -2618,34 +2618,62 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
 
   // 完了タスク表示時は未完了タスクを上に表示（最優先ソート）
   if (showCompletedByFilter || showCompletedBySetting) {
-    // 階層構造を維持しながらソートするためのヘルパー関数
+    // 元のvisibleTasksのコピーを保持
+    const originalVisibleTasks = [...visibleTasks];
+
+    // タスクとその子孫に未完了タスクが含まれるかチェック
+    const hasIncompleteDescendant = (taskId) => {
+      const children = originalVisibleTasks.filter(
+        (t) => t.parentId === taskId
+      );
+      for (const child of children) {
+        const progress = getTaskProgress(child);
+        if (progress < 100) return true;
+        if (hasIncompleteDescendant(child.id)) return true;
+      }
+      return false;
+    };
+
+    // タスクの完了状態を取得（自身と子孫を含む）
     const getTaskCompletionStatus = (task) => {
       const progress = getTaskProgress(task);
-      return progress >= 100 ? 1 : 0; // 未完了=0, 完了=1
+      // 自身が未完了なら0
+      if (progress < 100) return 0;
+      // 子孫に未完了があれば0
+      if (hasIncompleteDescendant(task.id)) return 0;
+      // 全て完了なら1
+      return 1;
     };
 
-    // ルートタスクとその子孫をグループ化してソート
-    const rootTasks = visibleTasks.filter(t => !t.parentId);
-    const getDescendants = (parentId) => {
-      const children = visibleTasks.filter(t => t.parentId === parentId);
-      let descendants = [];
-      children.forEach(child => {
-        descendants.push(child);
-        descendants = descendants.concat(getDescendants(child.id));
+    // 再帰的に階層をソートしながら構築
+    const buildSortedHierarchy = (parentId) => {
+      const children = originalVisibleTasks.filter(
+        (t) => t.parentId === parentId
+      );
+      // 子タスクを完了状態でソート（未完了が先）
+      children.sort((a, b) => {
+        return getTaskCompletionStatus(a) - getTaskCompletionStatus(b);
       });
-      return descendants;
+
+      let result = [];
+      children.forEach((child) => {
+        result.push(child);
+        result = result.concat(buildSortedHierarchy(child.id));
+      });
+      return result;
     };
 
-    // ルートタスクを完了状態でソート（未完了が先）
+    // ルートタスクを取得してソート
+    const rootTasks = originalVisibleTasks.filter((t) => !t.parentId);
     rootTasks.sort((a, b) => {
       return getTaskCompletionStatus(a) - getTaskCompletionStatus(b);
     });
 
-    // ソート済みのルートタスクと子孫を再構築
+    // ソート済みの階層構造を再構築
     visibleTasks = [];
-    rootTasks.forEach(root => {
+    rootTasks.forEach((root) => {
       visibleTasks.push(root);
-      visibleTasks = visibleTasks.concat(getDescendants(root.id));
+      visibleTasks = visibleTasks.concat(buildSortedHierarchy(root.id));
     });
   }
 
