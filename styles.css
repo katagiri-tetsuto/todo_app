@@ -1647,8 +1647,9 @@ body {
 }
 
 .task-checkbox input:checked + .custom-checkbox {
-  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
-  border-color: transparent;
+  background: var(--accent-purple);
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.5);
   animation: checkboxPop 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -3911,8 +3912,9 @@ body {
 }
 
 .kanban-card-checkbox input:checked + .custom-checkbox {
-  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
-  border-color: transparent;
+  background: var(--accent-purple);
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.5);
   animation: checkboxPop 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
