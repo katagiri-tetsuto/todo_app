@@ -4381,6 +4381,7 @@ function renderKanbanCard(task) {
       dueClass = "today";
       dueText = "今日";
     } else if (diffDays === 1) {
+      dueClass = "tomorrow";
       dueText = "明日";
     } else {
       dueText = `${diffDays}日後`;

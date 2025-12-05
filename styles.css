@@ -4001,13 +4001,18 @@ body {
 }
 
 .kanban-card-due.overdue {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: rgba(211, 47, 47, 0.15);
+  color: var(--due-overdue);
 }
 
 .kanban-card-due.today {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  background: rgba(245, 124, 0, 0.15);
+  color: var(--due-today);
+}
+
+.kanban-card-due.tomorrow {
+  background: rgba(251, 192, 45, 0.15);
+  color: var(--due-tomorrow);
 }
 
 .kanban-card-due.empty,
