@@ -5161,7 +5161,8 @@ function updateCustomBar(yAxisMax, step) {
     };
 
     // ルートタスク（parentIdがないタスク）のみを対象にして再帰的にカウント
-    tasks.filter((t) => !t.parentId).forEach(countCustomTask);
+    const filteredTasks = getFilteredTasksForDashboard();
+    filteredTasks.filter((t) => !t.parentId).forEach(countCustomTask);
   }
 
   // バーの高さを更新
@@ -5591,7 +5592,8 @@ function updateCustomIncompleteBar(yAxisMax, step) {
     };
 
     // ルートタスク（parentIdがないタスク）のみを対象にして再帰的にカウント
-    tasks.filter((t) => !t.parentId).forEach(countCustomIncompleteTask);
+    const filteredTasks = getFilteredTasksForDashboard();
+    filteredTasks.filter((t) => !t.parentId).forEach(countCustomIncompleteTask);
   }
 
   // バーの高さを更新
