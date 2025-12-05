@@ -4023,6 +4023,7 @@ body {
 /* カンバンカード完了アニメーション */
 .kanban-card.completing {
   animation: kanbanCardComplete 0.9s ease-out forwards;
+  pointer-events: none;
 }
 
 @keyframes kanbanCardComplete {
