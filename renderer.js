@@ -4928,8 +4928,16 @@ function updateDashboard() {
   let sokosokoCount = 0; // 34-66%
   let hoboboboCount = 0; // 67-99%
 
-  // すべてのタスク（親と子）をカウント
+  // 子タスクを持たないタスクのみをカウント
   const countTask = (task) => {
+    // 子タスクがある場合は再帰的に処理するが、親タスク自体はカウントしない
+    if (hasSubtasks(task.id)) {
+      const children = tasks.filter((t) => t.parentId === task.id);
+      children.forEach(countTask);
+      return;
+    }
+
+    // 子タスクを持たないタスクのみカウント
     const progress = getTaskProgress(task);
 
     if (progress === 100 || task.completed) {
@@ -4963,14 +4971,10 @@ function updateDashboard() {
         }
       }
     }
-
-    // 子タスクもカウント
-    if (task.children && task.children.length > 0) {
-      task.children.forEach(countTask);
-    }
   };
 
-  filteredTasks.forEach(countTask);
+  // ルートタスク（parentIdがないタスク）のみを対象にして再帰的にカウント
+  filteredTasks.filter((t) => !t.parentId).forEach(countTask);
 
   // DOMを更新
   const notStartedEl = document.getElementById("notStartedCount");
@@ -5010,8 +5014,16 @@ function updateCompletedChart() {
   let threeMonthsCount = 0;
   let allCount = 0;
 
-  // 完了タスクをカウント
+  // 子タスクを持たない完了タスクのみをカウント
   const countCompletedTask = (task) => {
+    // 子タスクがある場合は再帰的に処理するが、親タスク自体はカウントしない
+    if (hasSubtasks(task.id)) {
+      const children = tasks.filter((t) => t.parentId === task.id);
+      children.forEach(countCompletedTask);
+      return;
+    }
+
+    // 子タスクを持たないタスクのみカウント
     const progress = getTaskProgress(task);
     const isCompleted = progress === 100 || task.completed;
 
@@ -5041,15 +5053,11 @@ function updateCompletedChart() {
         }
       }
     }
-
-    // 子タスクもカウント
-    if (task.children && task.children.length > 0) {
-      task.children.forEach(countCompletedTask);
-    }
   };
 
   const filteredTasks = getFilteredTasksForDashboard();
-  filteredTasks.forEach(countCompletedTask);
+  // ルートタスク（parentIdがないタスク）のみを対象にして再帰的にカウント
+  filteredTasks.filter((t) => !t.parentId).forEach(countCompletedTask);
 
   // 最大値を取得
   const maxValue = Math.max(
@@ -5131,8 +5139,16 @@ function updateCustomBar(yAxisMax, step) {
       999
     );
 
-    // カスタム期間の完了タスクをカウント
+    // カスタム期間の完了タスクをカウント（子タスクを持たないタスクのみ）
     const countCustomTask = (task) => {
+      // 子タスクがある場合は再帰的に処理するが、親タスク自体はカウントしない
+      if (hasSubtasks(task.id)) {
+        const children = tasks.filter((t) => t.parentId === task.id);
+        children.forEach(countCustomTask);
+        return;
+      }
+
+      // 子タスクを持たないタスクのみカウント
       const progress = getTaskProgress(task);
       const isCompleted = progress === 100 || task.completed;
 
@@ -5141,11 +5157,6 @@ function updateCustomBar(yAxisMax, step) {
         if (completedDate >= startDay && completedDate <= endDay) {
           customCount++;
         }
-      }
-
-      // 子タスクもカウント
-      if (task.children && task.children.length > 0) {
-        task.children.forEach(countCustomTask);
       }
     };
 
@@ -5425,8 +5436,16 @@ function updateIncompleteChart() {
   let weekCount = 0;
   let monthCount = 0;
 
-  // 未完了タスクをカウント（累積）
+  // 未完了タスクをカウント（累積）- 子タスクを持たないタスクのみ
   const countIncompleteTask = (task) => {
+    // 子タスクがある場合は再帰的に処理するが、親タスク自体はカウントしない
+    if (hasSubtasks(task.id)) {
+      const children = tasks.filter((t) => t.parentId === task.id);
+      children.forEach(countIncompleteTask);
+      return;
+    }
+
+    // 子タスクを持たないタスクのみカウント
     const progress = getTaskProgress(task);
     const isCompleted = progress === 100 || task.completed;
 
@@ -5465,15 +5484,11 @@ function updateIncompleteChart() {
         }
       }
     }
-
-    // 子タスクもカウント
-    if (task.children && task.children.length > 0) {
-      task.children.forEach(countIncompleteTask);
-    }
   };
 
   const filteredTasks = getFilteredTasksForDashboard();
-  filteredTasks.forEach(countIncompleteTask);
+  // ルートタスク（parentIdがないタスク）のみを対象にして再帰的にカウント
+  filteredTasks.filter((t) => !t.parentId).forEach(countIncompleteTask);
 
   // 最大値を取得
   const maxValue = Math.max(
@@ -5553,8 +5568,16 @@ function updateCustomIncompleteBar(yAxisMax, step) {
       999
     );
 
-    // カスタム期間の未完了タスクをカウント（期限がカスタム期間内のもの）
+    // カスタム期間の未完了タスクをカウント（期限がカスタム期間内のもの）- 子タスクを持たないタスクのみ
     const countCustomIncompleteTask = (task) => {
+      // 子タスクがある場合は再帰的に処理するが、親タスク自体はカウントしない
+      if (hasSubtasks(task.id)) {
+        const children = tasks.filter((t) => t.parentId === task.id);
+        children.forEach(countCustomIncompleteTask);
+        return;
+      }
+
+      // 子タスクを持たないタスクのみカウント
       const progress = getTaskProgress(task);
       const isCompleted = progress === 100 || task.completed;
 
@@ -5563,10 +5586,6 @@ function updateCustomIncompleteBar(yAxisMax, step) {
         if (dueDate && dueDate >= startDay && dueDate <= endDay) {
           customCount++;
         }
-      }
-
-      if (task.children && task.children.length > 0) {
-        task.children.forEach(countCustomIncompleteTask);
       }
     };
 
