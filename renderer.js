@@ -4463,6 +4463,11 @@ function renderKanbanCard(task) {
 
 // カンバンからタスクの完了状態を切り替え
 function toggleKanbanTask(taskId) {
+  // アニメーション中は操作を無視
+  if (isCompletingAnimation) {
+    return;
+  }
+
   const task = tasks.find((t) => t.id === taskId);
   if (task) {
     const wasCompleted = task.completed;
@@ -4477,8 +4482,12 @@ function toggleKanbanTask(taskId) {
       task.progress = 100;
       task.completedAt = new Date().toISOString();
 
+      // アニメーションフラグをセット
+      isCompletingAnimation = true;
+
       // アニメーションを実行
       playKanbanCompleteAnimation(taskId, () => {
+        isCompletingAnimation = false;
         saveTasks();
         renderKanban();
         renderSections();
@@ -4550,6 +4559,11 @@ function enableCardDrag(slider) {
 
 // カンバンから進捗を保存
 function saveKanbanProgress(taskId, value) {
+  // アニメーション中は操作を無視
+  if (isCompletingAnimation) {
+    return;
+  }
+
   const task = tasks.find((t) => t.id === taskId);
   if (task) {
     const wasCompleted = task.completed;
@@ -4563,8 +4577,12 @@ function saveKanbanProgress(taskId, value) {
       task.completedAt = new Date().toISOString();
       saveUndoState(task, "complete");
 
+      // アニメーションフラグをセット
+      isCompletingAnimation = true;
+
       // アニメーションを実行
       playKanbanCompleteAnimation(taskId, () => {
+        isCompletingAnimation = false;
         saveTasks();
         renderKanban();
         renderSections();
