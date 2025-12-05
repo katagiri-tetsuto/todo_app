@@ -4515,7 +4515,7 @@ function playKanbanCompleteAnimation(taskId, callback) {
   // アニメーション終了後にコールバック
   setTimeout(() => {
     callback();
-  }, 600);
+  }, 900);
 }
 
 // カンバンから進捗を更新（リアルタイム表示用）
