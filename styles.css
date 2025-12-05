@@ -2816,10 +2816,6 @@ body {
 }
 
 /* チェックボックス波紋エフェクト */
-.task-checkbox {
-  position: relative;
-}
-
 .complete-ripple {
   position: absolute;
   top: 50%;
@@ -4157,10 +4153,6 @@ body {
 }
 
 /* カンバンチェックボックス波紋エフェクト */
-.kanban-card-checkbox {
-  position: relative;
-}
-
 .kanban-complete-ripple {
   position: absolute;
   top: 50%;
