@@ -1602,10 +1602,68 @@ body {
 }
 
 .task-checkbox input {
-  width: 16px;
-  height: 16px;
+  /* ネイティブのチェックボックスを非表示 */
+  position: absolute;
+  opacity: 0;
   cursor: pointer;
-  accent-color: var(--accent-purple);
+  height: 0;
+  width: 0;
+}
+
+.task-checkbox .custom-checkbox {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.task-checkbox .custom-checkbox:hover {
+  border-color: var(--accent-purple);
+  background: rgba(139, 92, 246, 0.1);
+  transform: scale(1.1);
+}
+
+.task-checkbox .custom-checkbox::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  opacity: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: -2px;
+}
+
+.task-checkbox input:checked + .custom-checkbox {
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  border-color: transparent;
+  animation: checkboxPop 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.task-checkbox input:checked + .custom-checkbox::after {
+  transform: rotate(45deg) scale(1);
+  opacity: 1;
+}
+
+@keyframes checkboxPop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .subtask-btn-container {
@@ -3810,10 +3868,55 @@ body {
 }
 
 .kanban-card-checkbox input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.kanban-card-checkbox .custom-checkbox {
+  position: relative;
   width: 16px;
   height: 16px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
   cursor: pointer;
-  accent-color: var(--accent-purple);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.kanban-card-checkbox .custom-checkbox:hover {
+  border-color: var(--accent-purple);
+  background: rgba(139, 92, 246, 0.1);
+  transform: scale(1.1);
+}
+
+.kanban-card-checkbox .custom-checkbox::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  opacity: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: -1px;
+}
+
+.kanban-card-checkbox input:checked + .custom-checkbox {
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  border-color: transparent;
+  animation: checkboxPop 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.kanban-card-checkbox input:checked + .custom-checkbox::after {
+  transform: rotate(45deg) scale(1);
+  opacity: 1;
 }
 
 .kanban-card-title {

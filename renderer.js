@@ -2674,6 +2674,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
               } onclick="return handleCheckboxClick(event, ${
         task.id
       })" onchange="toggleTask(${task.id})">
+              <span class="custom-checkbox"></span>
             </div>
             <div class="subtask-btn-container">
               ${buttonHtml}
@@ -4493,6 +4494,7 @@ function renderKanbanCard(task) {
               } onclick="event.stopPropagation()" onchange="toggleKanbanTask(${
     task.id
   })">
+              <span class="custom-checkbox"></span>
             </div>
             <div class="kanban-card-title ${
               task.completed ? "completed" : ""
