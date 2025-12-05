@@ -3635,6 +3635,12 @@ body {
   display: none;
 }
 
+/* ダッシュボード用フィルターバー */
+.filter-bar.dashboard-filter-bar {
+  display: none;
+  margin-bottom: 16px;
+}
+
 /* カンバンソートボタン */
 .kanban-sort-buttons {
   display: flex;

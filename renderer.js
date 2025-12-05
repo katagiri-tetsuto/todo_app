@@ -74,6 +74,10 @@ let currentDashboardPeriod = null;
 // 現在表示中のダッシュボードのタイプ（"completed" or "incomplete"）
 let currentDashboardType = null;
 
+// ダッシュボード用フィルター状態
+let dashboardSearchQuery = "";
+let dashboardSectionFilter = "all";
+
 // フィルター状態
 let activeFilters = {
   dueDate: new Set(),
@@ -635,9 +639,10 @@ function switchView(view) {
   const dashboardContainer = document.getElementById("dashboardContainer");
   const kanbanContainer = document.getElementById("kanbanContainer");
   const filterBar = document.querySelector(
-    ".filter-bar:not(.kanban-filter-bar)"
+    ".filter-bar:not(.kanban-filter-bar):not(.dashboard-filter-bar)"
   );
   const kanbanFilterBar = document.getElementById("kanbanFilterBar");
+  const dashboardFilterBar = document.getElementById("dashboardFilterBar");
 
   if (view === "dashboard") {
     if (sectionsContainer) sectionsContainer.style.display = "none";
@@ -645,6 +650,7 @@ function switchView(view) {
     if (kanbanContainer) kanbanContainer.style.display = "none";
     if (filterBar) filterBar.style.display = "none";
     if (kanbanFilterBar) kanbanFilterBar.style.display = "none";
+    if (dashboardFilterBar) dashboardFilterBar.style.display = "flex";
     updateDashboard();
   } else if (view === "list") {
     if (sectionsContainer) sectionsContainer.style.display = "block";
@@ -652,6 +658,7 @@ function switchView(view) {
     if (kanbanContainer) kanbanContainer.style.display = "none";
     if (filterBar) filterBar.style.display = "flex";
     if (kanbanFilterBar) kanbanFilterBar.style.display = "none";
+    if (dashboardFilterBar) dashboardFilterBar.style.display = "none";
   } else if (view === "board") {
     // カンバンビュー
     if (sectionsContainer) sectionsContainer.style.display = "none";
@@ -659,6 +666,7 @@ function switchView(view) {
     if (kanbanContainer) kanbanContainer.style.display = "flex";
     if (filterBar) filterBar.style.display = "none";
     if (kanbanFilterBar) kanbanFilterBar.style.display = "flex";
+    if (dashboardFilterBar) dashboardFilterBar.style.display = "none";
     renderKanban();
   }
 }
@@ -4690,9 +4698,107 @@ function findTaskById(taskId) {
 }
 
 // ダッシュボードのスコアパネルを更新
+// ダッシュボード検索の表示/非表示
+function toggleDashboardSearch() {
+  const searchBox = document.getElementById("dashboardSearchBox");
+  if (searchBox) {
+    searchBox.classList.toggle("show");
+    if (searchBox.classList.contains("show")) {
+      const searchInput = document.getElementById("dashboardSearchInput");
+      if (searchInput) searchInput.focus();
+    }
+  }
+}
+
+// ダッシュボード検索
+function handleDashboardSearch(query) {
+  dashboardSearchQuery = query.toLowerCase().trim();
+  updateDashboard();
+}
+
+// ダッシュボード検索クリア
+function clearDashboardSearch() {
+  dashboardSearchQuery = "";
+  const searchInput = document.getElementById("dashboardSearchInput");
+  if (searchInput) searchInput.value = "";
+  updateDashboard();
+}
+
+// ダッシュボードのセクションフィルター
+function filterDashboardBySection(sectionId) {
+  dashboardSectionFilter = sectionId;
+  renderDashboardFilterTabs();
+  updateDashboard();
+}
+
+// ダッシュボードのフィルタータブをレンダリング
+function renderDashboardFilterTabs() {
+  const container = document.getElementById("dashboardFilterTabs");
+  if (!container) return;
+
+  const allTab = `<button class="filter-tab ${
+    dashboardSectionFilter === "all" ? "active" : ""
+  }" data-filter="all" onclick="filterDashboardBySection('all')">すべて</button>`;
+
+  const sectionTabs = sections
+    .map(
+      (section) =>
+        `<button class="filter-tab ${
+          dashboardSectionFilter === section.id ? "active" : ""
+        }" data-filter="${section.id}" onclick="filterDashboardBySection(${
+          section.id
+        })">${escapeHtml(section.name)}</button>`
+    )
+    .join("");
+
+  container.innerHTML = allTab + sectionTabs;
+}
+
+// ダッシュボードのフィルタータブスクロール
+function scrollDashboardFilterTabs(direction) {
+  const container = document.querySelector(
+    "#dashboardFilterBar .filter-tabs-container"
+  );
+  if (!container) return;
+
+  const scrollAmount = 100;
+  if (direction === "left") {
+    container.scrollLeft -= scrollAmount;
+  } else {
+    container.scrollLeft += scrollAmount;
+  }
+}
+
+// ダッシュボード用のタスクフィルタリング
+function getFilteredTasksForDashboard() {
+  let filteredTasks = [...tasks];
+
+  // セクションフィルター
+  if (dashboardSectionFilter !== "all") {
+    filteredTasks = filteredTasks.filter(
+      (t) => t.sectionId === dashboardSectionFilter
+    );
+  }
+
+  // 検索フィルター
+  if (dashboardSearchQuery) {
+    filteredTasks = filteredTasks.filter((t) =>
+      t.name.toLowerCase().includes(dashboardSearchQuery)
+    );
+  }
+
+  return filteredTasks;
+}
+
 function updateDashboard() {
+  // フィルタータブを更新
+  renderDashboardFilterTabs();
+
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  // フィルタリングされたタスクを取得
+  const filteredTasks = getFilteredTasksForDashboard();
 
   let notStartedCount = 0;
   let inProgressCount = 0;
@@ -4746,7 +4852,7 @@ function updateDashboard() {
     }
   };
 
-  tasks.forEach(countTask);
+  filteredTasks.forEach(countTask);
 
   // DOMを更新
   const notStartedEl = document.getElementById("notStartedCount");
@@ -4824,7 +4930,8 @@ function updateCompletedChart() {
     }
   };
 
-  tasks.forEach(countCompletedTask);
+  const filteredTasks = getFilteredTasksForDashboard();
+  filteredTasks.forEach(countCompletedTask);
 
   // 最大値を取得
   const maxValue = Math.max(
@@ -5247,7 +5354,8 @@ function updateIncompleteChart() {
     }
   };
 
-  tasks.forEach(countIncompleteTask);
+  const filteredTasks = getFilteredTasksForDashboard();
+  filteredTasks.forEach(countIncompleteTask);
 
   // 最大値を取得
   const maxValue = Math.max(
