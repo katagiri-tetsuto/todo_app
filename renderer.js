@@ -1383,6 +1383,7 @@ function undoComplete() {
 
     saveTasks();
     renderSections();
+    renderKanban();
   }
 
   hideUndoToast();
@@ -4463,9 +4464,21 @@ function renderKanbanCard(task) {
 function toggleKanbanTask(taskId) {
   const task = tasks.find((t) => t.id === taskId);
   if (task) {
+    const wasCompleted = task.completed;
+
+    // 完了する場合はundo用に状態を保存
+    if (!wasCompleted) {
+      saveUndoState(task, "complete");
+    }
+
     task.completed = !task.completed;
     if (task.completed) {
       task.progress = 100;
+      task.completedAt = new Date().toISOString();
+      // undoトーストを表示
+      showUndoToast(task.name);
+    } else {
+      task.completedAt = null;
     }
     saveTasks();
     renderKanban();
