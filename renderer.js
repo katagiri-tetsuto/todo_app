@@ -4552,11 +4552,32 @@ function enableCardDrag(slider) {
 function saveKanbanProgress(taskId, value) {
   const task = tasks.find((t) => t.id === taskId);
   if (task) {
-    task.progress = parseInt(value);
-    task.completed = task.progress === 100;
-    saveTasks();
-    renderKanban();
-    renderSections();
+    const wasCompleted = task.completed;
+    const newProgress = parseInt(value);
+    task.progress = newProgress;
+    const isNowCompleted = newProgress === 100;
+    task.completed = isNowCompleted;
+
+    // 進捗100%で完了になった場合
+    if (!wasCompleted && isNowCompleted) {
+      task.completedAt = new Date().toISOString();
+      saveUndoState(task, "complete");
+
+      // アニメーションを実行
+      playKanbanCompleteAnimation(taskId, () => {
+        saveTasks();
+        renderKanban();
+        renderSections();
+        showUndoToast(task.name);
+      });
+    } else {
+      if (!isNowCompleted) {
+        task.completedAt = null;
+      }
+      saveTasks();
+      renderKanban();
+      renderSections();
+    }
   }
 }
 
