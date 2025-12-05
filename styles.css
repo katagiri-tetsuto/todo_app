@@ -1599,15 +1599,18 @@ body {
   align-items: center;
   justify-content: flex-start;
   padding-left: 2px;
+  position: relative;
 }
 
 .task-checkbox input {
-  /* ネイティブのチェックボックスを非表示 */
+  /* ネイティブのチェックボックスを透明にして上に配置 */
   position: absolute;
   opacity: 0;
   cursor: pointer;
-  height: 0;
-  width: 0;
+  width: 18px;
+  height: 18px;
+  z-index: 1;
+  margin: 0;
 }
 
 .task-checkbox .custom-checkbox {
@@ -1616,7 +1619,7 @@ body {
   height: 18px;
   border: 2px solid var(--border-color);
   border-radius: 50%;
-  cursor: pointer;
+  pointer-events: none;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
@@ -1624,7 +1627,7 @@ body {
   background: transparent;
 }
 
-.task-checkbox .custom-checkbox:hover {
+.task-checkbox:hover .custom-checkbox {
   border-color: var(--accent-purple);
   background: rgba(139, 92, 246, 0.1);
   transform: scale(1.1);
@@ -3865,14 +3868,17 @@ body {
 .kanban-card-checkbox {
   flex-shrink: 0;
   margin-top: 1px;
+  position: relative;
 }
 
 .kanban-card-checkbox input[type="checkbox"] {
   position: absolute;
   opacity: 0;
   cursor: pointer;
-  height: 0;
-  width: 0;
+  width: 16px;
+  height: 16px;
+  z-index: 1;
+  margin: 0;
 }
 
 .kanban-card-checkbox .custom-checkbox {
@@ -3881,7 +3887,7 @@ body {
   height: 16px;
   border: 2px solid var(--border-color);
   border-radius: 50%;
-  cursor: pointer;
+  pointer-events: none;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
@@ -3889,7 +3895,7 @@ body {
   background: transparent;
 }
 
-.kanban-card-checkbox .custom-checkbox:hover {
+.kanban-card-checkbox:hover .custom-checkbox {
   border-color: var(--accent-purple);
   background: rgba(139, 92, 246, 0.1);
   transform: scale(1.1);
