@@ -77,6 +77,10 @@ let currentDashboardType = null;
 // ダッシュボード用フィルター状態
 let dashboardSearchQuery = "";
 let dashboardSectionFilter = "all";
+let dashboardFilterTabsScrollPosition = 0;
+
+// カンバン用フィルタータブスクロール位置
+let kanbanFilterTabsScrollPosition = 0;
 
 // フィルター状態
 let activeFilters = {
@@ -3273,6 +3277,8 @@ function updateFilterScrollButtons() {
 // ウィンドウリサイズ時にラッパーサイズを再計算
 window.addEventListener("resize", () => {
   updateFilterScrollButtons();
+  updateKanbanFilterScrollButtons();
+  updateDashboardFilterScrollButtons();
 });
 
 // フィルターパネルの表示/非表示を切り替え
@@ -4247,15 +4253,69 @@ function filterKanbanBySection(sectionId) {
 
 // カンバン用フィルタータブをスクロール
 function scrollKanbanFilterTabs(direction) {
-  const container = document.querySelector("#kanbanFilterTabs").parentElement;
-  if (container) {
-    const scrollAmount = 150;
-    if (direction === "left") {
-      container.scrollLeft -= scrollAmount;
-    } else {
-      container.scrollLeft += scrollAmount;
-    }
+  const container = document.querySelector(
+    "#kanbanFilterBar .filter-tabs-container"
+  );
+  const filterTabs = document.querySelector("#kanbanFilterBar .filter-tabs");
+  if (!container || !filterTabs) return;
+
+  const containerWidth = container.offsetWidth;
+  const tabsWidth = filterTabs.scrollWidth;
+  const scrollAmount = 100;
+  const maxScroll = Math.max(0, tabsWidth - containerWidth);
+
+  if (direction === "left") {
+    kanbanFilterTabsScrollPosition = Math.max(
+      0,
+      kanbanFilterTabsScrollPosition - scrollAmount
+    );
+  } else {
+    kanbanFilterTabsScrollPosition = Math.min(
+      maxScroll,
+      kanbanFilterTabsScrollPosition + scrollAmount
+    );
   }
+
+  filterTabs.style.transform = `translateX(-${kanbanFilterTabsScrollPosition}px)`;
+  updateKanbanFilterScrollButtons();
+}
+
+// カンバンのスクロールボタンの有効/無効を更新
+function updateKanbanFilterScrollButtons() {
+  const container = document.querySelector(
+    "#kanbanFilterBar .filter-tabs-container"
+  );
+  const filterTabs = document.querySelector("#kanbanFilterBar .filter-tabs");
+  const leftBtn = document.querySelector(
+    "#kanbanFilterBar .filter-scroll-left"
+  );
+  const rightBtn = document.querySelector(
+    "#kanbanFilterBar .filter-scroll-right"
+  );
+
+  if (!container || !filterTabs || !leftBtn || !rightBtn) return;
+
+  const containerWidth = container.offsetWidth;
+  const tabsWidth = filterTabs.scrollWidth;
+  const maxScroll = Math.max(0, tabsWidth - containerWidth);
+
+  // スクロールが必要かどうかを判定
+  const needsScroll = tabsWidth > containerWidth;
+
+  // スクロールが必要な場合のみボタンを表示
+  if (needsScroll) {
+    leftBtn.classList.add("visible");
+    rightBtn.classList.add("visible");
+  } else {
+    leftBtn.classList.remove("visible");
+    rightBtn.classList.remove("visible");
+    // スクロールが不要になった場合は位置をリセット
+    kanbanFilterTabsScrollPosition = 0;
+    filterTabs.style.transform = "translateX(0)";
+  }
+
+  leftBtn.disabled = kanbanFilterTabsScrollPosition <= 0;
+  rightBtn.disabled = kanbanFilterTabsScrollPosition >= maxScroll;
 }
 
 // カンバン用フィルタータブをレンダリング
@@ -4277,6 +4337,9 @@ function renderKanbanFilterTabs() {
   });
 
   filterTabsContainer.innerHTML = html;
+
+  // スクロールボタンの表示を更新
+  updateKanbanFilterScrollButtons();
 }
 
 // カンバンをレンダリング
@@ -4752,6 +4815,9 @@ function renderDashboardFilterTabs() {
     .join("");
 
   container.innerHTML = allTab + sectionTabs;
+
+  // スクロールボタンの表示を更新
+  updateDashboardFilterScrollButtons();
 }
 
 // ダッシュボードのフィルタータブスクロール
@@ -4759,14 +4825,66 @@ function scrollDashboardFilterTabs(direction) {
   const container = document.querySelector(
     "#dashboardFilterBar .filter-tabs-container"
   );
-  if (!container) return;
+  const filterTabs = document.querySelector("#dashboardFilterBar .filter-tabs");
+  if (!container || !filterTabs) return;
 
+  const containerWidth = container.offsetWidth;
+  const tabsWidth = filterTabs.scrollWidth;
   const scrollAmount = 100;
+  const maxScroll = Math.max(0, tabsWidth - containerWidth);
+
   if (direction === "left") {
-    container.scrollLeft -= scrollAmount;
+    dashboardFilterTabsScrollPosition = Math.max(
+      0,
+      dashboardFilterTabsScrollPosition - scrollAmount
+    );
   } else {
-    container.scrollLeft += scrollAmount;
+    dashboardFilterTabsScrollPosition = Math.min(
+      maxScroll,
+      dashboardFilterTabsScrollPosition + scrollAmount
+    );
   }
+
+  filterTabs.style.transform = `translateX(-${dashboardFilterTabsScrollPosition}px)`;
+  updateDashboardFilterScrollButtons();
+}
+
+// ダッシュボードのスクロールボタンの有効/無効を更新
+function updateDashboardFilterScrollButtons() {
+  const container = document.querySelector(
+    "#dashboardFilterBar .filter-tabs-container"
+  );
+  const filterTabs = document.querySelector("#dashboardFilterBar .filter-tabs");
+  const leftBtn = document.querySelector(
+    "#dashboardFilterBar .filter-scroll-left"
+  );
+  const rightBtn = document.querySelector(
+    "#dashboardFilterBar .filter-scroll-right"
+  );
+
+  if (!container || !filterTabs || !leftBtn || !rightBtn) return;
+
+  const containerWidth = container.offsetWidth;
+  const tabsWidth = filterTabs.scrollWidth;
+  const maxScroll = Math.max(0, tabsWidth - containerWidth);
+
+  // スクロールが必要かどうかを判定
+  const needsScroll = tabsWidth > containerWidth;
+
+  // スクロールが必要な場合のみボタンを表示
+  if (needsScroll) {
+    leftBtn.classList.add("visible");
+    rightBtn.classList.add("visible");
+  } else {
+    leftBtn.classList.remove("visible");
+    rightBtn.classList.remove("visible");
+    // スクロールが不要になった場合は位置をリセット
+    dashboardFilterTabsScrollPosition = 0;
+    filterTabs.style.transform = "translateX(0)";
+  }
+
+  leftBtn.disabled = dashboardFilterTabsScrollPosition <= 0;
+  rightBtn.disabled = dashboardFilterTabsScrollPosition >= maxScroll;
 }
 
 // ダッシュボード用のタスクフィルタリング
