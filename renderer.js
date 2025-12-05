@@ -4276,7 +4276,7 @@ function renderKanban() {
   renderKanbanFilterTabs();
 
   let incompleteTasks = tasks.filter(
-    (t) => !t.completed && getTaskProgress(t) < 100
+    (t) => !t.completed && getTaskProgress(t) < 100 && !hasSubtasks(t.id)
   );
 
   // セクションフィルター適用
