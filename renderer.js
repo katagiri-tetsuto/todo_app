@@ -4386,12 +4386,14 @@ function renderKanbanCard(task) {
     }
 
     dueHtml = `<span class="kanban-card-due ${dueClass}">${dueText}</span>`;
+  } else {
+    dueHtml = `<span class="kanban-card-due empty"></span>`;
   }
 
   // 優先度
   const priorityHtml = priority
     ? `<span class="kanban-card-priority ${priority.dot}"><span class="priority-dot ${priority.dot}"></span>${priority.label}</span>`
-    : "";
+    : `<span class="kanban-card-priority empty"></span>`;
 
   // リンクアイコン
   const linkHtml = task.link

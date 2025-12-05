@@ -4004,6 +4004,13 @@ body {
   color: #f59e0b;
 }
 
+.kanban-card-due.empty,
+.kanban-card-priority.empty {
+  background: transparent;
+  min-width: 40px;
+  visibility: hidden;
+}
+
 /* カンバン列のカラー */
 .kanban-column[data-column="unassigned"] .kanban-column-header {
   border-bottom-color: #6b7280;
