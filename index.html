@@ -859,79 +859,79 @@
           </div>
         </div>
 
-        <!-- ダッシュボード -->
-        <div class="dashboard-container" id="dashboardContainer">
-          <!-- ダッシュボード用フィルターバー -->
-          <div class="filter-bar dashboard-filter-bar" id="dashboardFilterBar">
-            <div class="filter-left">
-              <div class="search-container">
-                <button
-                  class="search-btn"
-                  onclick="toggleDashboardSearch()"
-                  title="検索"
+        <!-- ダッシュボード用フィルターバー -->
+        <div class="filter-bar dashboard-filter-bar" id="dashboardFilterBar">
+          <div class="filter-left">
+            <div class="search-container">
+              <button
+                class="search-btn"
+                onclick="toggleDashboardSearch()"
+                title="検索"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.3-4.3" />
-                  </svg>
-                </button>
-                <div class="search-box" id="dashboardSearchBox">
-                  <input
-                    type="text"
-                    class="search-input"
-                    id="dashboardSearchInput"
-                    placeholder="タスク名を検索..."
-                    oninput="handleDashboardSearch(this.value)"
-                  />
-                  <button
-                    class="search-clear-btn"
-                    onclick="clearDashboardSearch()"
-                    title="クリア"
-                  >
-                    ×
-                  </button>
-                </div>
-              </div>
-              <div class="filter-tabs-wrapper">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </button>
+              <div class="search-box" id="dashboardSearchBox">
+                <input
+                  type="text"
+                  class="search-input"
+                  id="dashboardSearchInput"
+                  placeholder="タスク名を検索..."
+                  oninput="handleDashboardSearch(this.value)"
+                />
                 <button
-                  class="filter-scroll-btn filter-scroll-left"
-                  onclick="scrollDashboardFilterTabs('left')"
-                  title="左にスクロール"
+                  class="search-clear-btn"
+                  onclick="clearDashboardSearch()"
+                  title="クリア"
                 >
-                  ◀
-                </button>
-                <div class="filter-tabs-container">
-                  <div class="filter-tabs" id="dashboardFilterTabs">
-                    <button
-                      class="filter-tab active"
-                      data-filter="all"
-                      onclick="filterDashboardBySection('all')"
-                    >
-                      すべて
-                    </button>
-                  </div>
-                </div>
-                <button
-                  class="filter-scroll-btn filter-scroll-right"
-                  onclick="scrollDashboardFilterTabs('right')"
-                  title="右にスクロール"
-                >
-                  ▶
+                  ×
                 </button>
               </div>
             </div>
+            <div class="filter-tabs-wrapper">
+              <button
+                class="filter-scroll-btn filter-scroll-left"
+                onclick="scrollDashboardFilterTabs('left')"
+                title="左にスクロール"
+              >
+                ◀
+              </button>
+              <div class="filter-tabs-container">
+                <div class="filter-tabs" id="dashboardFilterTabs">
+                  <button
+                    class="filter-tab active"
+                    data-filter="all"
+                    onclick="filterDashboardBySection('all')"
+                  >
+                    すべて
+                  </button>
+                </div>
+              </div>
+              <button
+                class="filter-scroll-btn filter-scroll-right"
+                onclick="scrollDashboardFilterTabs('right')"
+                title="右にスクロール"
+              >
+                ▶
+              </button>
+            </div>
           </div>
+        </div>
 
+        <!-- ダッシュボード -->
+        <div class="dashboard-container" id="dashboardContainer">
           <div class="dashboard-score-panels">
             <div class="score-panel not-started">
               <div class="score-panel-icon">
