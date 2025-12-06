@@ -54,7 +54,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "タスク管理"
+      "shortcutName": "タスク管理",
+      "uninstallDisplayName": "タスク管理",
+      "deleteAppDataOnUninstall": false
     },
     "mac": {
       "target": [
