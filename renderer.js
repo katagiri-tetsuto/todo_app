@@ -4358,10 +4358,16 @@ function sortKanbanTasks(tasksToSort) {
 // カンバン用検索トグル
 function toggleKanbanSearch() {
   const searchBox = document.getElementById("kanbanSearchBox");
+  const searchBtn = document.querySelector("#kanbanFilterBar .search-btn");
   const searchInput = document.getElementById("kanbanSearchInput");
   if (searchBox) {
-    searchBox.classList.toggle("active");
-    if (searchBox.classList.contains("active")) {
+    searchBox.classList.toggle("visible");
+    if (searchBtn)
+      searchBtn.classList.toggle(
+        "active",
+        searchBox.classList.contains("visible")
+      );
+    if (searchBox.classList.contains("visible")) {
       searchInput.focus();
     }
   }
@@ -4515,7 +4521,7 @@ function renderKanban() {
   // 検索フィルター適用
   if (kanbanSearchQuery) {
     incompleteTasks = incompleteTasks.filter((t) =>
-      t.title.toLowerCase().includes(kanbanSearchQuery)
+      t.name.toLowerCase().includes(kanbanSearchQuery)
     );
   }
 
@@ -4915,13 +4921,18 @@ function findTaskById(taskId) {
   return null;
 }
 
-// ダッシュボードのスコアパネルを更新
 // ダッシュボード検索の表示/非表示
 function toggleDashboardSearch() {
   const searchBox = document.getElementById("dashboardSearchBox");
+  const searchBtn = document.querySelector("#dashboardFilterBar .search-btn");
   if (searchBox) {
-    searchBox.classList.toggle("show");
-    if (searchBox.classList.contains("show")) {
+    searchBox.classList.toggle("visible");
+    if (searchBtn)
+      searchBtn.classList.toggle(
+        "active",
+        searchBox.classList.contains("visible")
+      );
+    if (searchBox.classList.contains("visible")) {
       const searchInput = document.getElementById("dashboardSearchInput");
       if (searchInput) searchInput.focus();
     }
