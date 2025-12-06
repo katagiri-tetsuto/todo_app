@@ -559,7 +559,6 @@ body {
 
 /* セクション追加ボタン */
 .add-section-btn {
-  width: 150px;
   padding: 3px 14px;
   background: transparent;
   border: 1px dashed var(--accent-blue);
@@ -569,6 +568,8 @@ body {
   cursor: pointer;
   transition: all 0.2s;
   text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .add-section-btn:hover {
