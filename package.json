@@ -1,7 +1,7 @@
 {
-  "name": "todo-app",
+  "name": "task-manager",
   "version": "1.0.0",
-  "description": "シンプルなTodoデスクトップアプリケーション",
+  "description": "シンプルなタスク管理デスクトップアプリケーション",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -27,8 +27,8 @@
     "lucide": "^0.555.0"
   },
   "build": {
-    "appId": "com.todoapp.desktop",
-    "productName": "Todo App",
+    "appId": "com.taskmanager.desktop",
+    "productName": "タスク管理",
     "directories": {
       "output": "${env.TEMP}/todo-app-dist"
     },
@@ -54,7 +54,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Todo App"
+      "shortcutName": "タスク管理"
     },
     "mac": {
       "target": [
