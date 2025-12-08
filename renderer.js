@@ -3148,6 +3148,23 @@ function saveInlineEdit() {
     }
 
     task[field] = newValue;
+
+    // 親の優先度設定を未設定の子タスクへ伝播
+    if (field === "priority" && newValue) {
+      const propagatePriorityToEmptyChildren = (parentId) => {
+        tasks
+          .filter((t) => t.parentId === parentId)
+          .forEach((child) => {
+            if (!child.priority) {
+              child.priority = newValue;
+            }
+            propagatePriorityToEmptyChildren(child.id);
+          });
+      };
+
+      propagatePriorityToEmptyChildren(task.id);
+    }
+
     saveTasks();
   }
 
