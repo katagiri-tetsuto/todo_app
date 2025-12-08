@@ -2345,6 +2345,23 @@ function showCalendarPicker(cell, task) {
 
     task.dueDate = dateValue;
     task.recurrence = recurrenceValue;
+
+    // 親に期限を設定した際、未設定の子にも同じ期限を伝播させる
+    if (dateValue) {
+      const propagateDueDateToEmptyChildren = (parentId) => {
+        tasks
+          .filter((t) => t.parentId === parentId)
+          .forEach((child) => {
+            if (!child.dueDate) {
+              child.dueDate = dateValue;
+            }
+            propagateDueDateToEmptyChildren(child.id);
+          });
+      };
+
+      propagateDueDateToEmptyChildren(task.id);
+    }
+
     saveTasks();
     editingCell = null;
     renderSections();
