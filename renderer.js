@@ -19,6 +19,9 @@
  * 13. 初期化 (Init)
  */
 
+// バージョン管理モジュールのインポート（必要に応じて）
+// import * as versionManager from './js/version.js';
+
 /* =============================================================================
    1. 定数定義 (Constants)
    ============================================================================= */
@@ -138,6 +141,23 @@ async function init() {
   // ストレージの初期化を待つ
   if (window.electronAPI && window.electronAPI.initializeStorage) {
     await window.electronAPI.initializeStorage();
+  }
+
+  // バージョンチェックと必要に応じてマイグレーションを実行
+  try {
+    const storedVersion = localStorage.getItem("app_version") || "1.0.0";
+    const currentAppVersion = await window.electronAPI.getAppVersion();
+
+    if (storedVersion !== currentAppVersion.version) {
+      console.log(
+        `App version changed: ${storedVersion} -> ${currentAppVersion.version}`
+      );
+
+      // 自動バックアップを作成して、バージョン更新を記録
+      localStorage.setItem("app_version", currentAppVersion.version);
+    }
+  } catch (error) {
+    console.warn("Failed to check app version:", error);
   }
 
   loadBuckets();

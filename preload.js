@@ -47,6 +47,17 @@ contextBridge.exposeInMainWorld("electronAPI", {
       return false;
     }
   },
+
+  // バージョン管理 API
+  getAppVersion: () => ipcRenderer.invoke("get-app-version"),
+  checkMigration: (currentVersion) =>
+    ipcRenderer.invoke("check-migration", currentVersion),
+
+  // バックアップ/復元 API
+  createBackup: (filename) => ipcRenderer.invoke("create-backup", filename),
+  restoreBackup: (backupFilename) =>
+    ipcRenderer.invoke("restore-backup", backupFilename),
+  listBackups: () => ipcRenderer.invoke("list-backups"),
 });
 
 // localStorage のポリフィル
