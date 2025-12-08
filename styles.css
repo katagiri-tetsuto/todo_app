@@ -1380,10 +1380,11 @@ body {
   left: 0;
   right: 0;
   top: -4px;
-  height: 4px;
+  height: 6px;
   background: var(--accent-blue);
-  border-radius: 2px;
-  z-index: 10;
+  border-radius: 3px;
+  box-shadow: 0 0 8px rgba(0, 120, 212, 0.6);
+  z-index: 12;
 }
 
 .section.section-drop-below::after {
@@ -1392,10 +1393,11 @@ body {
   left: 0;
   right: 0;
   bottom: -4px;
-  height: 4px;
+  height: 6px;
   background: var(--accent-blue);
-  border-radius: 2px;
-  z-index: 10;
+  border-radius: 3px;
+  box-shadow: 0 0 8px rgba(0, 120, 212, 0.6);
+  z-index: 12;
 }
 
 .section-action-btn.delete:hover {
