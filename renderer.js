@@ -3803,20 +3803,18 @@ function setupSectionDragAndDrop() {
 
     // セクションの位置を入れ替え
     const dragIndex = sections.findIndex((s) => s.id === draggingSectionId);
-    const targetIndex = sections.findIndex((s) => s.id === targetSectionId);
+    let targetIndex = sections.findIndex((s) => s.id === targetSectionId);
 
     if (dragIndex === -1 || targetIndex === -1) return;
 
-    // セクションを移動
+    // 移動対象を取り除く（targetIndexを前倒し）
     const [movedSection] = sections.splice(dragIndex, 1);
-
-    // 挿入位置を調整
-    let insertIndex = targetIndex;
     if (dragIndex < targetIndex) {
-      insertIndex = isAbove ? targetIndex - 1 : targetIndex;
-    } else {
-      insertIndex = isAbove ? targetIndex : targetIndex + 1;
+      targetIndex -= 1;
     }
+
+    // 挿入位置を決定（必ず0以上になるように調整）
+    const insertIndex = Math.max(0, isAbove ? targetIndex : targetIndex + 1);
 
     sections.splice(insertIndex, 0, movedSection);
 
