@@ -134,7 +134,12 @@ let currentView = "list";
 /* =============================================================================
    3. 初期化 (Init)
    ============================================================================= */
-function init() {
+async function init() {
+  // ストレージの初期化を待つ
+  if (window.electronAPI && window.electronAPI.initializeStorage) {
+    await window.electronAPI.initializeStorage();
+  }
+
   loadBuckets();
   loadCurrentBucket();
   loadSettings();
@@ -6637,4 +6642,8 @@ function formatDateTime(date) {
    ============================================================================= */
 
 // アプリを初期化
-init();
+init().catch((error) => {
+  console.error("Failed to initialize application:", error);
+  // ローカルストレージキャッシュで続行
+  init();
+});
