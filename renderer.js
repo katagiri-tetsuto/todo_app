@@ -2152,6 +2152,7 @@ function showCalendarPicker(cell, task) {
       </div>
       <div class="calendar-footer">
         <button class="calendar-clear-btn">クリア</button>
+        <button class="calendar-today-btn">今日</button>
       </div>
     `;
 
@@ -2314,6 +2315,16 @@ function showCalendarPicker(cell, task) {
         e.stopPropagation();
         selectedDate = null;
         saveAndClose("", getRecurrenceValue());
+      });
+    }
+
+    // 今日ボタン
+    const todayBtn = picker.querySelector(".calendar-today-btn");
+    if (todayBtn) {
+      todayBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedDate = new Date();
+        saveAndClose(formatDate(selectedDate), getRecurrenceValue());
       });
     }
 
