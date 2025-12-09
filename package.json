@@ -27,8 +27,8 @@
     "lucide": "^0.555.0"
   },
   "build": {
-    "appId": "com.taskmanager.desktop",
-    "productName": "タスク管理",
+    "appId": "com.taskapp.desktop",
+    "productName": "task-app",
     "directories": {
       "output": "${env.TEMP}/todo-app-dist"
     },
@@ -54,8 +54,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "タスク管理",
-      "uninstallDisplayName": "タスク管理",
+      "shortcutName": "task-app",
+      "uninstallDisplayName": "task-app",
       "deleteAppDataOnUninstall": false
     },
     "mac": {
