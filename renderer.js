@@ -2410,13 +2410,16 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
       const priority = PRIORITIES[task.priority];
       const isSubtask = task.parentId ? true : false;
       const taskDepth = getTaskDepth(task);
-      const taskHasSubtasks = hasSubtasks(task.id);
+      // 実際に表示される子タスクがあるかチェック
+      const hasVisibleSubtasks = visibleTasks.some(
+        (t) => t.parentId === task.id
+      );
       const isCollapsed = collapsedTasks.has(task.id);
       const rowsToParent = getRowsToParent(task, index);
       const progressValue = getTaskProgress(task);
 
       let buttonHtml;
-      if (taskHasSubtasks) {
+      if (hasVisibleSubtasks) {
         buttonHtml = `<button class="collapse-btn ${
           isCollapsed ? "collapsed" : ""
         }" onclick="toggleCollapse(${task.id})" title="${
