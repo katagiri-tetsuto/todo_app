@@ -2308,8 +2308,16 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
       const progress = getTaskProgress(task);
       // 進捗100%でも、子タスクを持つ親タスクは表示し続ける
       if (progress >= 100) {
-        const hasChildren = visibleTasks.some((t) => t.parentId === task.id);
-        return hasChildren;
+        // 全タスクから子の有無をチェック（完了・未完了問わず）
+        const hasChildren = tasks.some((t) => t.parentId === task.id);
+        if (hasChildren) return true;
+
+        // 親タスクが展開されている完了した子タスクも表示
+        if (task.parentId && !collapsedTasks.has(task.parentId)) {
+          return true;
+        }
+
+        return false;
       }
       return true;
     });
@@ -2404,16 +2412,22 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
     return 1;
   }
 
+  // 各タスクに表示される子タスクがあるかを事前に計算
+  const tasksWithVisibleChildren = new Set();
+  visibleTasks.forEach((task) => {
+    if (task.parentId) {
+      tasksWithVisibleChildren.add(task.parentId);
+    }
+  });
+
   const taskRowsHtml = visibleTasks
     .map((task, index) => {
       const dueStatus = getDueStatus(task.dueDate);
       const priority = PRIORITIES[task.priority];
       const isSubtask = task.parentId ? true : false;
       const taskDepth = getTaskDepth(task);
-      // 実際に表示される子タスクがあるかチェック
-      const hasVisibleSubtasks = visibleTasks.some(
-        (t) => t.parentId === task.id
-      );
+      // 事前に計算した結果を使用
+      const hasVisibleSubtasks = tasksWithVisibleChildren.has(task.id);
       const isCollapsed = collapsedTasks.has(task.id);
       const rowsToParent = getRowsToParent(task, index);
       const progressValue = getTaskProgress(task);
