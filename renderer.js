@@ -804,10 +804,7 @@ function toggleTask(id) {
     }
     updateDescendants(id, newCompletedState);
 
-    // 親タスクの完了状態も更新（子タスクがすべて完了したら親も完了）
-    const completedParents = updateParentCompletedState(task.parentId);
-
-    // 親タスクのIDリストを収集（完了していない親も含む）
+    // 親タスクのIDリストを収集
     const allParentIds = [];
     let currentParentId = task.parentId;
     while (currentParentId) {
@@ -820,23 +817,20 @@ function toggleTask(id) {
 
     // 完了時：アニメーション実行後にレンダリング（非表示になる前にアニメーション）
     if (newCompletedState) {
-      // アニメーション対象のタスクIDリスト（自分 + 子タスク + 完了した親）
+      // アニメーション対象のタスクIDリスト（自分 + 子タスク）
       const animationTargets = [
         id,
         ...completedDescendants,
-        ...completedParents,
       ];
 
-      // 先に進捗バーの表示だけ更新（自分と子タスクと完了した親）
+      // 先に進捗バーの表示だけ更新（自分と子タスク）
       animationTargets.forEach((targetId) => {
         updateTaskRowDisplay(targetId);
       });
 
-      // 完了していない親タスクの進捗バーも更新
+      // 親タスクの進捗バーも更新
       allParentIds.forEach((parentId) => {
-        if (!completedParents.includes(parentId)) {
-          updateTaskRowDisplay(parentId);
-        }
+        updateTaskRowDisplay(parentId);
       });
 
       // アニメーション開始時にフラグをセット
@@ -1079,9 +1073,6 @@ function undoComplete() {
         }
       }
     });
-
-    // 親タスクの状態を更新
-    updateParentCompletedState(task.parentId);
 
     saveTasks();
     renderSections();
@@ -2321,7 +2312,12 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
   if (!showCompletedByFilter && !showCompletedBySetting) {
     visibleTasks = visibleTasks.filter((task) => {
       const progress = getTaskProgress(task);
-      return progress < 100;
+      // 進捗100%でも、子タスクを持つ親タスクは表示し続ける
+      if (progress >= 100) {
+        const hasChildren = visibleTasks.some((t) => t.parentId === task.id);
+        return hasChildren;
+      }
+      return true;
     });
   }
 
@@ -2842,23 +2838,15 @@ function updateProgress(id, value) {
       task.completedAt = null;
     }
 
-    // 親タスクの完了状態も更新
-    const completedParents = updateParentCompletedState(task.parentId);
-
     saveTasks();
 
     // 完了時にアニメーションを実行してからレンダリング
     if (!prevCompleted && newCompleted) {
-      // アニメーション対象のタスクIDリスト（自分 + 完了した親）
-      const animationTargets = [id, ...completedParents];
-
-      // 先に進捗バーの表示だけ更新（自分と完了した親）
-      animationTargets.forEach((targetId) => {
-        updateTaskRowDisplay(targetId);
-      });
+      // 先に進捗バーの表示だけ更新
+      updateTaskRowDisplay(id);
 
       // アニメーション実行後にレンダリング
-      playMultipleTaskCompleteAnimation(animationTargets, () => {
+      playMultipleTaskCompleteAnimation([id], () => {
         renderSections();
         showUndoToast(task.name);
       });
@@ -2868,33 +2856,6 @@ function updateProgress(id, value) {
   }
 }
 
-// 親タスクの完了状態を子タスクの進捗から更新（完了した親のIDリストを返す）
-function updateParentCompletedState(parentId, completedParents = []) {
-  if (!parentId) return completedParents;
-
-  const parent = tasks.find((t) => t.id === parentId);
-  if (!parent) return completedParents;
-
-  // 親の進捗を計算
-  const parentProgress = calculateParentProgress(parentId);
-  const wasCompleted = parent.completed;
-  const nowCompleted = parentProgress === 100;
-
-  parent.completed = nowCompleted;
-  parent.progress = parentProgress;
-
-  // 新しく完了した場合はリストに追加し、完了日を記録
-  if (!wasCompleted && nowCompleted) {
-    completedParents.push(parent.id);
-    parent.completedAt = new Date().toISOString();
-  } else if (wasCompleted && !nowCompleted) {
-    // 完了解除時はクリア
-    parent.completedAt = null;
-  }
-
-  // さらに上の親も更新
-  return updateParentCompletedState(parent.parentId, completedParents);
-}
 
 /**
  * スライダー操作中の表示更新（リアルタイム）
