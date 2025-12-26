@@ -818,10 +818,7 @@ function toggleTask(id) {
     // 完了時：アニメーション実行後にレンダリング（非表示になる前にアニメーション）
     if (newCompletedState) {
       // アニメーション対象のタスクIDリスト（自分 + 子タスク）
-      const animationTargets = [
-        id,
-        ...completedDescendants,
-      ];
+      const animationTargets = [id, ...completedDescendants];
 
       // 先に進捗バーの表示だけ更新（自分と子タスク）
       animationTargets.forEach((targetId) => {
@@ -1133,11 +1130,8 @@ function calculateParentProgress(taskId) {
   return Math.round(totalProgress / children.length);
 }
 
-// タスクの進捗を取得（子タスクがある場合は計算値を返す）
+// タスクの進捗を取得
 function getTaskProgress(task) {
-  if (hasSubtasks(task.id)) {
-    return calculateParentProgress(task.id);
-  }
   return typeof task.progress === "number" ? task.progress : 0;
 }
 
@@ -2500,15 +2494,11 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
               task.id
             }">
               <div class="progress-bar-container">
-                <input type="range" class="progress-slider${
-                  taskHasSubtasks ? " readonly" : ""
-                }" min="0" max="100" value="${progressValue}" data-id="${
+                <input type="range" class="progress-slider" min="0" max="100" value="${progressValue}" data-id="${
         task.id
-      }"${
-        taskHasSubtasks
-          ? " disabled"
-          : ` onchange="updateProgress(${task.id}, this.value)" oninput="updateProgressDisplay(this)"`
-      }>
+      }" onchange="updateProgress(${
+        task.id
+      }, this.value)" oninput="updateProgressDisplay(this)">
                 <span class="progress-value${
                   progressValue === 100 ? " completed" : ""
                 }">${progressValue}%</span>
@@ -2855,7 +2845,6 @@ function updateProgress(id, value) {
     }
   }
 }
-
 
 /**
  * スライダー操作中の表示更新（リアルタイム）
