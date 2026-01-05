@@ -1758,6 +1758,51 @@ body {
   color: var(--text-muted);
 }
 
+/* メモアイコン */
+.task-memo {
+  width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.memo-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.task-row:hover .memo-btn {
+  opacity: 0.5;
+  pointer-events: auto;
+}
+
+.memo-btn:hover {
+  opacity: 1;
+  color: var(--accent-blue);
+}
+
+.memo-btn.has-memo {
+  opacity: 1;
+  color: var(--accent-purple);
+  pointer-events: auto;
+}
+
+.memo-btn.has-memo:hover {
+  color: var(--accent-blue);
+}
+
 .task-due {
   width: 120px;
   display: flex;
@@ -4261,4 +4306,126 @@ body {
   color: var(--text-tertiary);
   font-size: 12px;
   padding: 20px;
+}
+
+/* =============================================================================
+   メモモーダル
+   ============================================================================= */
+.memo-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.memo-modal-overlay.visible {
+  display: flex;
+}
+
+.memo-modal {
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  width: 500px;
+  max-width: 90vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.memo-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.memo-modal-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100% - 40px);
+}
+
+.memo-modal-close {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 20px;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+
+.memo-modal-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.memo-modal-content {
+  padding: 20px;
+  flex: 1;
+  overflow: hidden;
+}
+
+#memoTextarea {
+  width: 100%;
+  height: 200px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  color: var(--text-primary);
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+#memoTextarea:focus {
+  outline: none;
+  border-color: var(--accent-purple);
+}
+
+#memoTextarea::placeholder {
+  color: var(--text-muted);
+}
+
+.memo-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.memo-save-btn {
+  padding: 8px 20px;
+  background: var(--accent-purple);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.memo-save-btn:hover {
+  background: var(--accent-purple-hover);
 }

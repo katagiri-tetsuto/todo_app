@@ -2483,6 +2483,15 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
             }" data-field="name" data-id="${
         task.id
       }" draggable="true">${escapeHtml(task.name)}</div>
+            <div class="task-memo">
+              <button class="memo-btn${
+                task.memo ? " has-memo" : ""
+              }" onclick="openMemoModal(${task.id})" title="${
+        task.memo ? "メモを編集" : "メモを追加"
+      }">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
+              </button>
+            </div>
             <div class="task-due editable" data-field="dueDate" data-id="${
               task.id
             }">
@@ -6515,6 +6524,88 @@ function formatDateTime(date) {
   const minutes = String(date.getMinutes()).padStart(2, "0");
   return `${year}/${month}/${day} ${hours}:${minutes}`;
 }
+
+/* =============================================================================
+   メモ機能 (Memo)
+   ============================================================================= */
+
+/** 現在編集中のメモのタスクID */
+let currentMemoTaskId = null;
+
+/**
+ * メモモーダルを開く
+ * @param {number} taskId - タスクID
+ */
+function openMemoModal(taskId) {
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task) return;
+
+  currentMemoTaskId = taskId;
+
+  const overlay = document.getElementById("memoModalOverlay");
+  const title = document.getElementById("memoModalTitle");
+  const textarea = document.getElementById("memoTextarea");
+
+  title.textContent = task.name || "メモ";
+  textarea.value = task.memo || "";
+
+  overlay.classList.add("visible");
+  textarea.focus();
+}
+
+/**
+ * メモモーダルを閉じる
+ * @param {Event} [event] - クリックイベント
+ */
+function closeMemoModal(event) {
+  if (event && event.target !== event.currentTarget) {
+    return;
+  }
+
+  const overlay = document.getElementById("memoModalOverlay");
+  overlay.classList.remove("visible");
+  currentMemoTaskId = null;
+}
+
+/**
+ * メモを保存
+ */
+function saveMemo() {
+  if (currentMemoTaskId === null) return;
+
+  const task = tasks.find((t) => t.id === currentMemoTaskId);
+  if (!task) return;
+
+  const textarea = document.getElementById("memoTextarea");
+  const memoText = textarea.value.trim();
+
+  task.memo = memoText || null;
+  task.updatedAt = new Date().toISOString();
+
+  saveTasks();
+  closeMemoModal();
+  renderSections();
+}
+
+// Escキーでモーダルを閉じる
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const memoOverlay = document.getElementById("memoModalOverlay");
+    if (memoOverlay && memoOverlay.classList.contains("visible")) {
+      closeMemoModal();
+    }
+  }
+});
+
+// Ctrl+Enterでメモを保存
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    const memoOverlay = document.getElementById("memoModalOverlay");
+    if (memoOverlay && memoOverlay.classList.contains("visible")) {
+      saveMemo();
+    }
+  }
+});
 
 /* =============================================================================
    アプリケーション起動

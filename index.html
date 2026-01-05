@@ -239,6 +239,31 @@
           </div>
         </div>
 
+        <!-- メモモーダル -->
+        <div
+          class="memo-modal-overlay"
+          id="memoModalOverlay"
+          onclick="closeMemoModal(event)"
+        >
+          <div class="memo-modal">
+            <div class="memo-modal-header">
+              <h2 id="memoModalTitle">メモ</h2>
+              <button class="memo-modal-close" onclick="closeMemoModal()">
+                ×
+              </button>
+            </div>
+            <div class="memo-modal-content">
+              <textarea
+                id="memoTextarea"
+                placeholder="メモを入力..."
+              ></textarea>
+            </div>
+            <div class="memo-modal-footer">
+              <button class="memo-save-btn" onclick="saveMemo()">保存</button>
+            </div>
+          </div>
+        </div>
+
         <!-- ビュータブ -->
         <div class="view-tabs">
           <button
