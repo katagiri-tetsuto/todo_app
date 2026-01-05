@@ -4173,48 +4173,38 @@ function updateStorageUsage() {
       const itemSize = (localStorage[key].length + key.length) * 2; // UTF-16のため2倍
       totalSize += itemSize;
       if (
-        key === "sections" ||
-        key === "collapsedSections" ||
-        key === "sortConfig" ||
-        key === "currentSectionId"
+        key.startsWith("tasks_") ||
+        key.startsWith("sections_") ||
+        key.startsWith("collapsedTasks_") ||
+        key.startsWith("collapsedSections_") ||
+        key === "buckets"
       ) {
         taskDataSize += itemSize;
       }
     }
   }
 
-  // タスク数をカウント
-  let taskCount = 0;
-  let completedCount = 0;
-  sections.forEach((section) => {
-    section.tasks.forEach((task) => {
-      taskCount++;
-      if (task.completed) completedCount++;
-      if (task.children) {
-        task.children.forEach((child) => {
-          taskCount++;
-          if (child.completed) completedCount++;
-        });
-      }
-    });
-  });
+  // タスク数をカウント（現在のバケットのタスク）
+  let taskCount = tasks.length;
+  let completedCount = tasks.filter((t) => t.completed).length;
 
-  // サイズをフォーマット
-  const formatSize = (bytes) => {
-    if (bytes < 1024) return bytes + " B";
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  // サイズをKBでフォーマット
+  const formatSizeKB = (bytes) => {
+    return (bytes / 1024).toFixed(1) + " KB";
   };
 
   // 5MBを上限として使用率を計算
   const maxSize = 5 * 1024 * 1024;
+  const maxSizeKB = 5 * 1024; // 5120 KB
   const usagePercent = Math.min((totalSize / maxSize) * 100, 100);
 
   // 表示を更新
   storageUsageEl.innerHTML = `
     <div class="storage-info">
       <div class="storage-stats">
-        <span>使用量: <strong>${formatSize(totalSize)}</strong> / 5 MB</span>
+        <span>使用量: <strong>${formatSizeKB(
+          totalSize
+        )}</strong> / ${maxSizeKB} KB</span>
         <span>タスク: <strong>${taskCount}</strong>件 (完了: ${completedCount}件)</span>
       </div>
       <div class="storage-bar-container">
