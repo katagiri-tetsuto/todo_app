@@ -2417,20 +2417,28 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
     }
   });
 
+  // 各タスクに未完了の子タスクがあるかを事前に計算
+  const tasksWithIncompleteChildren = new Set();
+  tasks.forEach((task) => {
+    if (task.parentId && !task.completed) {
+      tasksWithIncompleteChildren.add(task.parentId);
+    }
+  });
+
   const taskRowsHtml = visibleTasks
     .map((task, index) => {
       const dueStatus = getDueStatus(task.dueDate);
       const priority = PRIORITIES[task.priority];
       const isSubtask = task.parentId ? true : false;
       const taskDepth = getTaskDepth(task);
-      // 事前に計算した結果を使用
-      const hasVisibleSubtasks = tasksWithVisibleChildren.has(task.id);
+      // 未完了の子タスクがあるかどうか
+      const hasIncompleteChildren = tasksWithIncompleteChildren.has(task.id);
       const isCollapsed = collapsedTasks.has(task.id);
       const rowsToParent = getRowsToParent(task, index);
       const progressValue = getTaskProgress(task);
 
       let buttonHtml;
-      if (hasVisibleSubtasks) {
+      if (hasIncompleteChildren) {
         buttonHtml = `<button class="collapse-btn ${
           isCollapsed ? "collapsed" : ""
         }" onclick="toggleCollapse(${task.id})" title="${
