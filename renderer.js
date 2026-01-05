@@ -755,6 +755,7 @@ function toggleTask(id) {
       task.dueDate
     ) {
       const nextDate = getNextRecurrenceDate(task.dueDate, task.recurrence);
+
       if (nextDate) {
         // 繰り返しタスク用の元に戻す状態を保存
         saveUndoState(task, "recurrence-complete");
@@ -772,6 +773,7 @@ function toggleTask(id) {
         // 完了状態にせず、次の日付に更新
         task.dueDate = nextDate;
         task.progress = 0;
+
         // 子タスクも未完了にリセット
         function resetDescendants(parentId) {
           tasks
@@ -1456,7 +1458,22 @@ function getNextRecurrenceDate(currentDate, recurrence) {
 
   // オブジェクト形式の繰り返し設定
   if (typeof recurrence === "object") {
-    if (recurrence.type === "periodic") {
+    if (recurrence.type === "manual") {
+      // 手動：指定した日付リストから次の日付を取得
+      const dates = recurrence.dates || [];
+      const currentTime = date.getTime();
+
+      // 現在日より後の最初の日付を探す
+      for (const dateStr of dates) {
+        const d = new Date(dateStr.replace(/\//g, "-"));
+        d.setHours(0, 0, 0, 0);
+        if (d.getTime() > currentTime) {
+          return formatDate(d);
+        }
+      }
+      // 次の日付がなければnullを返す（期限を空白にする）
+      return null;
+    } else if (recurrence.type === "periodic") {
       // 定期的：完了後X日
       date.setDate(date.getDate() + (recurrence.days || 7));
       return formatDate(date);
@@ -1657,6 +1674,19 @@ function showCalendarPicker(cell, task) {
           )
         : new Set();
 
+    // 手動選択日付のセットを作成
+    const manualDatesSet = new Set();
+    if (
+      typeof task.recurrence === "object" &&
+      task.recurrence.type === "manual"
+    ) {
+      for (const dateStr of task.recurrence.dates || []) {
+        const d = new Date(dateStr.replace(/\//g, "-"));
+        d.setHours(0, 0, 0, 0);
+        manualDatesSet.add(d.getTime());
+      }
+    }
+
     let calendarDays = "";
 
     // 前月の日
@@ -1665,8 +1695,9 @@ function showCalendarPicker(cell, task) {
       const dateObj = new Date(displayYear, displayMonth - 1, day);
       dateObj.setHours(0, 0, 0, 0);
       const isRecurrence = recurrenceDates.has(dateObj.getTime());
+      const isManualDate = manualDatesSet.has(dateObj.getTime());
       let classes = "calendar-day other-month";
-      if (isRecurrence) classes += " recurrence";
+      if (isRecurrence || isManualDate) classes += " recurrence";
       calendarDays += `<div class="${classes}" data-date="${displayYear}-${String(
         displayMonth
       ).padStart(2, "0")}-${String(day).padStart(2, "0")}">${day}</div>`;
@@ -1684,10 +1715,12 @@ function showCalendarPicker(cell, task) {
       const isSelected =
         selectedDate && dateObj.getTime() === selectedDate.getTime();
       const isRecurrence = recurrenceDates.has(dateObj.getTime());
+      const isManualDate = manualDatesSet.has(dateObj.getTime());
       let classes = "calendar-day";
       if (isToday) classes += " today";
       if (isSelected) classes += " selected";
-      if (isRecurrence && !isSelected) classes += " recurrence";
+      if ((isRecurrence || isManualDate) && !isSelected)
+        classes += " recurrence";
       calendarDays += `<div class="${classes}" data-date="${dateStr}">${day}</div>`;
     }
 
@@ -1698,8 +1731,9 @@ function showCalendarPicker(cell, task) {
       const dateObj = new Date(displayYear, displayMonth + 1, day);
       dateObj.setHours(0, 0, 0, 0);
       const isRecurrence = recurrenceDates.has(dateObj.getTime());
+      const isManualDate = manualDatesSet.has(dateObj.getTime());
       let classes = "calendar-day other-month";
-      if (isRecurrence) classes += " recurrence";
+      if (isRecurrence || isManualDate) classes += " recurrence";
       calendarDays += `<div class="${classes}" data-date="${displayYear}-${String(
         displayMonth + 2
       ).padStart(2, "0")}-${String(day).padStart(2, "0")}">${day}</div>`;
@@ -1719,6 +1753,9 @@ function showCalendarPicker(cell, task) {
     const isCustomType =
       typeof currentRecurrence === "object" &&
       currentRecurrence.type === "custom";
+    const isManualType =
+      typeof currentRecurrence === "object" &&
+      currentRecurrence.type === "manual";
     const isSimpleType = typeof currentRecurrence === "string";
 
     const periodicDays = isPeriodicType ? currentRecurrence.days : 7;
@@ -1738,6 +1775,7 @@ function showCalendarPicker(cell, task) {
     const customDayOfMonth = isCustomType
       ? currentRecurrence.dayOfMonth || 1
       : 1;
+    const manualDates = isManualType ? currentRecurrence.dates || [] : [];
 
     // 繰り返しタイプを判定
     let recurrenceType = "none";
@@ -1747,6 +1785,8 @@ function showCalendarPicker(cell, task) {
       recurrenceType = "periodic";
     } else if (isCustomType) {
       recurrenceType = "custom";
+    } else if (isManualType) {
+      recurrenceType = "manual";
     }
 
     picker.innerHTML = `
@@ -1798,6 +1838,9 @@ function showCalendarPicker(cell, task) {
             <option value="custom" ${
               recurrenceType === "custom" ? "selected" : ""
             }>カスタム</option>
+            <option value="manual" ${
+              recurrenceType === "manual" ? "selected" : ""
+            }>手動</option>
           </select>
         </div>
         <div class="recurrence-options periodic-options" style="display: ${
@@ -1942,6 +1985,18 @@ function showCalendarPicker(cell, task) {
           dayOfMonth: parseInt(dayOfMonthDropdown.dataset.value, 10),
         };
       }
+    } else if (type === "manual") {
+      // 手動日付リストを取得（task.recurrenceから）
+      const currentRecurrence = task.recurrence;
+      const dates =
+        typeof currentRecurrence === "object" &&
+        currentRecurrence.type === "manual"
+          ? currentRecurrence.dates || []
+          : [];
+      return {
+        type: "manual",
+        dates: dates,
+      };
     }
     return type;
   }
@@ -1985,8 +2040,19 @@ function showCalendarPicker(cell, task) {
       customOptions.style.display =
         e.target.value === "custom" ? "block" : "none";
 
-      // 繰り返し設定を更新してカレンダーを再描画
-      task.recurrence = getRecurrenceValue();
+      // 手動モードに切り替えた時は日付リストを初期化
+      if (e.target.value === "manual") {
+        const currentRecurrence = task.recurrence;
+        if (
+          typeof currentRecurrence !== "object" ||
+          currentRecurrence.type !== "manual"
+        ) {
+          task.recurrence = { type: "manual", dates: [] };
+        }
+      } else {
+        // 繰り返し設定を更新してカレンダーを再描画
+        task.recurrence = getRecurrenceValue();
+      }
       renderCalendar();
 
       // オプション表示変更後に位置を再調整
@@ -2061,13 +2127,56 @@ function showCalendarPicker(cell, task) {
       });
     });
 
-    // 日付クリック - ワンクリックで保存して閉じる
+    // 日付クリック
     picker.querySelectorAll(".calendar-day").forEach((dayEl) => {
       dayEl.addEventListener("click", (e) => {
         e.stopPropagation();
         const dateStr = dayEl.dataset.date;
-        selectedDate = new Date(dateStr);
-        saveAndClose(formatDate(selectedDate), getRecurrenceValue());
+        if (!dateStr) return;
+
+        const typeSelect = picker.querySelector(".recurrence-type-select");
+
+        // 手動モードの場合は日付を追加/削除
+        if (typeSelect.value === "manual") {
+          const currentRecurrence = task.recurrence;
+          let dates =
+            typeof currentRecurrence === "object" &&
+            currentRecurrence.type === "manual"
+              ? [...currentRecurrence.dates]
+              : [];
+
+          const formattedDate = formatDate(new Date(dateStr));
+          const index = dates.indexOf(formattedDate);
+
+          if (index >= 0) {
+            // 既に選択されている場合は削除
+            dates.splice(index, 1);
+          } else {
+            // 選択されていない場合は追加
+            dates.push(formattedDate);
+            // 日付順にソート
+            dates.sort(
+              (a, b) =>
+                new Date(a.replace(/\//g, "-")) -
+                new Date(b.replace(/\//g, "-"))
+            );
+          }
+
+          task.recurrence = { type: "manual", dates: dates };
+
+          // 最初の日付を期限日として設定
+          if (dates.length > 0) {
+            selectedDate = new Date(dates[0].replace(/\//g, "-"));
+          } else {
+            selectedDate = null;
+          }
+
+          renderCalendar();
+        } else {
+          // 通常モードの場合は保存して閉じる
+          selectedDate = new Date(dateStr);
+          saveAndClose(formatDate(selectedDate), getRecurrenceValue());
+        }
       });
     });
 
