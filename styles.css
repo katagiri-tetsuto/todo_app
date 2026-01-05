@@ -1790,17 +1790,17 @@ body {
 
 .memo-btn:hover {
   opacity: 1;
-  color: var(--accent-blue);
+  color: var(--accent-purple);
 }
 
 .memo-btn.has-memo {
-  opacity: 1;
+  opacity: 0.5;
   color: var(--accent-purple);
   pointer-events: auto;
 }
 
 .memo-btn.has-memo:hover {
-  color: var(--accent-blue);
+  opacity: 1;
 }
 
 .task-due {
