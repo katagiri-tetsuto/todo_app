@@ -264,11 +264,6 @@ function renderBucketList() {
               </div>
               <div class="bucket-card-body">
                 <h3 class="bucket-card-name">${escapeHtml(bucket.name)}</h3>
-                ${
-                  bucket.isDefault
-                    ? '<span class="bucket-card-badge">デフォルト</span>'
-                    : ""
-                }
               </div>
               <div class="bucket-card-stats">
                 <div class="bucket-stat">
