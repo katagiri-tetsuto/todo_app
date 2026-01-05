@@ -2306,16 +2306,13 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
   if (!showCompletedByFilter && !showCompletedBySetting) {
     visibleTasks = visibleTasks.filter((task) => {
       const progress = getTaskProgress(task);
-      // 進捗100%でも、子タスクを持つ親タスクは表示し続ける
+      // 進捗100%でも、未完了の子タスクを持つ親タスクは表示し続ける
       if (progress >= 100) {
-        // 全タスクから子の有無をチェック（完了・未完了問わず）
-        const hasChildren = tasks.some((t) => t.parentId === task.id);
-        if (hasChildren) return true;
-
-        // 親タスクが展開されている完了した子タスクも表示
-        if (task.parentId && !collapsedTasks.has(task.parentId)) {
-          return true;
-        }
+        // 未完了の子タスクがあるかチェック
+        const hasIncompleteChildren = tasks.some(
+          (t) => t.parentId === task.id && getTaskProgress(t) < 100
+        );
+        if (hasIncompleteChildren) return true;
 
         return false;
       }
