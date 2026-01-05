@@ -200,8 +200,22 @@ function toggleBucketList() {
   }
 }
 
-// バケット一覧を表示
-function showBucketList() {
+// バケット一覧を閉じる
+function closeBucketList() {
+  const overlay = document.getElementById("bucketListOverlay");
+  if (overlay) {
+    overlay.classList.remove("show");
+    setTimeout(() => {
+      overlay.remove();
+    }, 200);
+  }
+}
+
+// バケット一覧をレンダリング（更新）
+function renderBucketList() {
+  const content = document.getElementById("bucketListContent");
+  if (!content) return;
+
   if (buckets.length === 0) {
     content.innerHTML =
       '<div class="bucket-list-empty">バケットがありません</div>';
@@ -280,6 +294,46 @@ function showBucketList() {
         .join("")}
     </div>
   `;
+}
+
+// バケット一覧を表示
+function showBucketList() {
+  // オーバーレイを作成
+  const overlay = document.createElement("div");
+  overlay.className = "bucket-list-overlay";
+  overlay.id = "bucketListOverlay";
+  overlay.onclick = (e) => {
+    if (e.target === overlay) {
+      closeBucketList();
+    }
+  };
+
+  overlay.innerHTML = `
+    <div class="bucket-list-modal">
+      <div class="bucket-list-header">
+        <h2>バケット一覧</h2>
+        <button class="bucket-list-close" onclick="closeBucketList()">×</button>
+      </div>
+      <div class="bucket-list-content" id="bucketListContent">
+      </div>
+      <div class="bucket-list-footer">
+        <button class="bucket-add-btn" onclick="addNewBucketFromList()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          新しいバケットを追加
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  // コンテンツをレンダリング
+  renderBucketList();
+
+  // アニメーション用に少し遅延
+  setTimeout(() => {
+    overlay.classList.add("show");
+  }, 10);
 }
 
 // バケット内のタスク数を取得
