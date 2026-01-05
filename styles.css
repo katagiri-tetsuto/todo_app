@@ -1688,6 +1688,8 @@ body {
   align-items: center;
   justify-content: flex-start;
   margin-left: -10px;
+  position: relative;
+  z-index: 1;
 }
 
 .subtask-btn {
@@ -1706,6 +1708,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
+}
+
+.task-row:hover .subtask-btn {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .subtask-btn:hover {
