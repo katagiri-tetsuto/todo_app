@@ -331,14 +331,21 @@ function showBucketList() {
   }, 10);
 }
 
-// バケット内のタスク数を取得
+// バケット内のタスク数を取得（未完了かつ子タスクを持たないタスクのみカウント）
 function getTaskCountForBucket(bucketId) {
   const tasksKey = `tasks_${bucketId}`;
   const stored = localStorage.getItem(tasksKey);
   if (stored) {
     try {
       const bucketTasks = JSON.parse(stored);
-      return bucketTasks.length;
+      // 未完了のタスクのみを対象とする
+      const incompleteTasks = bucketTasks.filter((t) => !t.completed);
+      // 子タスクを持つタスクのIDを収集（未完了タスクの中で）
+      const parentIds = new Set(
+        incompleteTasks.filter((t) => t.parentId).map((t) => t.parentId)
+      );
+      // 未完了かつ子タスクを持たないタスクのみカウント
+      return incompleteTasks.filter((t) => !parentIds.has(t.id)).length;
     } catch (e) {
       return 0;
     }
@@ -2206,6 +2213,17 @@ function renderSections() {
       const allSectionTasks = tasks.filter((t) => t.sectionId === section.id);
       const isCollapsed = collapsedSections.has(section.id);
 
+      // 未完了かつ子タスクを持たないタスクのみカウント
+      const incompleteSectionTasks = allSectionTasks.filter(
+        (t) => !t.completed
+      );
+      const sectionParentIds = new Set(
+        incompleteSectionTasks.filter((t) => t.parentId).map((t) => t.parentId)
+      );
+      const sectionTaskCount = incompleteSectionTasks.filter(
+        (t) => !sectionParentIds.has(t.id)
+      ).length;
+
       return `
         <div class="section" data-section-id="${section.id}">
           <div class="section-header" draggable="true" onclick="toggleSectionCollapse(${
@@ -2221,7 +2239,7 @@ function renderSections() {
             }" onclick="event.stopPropagation(); startSectionNameEdit(this)">${
         escapeHtml(section.name) || "無題のセクション"
       }</span>
-            <span class="section-task-count">${allSectionTasks.length}</span>
+            <span class="section-task-count">${sectionTaskCount}</span>
             <div class="section-actions">
               <button class="section-action-btn delete" onclick="event.stopPropagation(); deleteSection(${
                 section.id
