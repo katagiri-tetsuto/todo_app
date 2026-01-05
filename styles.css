@@ -777,28 +777,42 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .tag-btn {
-  background: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
   border: none;
+  color: var(--text-muted);
   cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
+}
+
+.task-row:hover .tag-btn {
+  opacity: 0.7;
+  pointer-events: auto;
 }
 
 .tag-btn:hover {
-  background: var(--bg-hover);
+  opacity: 1;
+  color: var(--accent-purple);
 }
 
-.tag-color-indicator {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  display: block;
+.tag-btn.has-tag {
+  opacity: 0.7;
+  pointer-events: auto;
+}
+
+.tag-btn.has-tag:hover {
+  opacity: 1;
 }
 
 /* タグ選択ポップアップ */

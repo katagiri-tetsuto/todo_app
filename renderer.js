@@ -3051,16 +3051,14 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
                 const taskTag = task.tagId
                   ? tags.find((t) => t.id === task.tagId)
                   : null;
-                return `<button class="tag-btn" onclick="event.stopPropagation(); showTagSelector(${
+                return `<button class="tag-btn${
+                  taskTag ? " has-tag" : ""
+                }" onclick="event.stopPropagation(); showTagSelector(${
                   task.id
                 }, this)" title="${
                   taskTag ? escapeHtml(taskTag.name) : "タグを設定"
-                }">
-                  <span class="tag-color-indicator" style="background: ${
-                    taskTag ? taskTag.color : "transparent"
-                  }; ${
-                  !taskTag ? "border: 1px dashed var(--text-tertiary);" : ""
-                }"></span>
+                }"${taskTag ? ` style="color: ${taskTag.color}"` : ""}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
                 </button>`;
               })()}
             </div>
