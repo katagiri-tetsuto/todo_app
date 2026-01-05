@@ -2833,38 +2833,45 @@ function updateProgress(id, value) {
     const newProgress = parseInt(value);
     const newCompleted = newProgress === 100;
 
-    // 完了状態になる場合、元に戻すための状態を保存
+    // 進捗100%で完了状態に変わる場合は、toggleTaskと同じ処理を行う
     if (!prevCompleted && newCompleted) {
-      saveUndoState(task, "complete");
+      // チェックボックスと同じ動作にするため、toggleTaskを呼び出す
+      toggleTask(id);
+      return;
     }
 
-    task.progress = newProgress;
-    // 100%の場合は完了状態にする
-    task.completed = newCompleted;
-    // 更新日を記録
-    task.updatedAt = new Date().toISOString();
-    // 完了日を記録（完了時）またはクリア（未完了時）
-    if (!prevCompleted && newCompleted) {
-      task.completedAt = new Date().toISOString();
-    } else if (prevCompleted && !newCompleted) {
+    // 完了状態から未完了に戻る場合も、toggleTaskと同じ処理を行う
+    if (prevCompleted && !newCompleted) {
+      // まず進捗を更新
+      task.progress = newProgress;
+      task.completed = false;
       task.completedAt = null;
+      task.updatedAt = new Date().toISOString();
+
+      // 子タスクも未完了にする
+      function updateDescendants(parentId) {
+        tasks
+          .filter((t) => t.parentId === parentId)
+          .forEach((child) => {
+            child.completed = false;
+            child.progress = 0;
+            child.completedAt = null;
+            updateDescendants(child.id);
+          });
+      }
+      updateDescendants(id);
+
+      saveTasks();
+      renderSections();
+      return;
     }
+
+    // 通常の進捗更新（完了状態の変化なし）
+    task.progress = newProgress;
+    task.updatedAt = new Date().toISOString();
 
     saveTasks();
-
-    // 完了時にアニメーションを実行してからレンダリング
-    if (!prevCompleted && newCompleted) {
-      // 先に進捗バーの表示だけ更新
-      updateTaskRowDisplay(id);
-
-      // アニメーション実行後にレンダリング
-      playMultipleTaskCompleteAnimation([id], () => {
-        renderSections();
-        showUndoToast(task.name);
-      });
-    } else {
-      renderSections();
-    }
+    renderSections();
   }
 }
 
