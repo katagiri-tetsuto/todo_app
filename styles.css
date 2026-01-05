@@ -2623,13 +2623,15 @@ body {
 }
 
 .calendar-day.selected {
-  background: #0078d4;
-  color: white;
+  background: rgba(139, 92, 246, 0.3);
+  color: var(--accent-purple);
+  font-weight: 600;
 }
 
 .calendar-day.selected.today {
-  background: #0078d4;
-  color: white;
+  background: rgba(139, 92, 246, 0.3);
+  color: #0078d4;
+  font-weight: bold;
 }
 
 .calendar-day.recurrence {

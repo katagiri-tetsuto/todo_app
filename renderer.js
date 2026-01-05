@@ -1553,6 +1553,9 @@ function showCalendarPicker(cell, task) {
   let selectedDate = task.dueDate
     ? new Date(task.dueDate.replace(/\//g, "-"))
     : null;
+  if (selectedDate) {
+    selectedDate.setHours(0, 0, 0, 0);
+  }
 
   const picker = document.createElement("div");
   picker.className = "calendar-picker";
