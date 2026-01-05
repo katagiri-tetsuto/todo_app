@@ -264,6 +264,40 @@
           </div>
         </div>
 
+        <!-- タグ管理モーダル -->
+        <div
+          class="tag-manager-overlay"
+          id="tagManagerOverlay"
+          onclick="closeTagManager(event)"
+        >
+          <div class="tag-manager-modal">
+            <div class="tag-manager-header">
+              <h2>タグ管理</h2>
+              <button class="tag-manager-close" onclick="closeTagManager()">
+                ×
+              </button>
+            </div>
+            <div class="tag-manager-content">
+              <div class="tag-list" id="tagList"></div>
+              <div class="tag-add-row">
+                <input
+                  type="text"
+                  id="newTagName"
+                  placeholder="新しいタグ名"
+                  maxlength="20"
+                />
+                <input type="color" id="newTagColor" value="#8b5cf6" />
+                <button class="tag-add-btn" onclick="addNewTag()">追加</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- タスク用タグ選択ポップアップ -->
+        <div class="tag-selector-popup" id="tagSelectorPopup">
+          <div class="tag-selector-list" id="tagSelectorList"></div>
+        </div>
+
         <!-- ビュータブ -->
         <div class="view-tabs">
           <button
@@ -357,6 +391,29 @@
               onclick="addNewSection()"
             >
               ＋ セクションを追加
+            </button>
+            <button
+              class="tag-manage-btn"
+              id="tagManageBtn"
+              onclick="openTagManager()"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"
+                />
+                <path d="M7 7h.01" />
+              </svg>
+              タグ
             </button>
             <div class="filter-panel-container">
               <button class="filter-dropdown" onclick="toggleFilterPanel()">

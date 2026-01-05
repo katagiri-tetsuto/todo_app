@@ -18,6 +18,7 @@ const BUCKET_NAME_KEY = "bucketName";
 const SETTINGS_KEY = "settings";
 const BUCKETS_KEY = "buckets";
 const CURRENT_BUCKET_KEY = "currentBucketId";
+const TAGS_KEY = "tags";
 
 /** 優先度の定義 */
 const PRIORITIES = {
@@ -57,6 +58,9 @@ let tasks = [];
 
 /** セクション配列 */
 let sections = [];
+
+/** タグ配列 */
+let tags = [];
 
 /** 複数選択されたタスクID */
 let selectedTaskIds = new Set();

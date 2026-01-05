@@ -37,6 +37,7 @@ async function init() {
   loadBuckets();
   loadCurrentBucket();
   loadSettings();
+  loadTags();
 
   // バケット固有のデータを読み込み
   if (currentBucketId) {
@@ -670,6 +671,201 @@ function loadSections() {
     ];
     saveSections();
   }
+}
+
+/* =============================================================================
+   タグ管理 (Tags)
+   ============================================================================= */
+
+// タグを読み込み
+function loadTags() {
+  const stored = localStorage.getItem(TAGS_KEY);
+  if (stored) {
+    tags = JSON.parse(stored);
+  } else {
+    // デフォルトタグを作成
+    tags = [
+      { id: 1, name: "重要", color: "#ef4444" },
+      { id: 2, name: "進行中", color: "#f59e0b" },
+      { id: 3, name: "レビュー", color: "#8b5cf6" },
+      { id: 4, name: "完了待ち", color: "#22c55e" },
+    ];
+    saveTags();
+  }
+}
+
+// タグを保存
+function saveTags() {
+  localStorage.setItem(TAGS_KEY, JSON.stringify(tags));
+}
+
+// タグ管理モーダルを開く
+function openTagManager() {
+  const overlay = document.getElementById("tagManagerOverlay");
+  overlay.classList.add("active");
+  renderTagList();
+}
+
+// タグ管理モーダルを閉じる
+function closeTagManager(event) {
+  if (event && event.target !== event.currentTarget) return;
+  const overlay = document.getElementById("tagManagerOverlay");
+  overlay.classList.remove("active");
+}
+
+// タグリストをレンダリング
+function renderTagList() {
+  const listEl = document.getElementById("tagList");
+  if (!listEl) return;
+
+  listEl.innerHTML = tags
+    .map(
+      (tag) => `
+    <div class="tag-item" data-tag-id="${tag.id}">
+      <span class="tag-color-preview" style="background: ${tag.color}"></span>
+      <input type="text" class="tag-name-input" value="${escapeHtml(tag.name)}" 
+        onchange="updateTagName(${tag.id}, this.value)" maxlength="20">
+      <input type="color" class="tag-color-input" value="${tag.color}" 
+        onchange="updateTagColor(${tag.id}, this.value)">
+      <button class="tag-delete-btn" onclick="deleteTag(${
+        tag.id
+      })" title="削除">×</button>
+    </div>
+  `
+    )
+    .join("");
+}
+
+// 新しいタグを追加
+function addNewTag() {
+  const nameInput = document.getElementById("newTagName");
+  const colorInput = document.getElementById("newTagColor");
+
+  const name = nameInput.value.trim();
+  if (!name) return;
+
+  const newTag = {
+    id: Date.now(),
+    name: name,
+    color: colorInput.value,
+  };
+
+  tags.push(newTag);
+  saveTags();
+  renderTagList();
+
+  nameInput.value = "";
+  colorInput.value = "#8b5cf6";
+}
+
+// タグ名を更新
+function updateTagName(tagId, newName) {
+  const tag = tags.find((t) => t.id === tagId);
+  if (tag) {
+    tag.name = newName.trim() || tag.name;
+    saveTags();
+    renderSections();
+  }
+}
+
+// タグ色を更新
+function updateTagColor(tagId, newColor) {
+  const tag = tags.find((t) => t.id === tagId);
+  if (tag) {
+    tag.color = newColor;
+    saveTags();
+    renderTagList();
+    renderSections();
+  }
+}
+
+// タグを削除
+function deleteTag(tagId) {
+  if (!confirm("このタグを削除しますか？タスクからもタグが削除されます。"))
+    return;
+
+  tags = tags.filter((t) => t.id !== tagId);
+  saveTags();
+
+  // タスクからこのタグを削除
+  tasks.forEach((task) => {
+    if (task.tagId === tagId) {
+      task.tagId = null;
+    }
+  });
+  saveTasks();
+
+  renderTagList();
+  renderSections();
+}
+
+// タスク用タグセレクターを表示
+function showTagSelector(taskId, buttonEl) {
+  const popup = document.getElementById("tagSelectorPopup");
+  const listEl = document.getElementById("tagSelectorList");
+
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task) return;
+
+  // タグリストをレンダリング
+  listEl.innerHTML = `
+    <div class="tag-selector-item ${
+      !task.tagId ? "selected" : ""
+    }" onclick="setTaskTag(${taskId}, null)">
+      <span class="tag-color-dot" style="background: transparent; border: 1px dashed var(--text-tertiary)"></span>
+      <span>なし</span>
+    </div>
+    ${tags
+      .map(
+        (tag) => `
+      <div class="tag-selector-item ${
+        task.tagId === tag.id ? "selected" : ""
+      }" onclick="setTaskTag(${taskId}, ${tag.id})">
+        <span class="tag-color-dot" style="background: ${tag.color}"></span>
+        <span>${escapeHtml(tag.name)}</span>
+      </div>
+    `
+      )
+      .join("")}
+  `;
+
+  // ポップアップを表示
+  const rect = buttonEl.getBoundingClientRect();
+  popup.style.top = `${rect.bottom + 4}px`;
+  popup.style.left = `${rect.left}px`;
+  popup.classList.add("active");
+  popup.dataset.taskId = taskId;
+
+  // 外側クリックで閉じる
+  setTimeout(() => {
+    document.addEventListener("click", closeTagSelectorOnOutsideClick);
+  }, 0);
+}
+
+// タグセレクターを閉じる
+function closeTagSelector() {
+  const popup = document.getElementById("tagSelectorPopup");
+  popup.classList.remove("active");
+  document.removeEventListener("click", closeTagSelectorOnOutsideClick);
+}
+
+// 外側クリックでタグセレクターを閉じる
+function closeTagSelectorOnOutsideClick(e) {
+  const popup = document.getElementById("tagSelectorPopup");
+  if (!popup.contains(e.target) && !e.target.closest(".tag-btn")) {
+    closeTagSelector();
+  }
+}
+
+// タスクにタグを設定
+function setTaskTag(taskId, tagId) {
+  const task = tasks.find((t) => t.id === taskId);
+  if (task) {
+    task.tagId = tagId;
+    saveTasks();
+    renderSections();
+  }
+  closeTagSelector();
 }
 
 /**
@@ -2849,6 +3045,24 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
                     }">${escapeHtml(task.link)}</span>`
                   : `<span class="link-edit editable link-empty" data-field="link" data-id="${task.id}">+ リンク追加</span>`
               }
+            </div>
+            <div class="task-tag">
+              ${(() => {
+                const taskTag = task.tagId
+                  ? tags.find((t) => t.id === task.tagId)
+                  : null;
+                return `<button class="tag-btn" onclick="event.stopPropagation(); showTagSelector(${
+                  task.id
+                }, this)" title="${
+                  taskTag ? escapeHtml(taskTag.name) : "タグを設定"
+                }">
+                  <span class="tag-color-indicator" style="background: ${
+                    taskTag ? taskTag.color : "transparent"
+                  }; ${
+                  !taskTag ? "border: 1px dashed var(--text-tertiary);" : ""
+                }"></span>
+                </button>`;
+              })()}
             </div>
             <div class="task-actions">
               <button class="action-btn delete" onclick="deleteTask(${
