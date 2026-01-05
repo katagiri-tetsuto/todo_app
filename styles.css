@@ -773,11 +773,14 @@ body {
 
 /* タスク行のタグ */
 .task-tag {
-  width: 32px;
+  width: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  margin-left: auto;
+  margin-right: -6px;
+  padding-left: 20px;
 }
 
 .tag-btn {
