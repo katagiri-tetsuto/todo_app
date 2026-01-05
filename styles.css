@@ -2003,7 +2003,7 @@ body {
   cursor: pointer;
   transition: transform 0.2s;
   flex-shrink: 0;
-  color: var(--text-secondary);
+  color: var(--accent-purple);
 }
 
 .link-icon svg {
@@ -2036,7 +2036,7 @@ body {
 }
 
 .task-link a.link-icon {
-  color: inherit;
+  color: var(--accent-purple);
 }
 
 .task-actions {
@@ -2371,7 +2371,7 @@ body {
   margin-left: 4px;
   opacity: 0.8;
   cursor: default;
-  color: var(--text-secondary);
+  color: var(--accent-purple);
 }
 
 .recurrence-icon svg {
