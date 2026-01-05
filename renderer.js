@@ -1558,6 +1558,42 @@ function showCalendarPicker(cell, task) {
   picker.className = "calendar-picker";
   picker.dataset.taskId = task.id;
 
+  // 繰り返し日付を計算する関数
+  function getRecurrenceDates(baseDate, recurrence, startDate, endDate) {
+    const dates = new Set();
+    if (!baseDate || !recurrence || recurrence === "none") return dates;
+
+    const base = new Date(baseDate.replace(/\//g, "-"));
+    base.setHours(0, 0, 0, 0);
+
+    // 基準日を追加
+    if (base >= startDate && base <= endDate) {
+      dates.add(base.getTime());
+    }
+
+    // 繰り返し日付を計算（表示期間内）
+    let currentDate = formatDate(base);
+    const maxIterations = 100; // 無限ループ防止
+
+    for (let i = 0; i < maxIterations; i++) {
+      const nextDate = getNextRecurrenceDate(currentDate, recurrence);
+      if (!nextDate) break;
+
+      const nextDateObj = new Date(nextDate.replace(/\//g, "-"));
+      nextDateObj.setHours(0, 0, 0, 0);
+
+      if (nextDateObj > endDate) break;
+
+      if (nextDateObj >= startDate) {
+        dates.add(nextDateObj.getTime());
+      }
+
+      currentDate = nextDate;
+    }
+
+    return dates;
+  }
+
   function renderCalendar() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -1570,12 +1606,39 @@ function showCalendarPicker(cell, task) {
     // 前月の日数
     const prevMonthLastDay = new Date(displayYear, displayMonth, 0).getDate();
 
+    // カレンダー表示期間を計算（前月末〜次月始め含む）
+    const calendarStart = new Date(displayYear, displayMonth, 1 - startDay);
+    const totalCellsTemp = startDay + daysInMonth;
+    const remainingCellsTemp =
+      totalCellsTemp > 35 ? 42 - totalCellsTemp : 35 - totalCellsTemp;
+    const calendarEnd = new Date(
+      displayYear,
+      displayMonth + 1,
+      remainingCellsTemp
+    );
+
+    // 繰り返し日付を計算
+    const recurrenceDates =
+      task.dueDate && task.recurrence && task.recurrence !== "none"
+        ? getRecurrenceDates(
+            task.dueDate,
+            task.recurrence,
+            calendarStart,
+            calendarEnd
+          )
+        : new Set();
+
     let calendarDays = "";
 
     // 前月の日
     for (let i = startDay - 1; i >= 0; i--) {
       const day = prevMonthLastDay - i;
-      calendarDays += `<div class="calendar-day other-month" data-date="${displayYear}-${String(
+      const dateObj = new Date(displayYear, displayMonth - 1, day);
+      dateObj.setHours(0, 0, 0, 0);
+      const isRecurrence = recurrenceDates.has(dateObj.getTime());
+      let classes = "calendar-day other-month";
+      if (isRecurrence) classes += " recurrence";
+      calendarDays += `<div class="${classes}" data-date="${displayYear}-${String(
         displayMonth
       ).padStart(2, "0")}-${String(day).padStart(2, "0")}">${day}</div>`;
     }
@@ -1583,6 +1646,7 @@ function showCalendarPicker(cell, task) {
     // 当月の日
     for (let day = 1; day <= daysInMonth; day++) {
       const dateObj = new Date(displayYear, displayMonth, day);
+      dateObj.setHours(0, 0, 0, 0);
       const dateStr = `${displayYear}-${String(displayMonth + 1).padStart(
         2,
         "0"
@@ -1590,9 +1654,11 @@ function showCalendarPicker(cell, task) {
       const isToday = dateObj.getTime() === today.getTime();
       const isSelected =
         selectedDate && dateObj.getTime() === selectedDate.getTime();
+      const isRecurrence = recurrenceDates.has(dateObj.getTime());
       let classes = "calendar-day";
       if (isToday) classes += " today";
       if (isSelected) classes += " selected";
+      if (isRecurrence && !isSelected) classes += " recurrence";
       calendarDays += `<div class="${classes}" data-date="${dateStr}">${day}</div>`;
     }
 
@@ -1600,7 +1666,12 @@ function showCalendarPicker(cell, task) {
     const totalCells = startDay + daysInMonth;
     const remainingCells = totalCells > 35 ? 42 - totalCells : 35 - totalCells;
     for (let day = 1; day <= remainingCells; day++) {
-      calendarDays += `<div class="calendar-day other-month" data-date="${displayYear}-${String(
+      const dateObj = new Date(displayYear, displayMonth + 1, day);
+      dateObj.setHours(0, 0, 0, 0);
+      const isRecurrence = recurrenceDates.has(dateObj.getTime());
+      let classes = "calendar-day other-month";
+      if (isRecurrence) classes += " recurrence";
+      calendarDays += `<div class="${classes}" data-date="${displayYear}-${String(
         displayMonth + 2
       ).padStart(2, "0")}-${String(day).padStart(2, "0")}">${day}</div>`;
     }
