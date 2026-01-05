@@ -1495,16 +1495,42 @@ function getNextRecurrenceDate(currentDate, recurrence) {
           false,
         ];
 
-        // 次の該当曜日を探す
-        for (let i = 1; i <= interval * 7 + 7; i++) {
-          const nextDate = new Date(date);
-          nextDate.setDate(date.getDate() + i);
-          const dayOfWeek = nextDate.getDay();
-          if (weekdays[dayOfWeek]) {
+        // 選択された曜日があるか確認
+        const hasSelectedWeekday = weekdays.some((w) => w);
+        if (!hasSelectedWeekday) {
+          // 曜日未選択の場合は間隔分だけ進める
+          date.setDate(date.getDate() + interval * 7);
+          return formatDate(date);
+        }
+
+        // 現在の週の開始日（日曜日）を計算
+        const currentDayOfWeek = date.getDay();
+        const weekStartDate = new Date(date);
+        weekStartDate.setDate(date.getDate() - currentDayOfWeek);
+
+        // まず現在の週で、現在日より後の該当曜日を探す
+        for (let d = currentDayOfWeek + 1; d < 7; d++) {
+          if (weekdays[d]) {
+            const nextDate = new Date(weekStartDate);
+            nextDate.setDate(weekStartDate.getDate() + d);
             return formatDate(nextDate);
           }
         }
-        // 該当曜日がなければ間隔分だけ進める
+
+        // 現在の週に該当日がなければ、interval週後の週から探す
+        const nextWeekStart = new Date(weekStartDate);
+        nextWeekStart.setDate(weekStartDate.getDate() + interval * 7);
+
+        // interval週後の週で最初の該当曜日を探す
+        for (let d = 0; d < 7; d++) {
+          if (weekdays[d]) {
+            const nextDate = new Date(nextWeekStart);
+            nextDate.setDate(nextWeekStart.getDate() + d);
+            return formatDate(nextDate);
+          }
+        }
+
+        // フォールバック
         date.setDate(date.getDate() + interval * 7);
         return formatDate(date);
       }
