@@ -1959,6 +1959,10 @@ function showCalendarPicker(cell, task) {
       customOptions.style.display =
         e.target.value === "custom" ? "block" : "none";
 
+      // 繰り返し設定を更新してカレンダーを再描画
+      task.recurrence = getRecurrenceValue();
+      renderCalendar();
+
       // オプション表示変更後に位置を再調整
       setTimeout(adjustPickerPosition, 0);
     });
@@ -1978,6 +1982,10 @@ function showCalendarPicker(cell, task) {
           weekdaysRow.style.display = "none";
           dayOfMonthRow.style.display = "flex";
         }
+
+        // 繰り返し設定を更新してカレンダーを再描画
+        task.recurrence = getRecurrenceValue();
+        renderCalendar();
 
         // オプション表示変更後に位置を再調整
         setTimeout(adjustPickerPosition, 0);
@@ -2010,9 +2018,23 @@ function showCalendarPicker(cell, task) {
             .forEach((i) => i.classList.remove("selected"));
           item.classList.add("selected");
           list.classList.remove("open");
+          // 繰り返し設定を更新してカレンダーを再描画
+          task.recurrence = getRecurrenceValue();
+          renderCalendar();
         });
       });
     });
+
+    // 曜日チェックボックスの変更
+    picker.querySelectorAll(".weekday-cb").forEach((cb) => {
+      cb.addEventListener("change", (e) => {
+        e.stopPropagation();
+        // 繰り返し設定を更新してカレンダーを再描画
+        task.recurrence = getRecurrenceValue();
+        renderCalendar();
+      });
+    });
+
     // 日付クリック - ワンクリックで保存して閉じる
     picker.querySelectorAll(".calendar-day").forEach((dayEl) => {
       dayEl.addEventListener("click", (e) => {
