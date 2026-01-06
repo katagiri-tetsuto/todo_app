@@ -5678,8 +5678,19 @@ function updateKanbanTaskPosition(taskId, newColumnId) {
     return;
   }
 
+  // 古い列を取得
+  const oldColumn = card.closest(".kanban-column-content");
+
   // 古い列から削除
   card.remove();
+
+  // 古い列が空になった場合、空メッセージを追加
+  if (oldColumn && oldColumn.querySelectorAll(".kanban-card").length === 0) {
+    if (!oldColumn.querySelector(".kanban-empty")) {
+      oldColumn.innerHTML =
+        '<div class="kanban-empty">タスクがありません</div>';
+    }
+  }
 
   // 新しい列に追加
   const newColumnContent = document.getElementById(
