@@ -4534,6 +4534,8 @@ function openExternal(url) {
 }
 
 // 設定モーダルの表示切り替え
+let storageUpdateInterval = null;
+
 function toggleSettings() {
   const overlay = document.getElementById("settingsModalOverlay");
   if (overlay) {
@@ -4541,6 +4543,14 @@ function toggleSettings() {
     // モーダルが開いたときにストレージ使用量を更新
     if (overlay.classList.contains("show")) {
       updateStorageUsage();
+      // 設定パネルが開いている間、1秒ごとに更新
+      storageUpdateInterval = setInterval(updateStorageUsage, 1000);
+    } else {
+      // 設定パネルを閉じたらインターバルをクリア
+      if (storageUpdateInterval) {
+        clearInterval(storageUpdateInterval);
+        storageUpdateInterval = null;
+      }
     }
   }
 }
@@ -4552,6 +4562,11 @@ function closeSettings(event) {
     // オーバーレイ自体がクリックされた場合のみ閉じる
     if (!event || event.target === overlay) {
       overlay.classList.remove("show");
+      // インターバルをクリア
+      if (storageUpdateInterval) {
+        clearInterval(storageUpdateInterval);
+        storageUpdateInterval = null;
+      }
     }
   }
 }
