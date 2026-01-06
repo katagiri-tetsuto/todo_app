@@ -56,6 +56,8 @@ function loadBucketData(bucketId) {
   const sectionsKey = `sections_${bucketId}`;
   const collapsedTasksKey = `collapsedTasks_${bucketId}`;
   const collapsedSectionsKey = `collapsedSections_${bucketId}`;
+  const tagSetsKey = `tagSets_${bucketId}`;
+  const currentTagSetKey = `currentTagSetId_${bucketId}`;
 
   // タスクを読み込み
   const storedTasks = localStorage.getItem(tasksKey);
@@ -95,6 +97,42 @@ function loadBucketData(bucketId) {
     }
   }
 
+  // タグセットを読み込み
+  const storedTagSets = localStorage.getItem(tagSetsKey);
+  const storedCurrentTagSetId = localStorage.getItem(currentTagSetKey);
+  if (storedTagSets) {
+    tagSets = JSON.parse(storedTagSets);
+    currentTagSetId = storedCurrentTagSetId
+      ? parseInt(storedCurrentTagSetId)
+      : tagSets[0]?.id;
+  } else {
+    // 旧データの移行（グローバルなタグセットがある場合、最初のバケットにコピー）
+    const oldTagSets = localStorage.getItem(TAG_SETS_KEY);
+    const oldCurrentTagSetId = localStorage.getItem(CURRENT_TAG_SET_KEY);
+    if (oldTagSets && buckets.length > 0 && buckets[0].id === bucketId) {
+      tagSets = JSON.parse(oldTagSets);
+      currentTagSetId = oldCurrentTagSetId
+        ? parseInt(oldCurrentTagSetId)
+        : tagSets[0]?.id;
+      saveBucketTagSets(bucketId);
+    } else {
+      // デフォルトのタグセットを作成
+      tagSets = [
+        {
+          id: 1,
+          name: "デフォルト",
+          tags: [],
+        },
+      ];
+      currentTagSetId = 1;
+      saveBucketTagSets(bucketId);
+    }
+  }
+
+  // 現在のセットのタグをtagsに設定
+  const currentSet = tagSets.find((s) => s.id === currentTagSetId);
+  tags = currentSet ? currentSet.tags : [];
+
   // 折りたたみ状態を読み込み
   const storedCollapsedTasks = localStorage.getItem(collapsedTasksKey);
   if (storedCollapsedTasks) {
@@ -124,6 +162,14 @@ function saveBucketTasks(bucketId) {
 function saveBucketSections(bucketId) {
   const sectionsKey = `sections_${bucketId}`;
   localStorage.setItem(sectionsKey, JSON.stringify(sections));
+}
+
+// バケットのタグセットを保存
+function saveBucketTagSets(bucketId) {
+  const tagSetsKey = `tagSets_${bucketId}`;
+  const currentTagSetKey = `currentTagSetId_${bucketId}`;
+  localStorage.setItem(tagSetsKey, JSON.stringify(tagSets));
+  localStorage.setItem(currentTagSetKey, currentTagSetId.toString());
 }
 
 // バケット名を読み込み

@@ -37,16 +37,22 @@ async function init() {
   loadBuckets();
   loadCurrentBucket();
   loadSettings();
-  loadTags();
 
-  // バケット固有のデータを読み込み
+  // バケット固有のデータを読み込み（タグセット含む）
   if (currentBucketId) {
     loadBucketData(currentBucketId);
   } else {
     loadSections();
     loadTasks();
     loadCollapsedState();
+    // バケットがない場合は旧データのマイグレーション
+    loadTags();
   }
+
+  // タグUIを初期化
+  renderTagSetSelector();
+  renderTagList();
+  renderTagFilterOptions();
 
   loadBucketName();
   renderFilterTabs();
@@ -115,6 +121,16 @@ function switchBucket(bucketId) {
   loadBucketData(bucketId);
   closeBucketList();
   renderFilterTabs();
+
+  // タグUIを更新
+  renderTagSetSelector();
+  renderTagList();
+  renderTagFilterOptions();
+
+  // タグフィルターをクリア（バケットが変わったため）
+  activeFilters.tag.clear();
+  updateFilterCounts();
+
   renderSections();
   updateDashboard();
 }
@@ -143,6 +159,8 @@ function deleteBucket(bucketId) {
   localStorage.removeItem(`sections_${bucketId}`);
   localStorage.removeItem(`collapsedTasks_${bucketId}`);
   localStorage.removeItem(`collapsedSections_${bucketId}`);
+  localStorage.removeItem(`tagSets_${bucketId}`);
+  localStorage.removeItem(`currentTagSetId_${bucketId}`);
 
   // バケット一覧から削除
   buckets = buckets.filter((b) => b.id !== bucketId);
@@ -710,10 +728,11 @@ function updateCurrentTags() {
   tags = currentSet ? currentSet.tags : [];
 }
 
-// タグセットを保存
+// タグセットを保存（バケット単位）
 function saveTagSets() {
-  localStorage.setItem(TAG_SETS_KEY, JSON.stringify(tagSets));
-  localStorage.setItem(CURRENT_TAG_SET_KEY, currentTagSetId.toString());
+  if (currentBucketId) {
+    saveBucketTagSets(currentBucketId);
+  }
 }
 
 // タグを読み込み（後方互換性のため残す）
