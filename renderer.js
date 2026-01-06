@@ -1740,9 +1740,9 @@ function addSubtask(parentId) {
   const subtask = {
     id: Date.now(),
     name: "",
-    dueDate: parentTask.dueDate,
-    recurrence: parentTask.recurrence || "none",
-    priority: parentTask.priority,
+    dueDate: "",
+    recurrence: "none",
+    priority: "",
     progress: 0,
     link: "",
     completed: false,
@@ -1794,9 +1794,6 @@ function addTaskAt(referenceId, position, parentId, sectionId) {
   // サブタスクとして追加する場合
   if (parentId) {
     newTask.parentId = parentId;
-    newTask.dueDate = referenceTask.dueDate;
-    newTask.recurrence = referenceTask.recurrence || "none";
-    newTask.priority = referenceTask.priority;
   }
 
   // 挿入位置を計算
@@ -2642,22 +2639,6 @@ function showCalendarPicker(cell, task) {
 
     task.dueDate = dateValue;
     task.recurrence = recurrenceValue;
-
-    // 親に期限を設定した際、未設定の子にも同じ期限を伝播させる
-    if (dateValue) {
-      const propagateDueDateToEmptyChildren = (parentId) => {
-        tasks
-          .filter((t) => t.parentId === parentId)
-          .forEach((child) => {
-            if (!child.dueDate) {
-              child.dueDate = dateValue;
-            }
-            propagateDueDateToEmptyChildren(child.id);
-          });
-      };
-
-      propagateDueDateToEmptyChildren(task.id);
-    }
 
     saveTasks();
     editingCell = null;
@@ -3509,22 +3490,6 @@ function saveInlineEdit() {
     }
 
     task[field] = newValue;
-
-    // 親の優先度設定を未設定の子タスクへ伝播
-    if (field === "priority" && newValue) {
-      const propagatePriorityToEmptyChildren = (parentId) => {
-        tasks
-          .filter((t) => t.parentId === parentId)
-          .forEach((child) => {
-            if (!child.priority) {
-              child.priority = newValue;
-            }
-            propagatePriorityToEmptyChildren(child.id);
-          });
-      };
-
-      propagatePriorityToEmptyChildren(task.id);
-    }
 
     saveTasks();
   }
