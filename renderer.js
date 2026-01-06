@@ -5223,18 +5223,104 @@ function toggleKanbanTask(taskId) {
 
   const task = tasks.find((t) => t.id === taskId);
   if (task) {
-    const wasCompleted = task.completed;
+    const newCompletedState = !task.completed;
+
+    // 繰り返しタスクが完了した場合
+    if (
+      newCompletedState &&
+      task.recurrence &&
+      (typeof task.recurrence === "object" || task.recurrence !== "none") &&
+      task.dueDate
+    ) {
+      const nextDate = getNextRecurrenceDate(task.dueDate, task.recurrence);
+
+      if (nextDate) {
+        // 繰り返しタスク用の元に戻す状態を保存
+        saveUndoState(task, "recurrence-complete");
+
+        // 完了履歴に記録
+        const completedDate = new Date().toISOString();
+        if (!task.completionHistory) {
+          task.completionHistory = [];
+        }
+        task.completionHistory.push({
+          completedAt: completedDate,
+          dueDate: task.dueDate,
+        });
+
+        // 完了状態にせず、次の日付に更新
+        task.dueDate = nextDate;
+        task.progress = 0;
+
+        // 子タスクも未完了にリセット
+        function resetDescendants(parentId) {
+          tasks
+            .filter((t) => t.parentId === parentId)
+            .forEach((child) => {
+              if (
+                child.recurrence &&
+                (typeof child.recurrence === "object" ||
+                  child.recurrence !== "none") &&
+                child.dueDate
+              ) {
+                if (!child.completionHistory) {
+                  child.completionHistory = [];
+                }
+                child.completionHistory.push({
+                  completedAt: completedDate,
+                  dueDate: child.dueDate,
+                });
+                child.dueDate = getNextRecurrenceDate(
+                  child.dueDate,
+                  child.recurrence
+                );
+              }
+              child.completed = false;
+              child.progress = 0;
+              resetDescendants(child.id);
+            });
+        }
+        resetDescendants(taskId);
+
+        // アニメーションフラグをセット
+        isCompletingAnimation = true;
+
+        // アニメーションを実行
+        playKanbanCompleteAnimation(taskId, () => {
+          isCompletingAnimation = false;
+          saveTasks();
+          renderKanban();
+          renderSections();
+          showUndoToast(task.name);
+        });
+        return;
+      }
+    }
 
     // 完了する場合はundo用に状態を保存
-    if (!wasCompleted) {
+    if (newCompletedState) {
       saveUndoState(task, "complete");
     }
 
-    task.completed = !task.completed;
-    if (task.completed) {
-      task.progress = 100;
-      task.completedAt = new Date().toISOString();
+    task.completed = newCompletedState;
+    task.progress = newCompletedState ? 100 : 0;
+    task.completedAt = newCompletedState ? new Date().toISOString() : null;
 
+    // 下位階層のタスクも同じ状態に変更
+    function updateDescendants(parentId, completed) {
+      const completedTime = completed ? new Date().toISOString() : null;
+      tasks
+        .filter((t) => t.parentId === parentId)
+        .forEach((child) => {
+          child.completed = completed;
+          child.progress = completed ? 100 : 0;
+          child.completedAt = completedTime;
+          updateDescendants(child.id, completed);
+        });
+    }
+    updateDescendants(taskId, newCompletedState);
+
+    if (newCompletedState) {
       // アニメーションフラグをセット
       isCompletingAnimation = true;
 
@@ -5242,15 +5328,12 @@ function toggleKanbanTask(taskId) {
       playKanbanCompleteAnimation(taskId, () => {
         isCompletingAnimation = false;
         saveTasks();
-        // 完了時のみフルレンダー（カード削除が必要）
         renderKanban();
         renderSections();
         showUndoToast(task.name);
       });
     } else {
-      task.completedAt = null;
       saveTasks();
-      // 未完了への変更は部分更新
       updateKanbanTaskUnCompleted(taskId);
       renderSections();
     }
@@ -5350,6 +5433,20 @@ function saveKanbanProgress(taskId, value) {
       task.completedAt = new Date().toISOString();
       saveUndoState(task, "complete");
 
+      // 下位階層のタスクも完了状態に変更
+      function updateDescendants(parentId) {
+        const completedTime = new Date().toISOString();
+        tasks
+          .filter((t) => t.parentId === parentId)
+          .forEach((child) => {
+            child.completed = true;
+            child.progress = 100;
+            child.completedAt = completedTime;
+            updateDescendants(child.id);
+          });
+      }
+      updateDescendants(taskId);
+
       // アニメーションフラグをセット
       isCompletingAnimation = true;
 
@@ -5365,6 +5462,18 @@ function saveKanbanProgress(taskId, value) {
     } else {
       if (!isNowCompleted) {
         task.completedAt = null;
+        // 未完了になった場合、子タスクも未完了にする
+        function updateDescendantsUncompleted(parentId) {
+          tasks
+            .filter((t) => t.parentId === parentId)
+            .forEach((child) => {
+              child.completed = false;
+              child.progress = 0;
+              child.completedAt = null;
+              updateDescendantsUncompleted(child.id);
+            });
+        }
+        updateDescendantsUncompleted(taskId);
       }
       saveTasks();
       // 進捗更新時は部分更新のみ
