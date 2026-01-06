@@ -5252,8 +5252,8 @@ function renderKanbanCard(task) {
           <div class="kanban-card-progress-text">${progress}%</div>
         </div>
         <div class="kanban-card-right">
-          ${memoHtml}
           ${linkHtml}
+          ${memoHtml}
           ${tagHtml}
         </div>
       </div>
