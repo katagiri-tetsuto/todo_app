@@ -3365,8 +3365,8 @@ body {
 
 .settings-modal {
   background: var(--bg-secondary);
-  border-radius: 16px;
-  width: 420px;
+  border-radius: 12px;
+  width: 380px;
   max-width: 90%;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   transform: scale(0.9);
@@ -3381,25 +3381,25 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 20px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-color);
 }
 
 .settings-modal-header h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .settings-modal-close {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border: none;
   border-radius: 50%;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 20px;
+  font-size: 16px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -3412,16 +3412,16 @@ body {
 }
 
 .settings-modal-content {
-  padding: 20px;
+  padding: 12px 16px;
 }
 
 .settings-section {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .settings-section h3 {
-  margin: 0 0 16px 0;
-  font-size: 14px;
+  margin: 0 0 10px 0;
+  font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -3432,7 +3432,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -3443,33 +3443,33 @@ body {
 .settings-item-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .settings-item-label {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-primary);
 }
 
 .settings-item-desc {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-tertiary);
 }
 
 .settings-item-action {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .settings-select {
-  padding: 6px 12px;
+  padding: 4px 10px;
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -3479,15 +3479,16 @@ body {
 }
 
 .settings-delete-btn {
-  padding: 6px 16px;
+  padding: 3px 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 3px;
   background: #ef4444;
   color: white;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.2s;
+  white-space: nowrap;
 }
 
 .settings-delete-btn:hover {
@@ -3498,8 +3499,8 @@ body {
 .settings-toggle {
   position: relative;
   display: inline-block;
-  width: 44px;
-  height: 24px;
+  width: 36px;
+  height: 20px;
 }
 
 .settings-toggle input {
@@ -3517,15 +3518,15 @@ body {
   bottom: 0;
   background-color: var(--bg-tertiary);
   border: 1px solid var(--border-color);
-  border-radius: 24px;
+  border-radius: 20px;
   transition: 0.3s;
 }
 
 .settings-toggle-slider:before {
   position: absolute;
   content: "";
-  height: 18px;
-  width: 18px;
+  height: 14px;
+  width: 14px;
   left: 2px;
   bottom: 2px;
   background-color: var(--text-secondary);
@@ -3539,7 +3540,7 @@ body {
 }
 
 .settings-toggle input:checked + .settings-toggle-slider:before {
-  transform: translateX(20px);
+  transform: translateX(16px);
   background-color: white;
 }
 
@@ -3547,15 +3548,15 @@ body {
 .storage-info {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 4px;
+  margin-top: 2px;
 }
 
 .storage-stats {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
+  gap: 2px;
+  font-size: 11px;
   color: var(--text-secondary);
 }
 
@@ -3566,16 +3567,16 @@ body {
 
 .storage-bar-container {
   width: 100%;
-  height: 8px;
+  height: 6px;
   background: var(--bg-tertiary);
-  border-radius: 4px;
+  border-radius: 3px;
   overflow: hidden;
 }
 
 .storage-bar {
   height: 100%;
   background: linear-gradient(90deg, var(--accent-color), #a855f7);
-  border-radius: 4px;
+  border-radius: 3px;
   transition: width 0.3s ease;
 }
 
@@ -3585,7 +3586,7 @@ body {
 }
 
 .storage-percent {
-  font-size: 12px;
+  font-size: 10px;
   color: var(--text-tertiary);
   text-align: right;
 }
