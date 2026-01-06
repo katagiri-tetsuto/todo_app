@@ -7480,6 +7480,7 @@ function saveMemo() {
   saveTasks();
   closeMemoModal();
   renderSections();
+  renderKanban();
 }
 
 // Escキーでモーダルを閉じる
