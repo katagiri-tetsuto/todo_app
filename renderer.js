@@ -5172,6 +5172,28 @@ function renderKanbanCard(task) {
       </a>`
     : "";
 
+  // メモアイコン
+  const memoHtml = task.memo
+    ? `<span class="kanban-card-memo" title="${escapeHtml(task.memo)}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
+        </svg>
+      </span>`
+    : "";
+
+  // タグアイコン
+  const taskTag = task.tagId ? tags.find((t) => t.id === task.tagId) : null;
+  const tagHtml = taskTag
+    ? `<span class="kanban-card-tag" style="color: ${
+        taskTag.color
+      }" title="${escapeHtml(taskTag.name)}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+          <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+        </svg>
+      </span>`
+    : "";
+
   return `
     <div class="kanban-card" draggable="true" data-task-id="${task.id}">
       <div class="kanban-card-body">
@@ -5199,7 +5221,9 @@ function renderKanbanCard(task) {
           <div class="kanban-card-progress-text">${progress}%</div>
         </div>
         <div class="kanban-card-right">
+          ${memoHtml}
           ${linkHtml}
+          ${tagHtml}
         </div>
       </div>
       <div class="kanban-card-footer">
