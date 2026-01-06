@@ -753,12 +753,12 @@ function switchTagSet(setId) {
   saveTagSets();
   renderTagList();
   renderTagSetSelector();
-  
+
   // タグフィルターをクリア（タグセットが変わったため）
   activeFilters.tag.clear();
   renderTagFilterOptions();
   updateFilterCounts();
-  
+
   renderSections();
 }
 
@@ -3045,7 +3045,8 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
   const hasActiveFilters =
     activeFilters.dueDate.size > 0 ||
     activeFilters.priority.size > 0 ||
-    activeFilters.progress.size > 0;
+    activeFilters.progress.size > 0 ||
+    activeFilters.tag.size > 0;
   if (hasActiveFilters) {
     visibleTasks = visibleTasks.filter((task) => {
       // 自分自身がマッチ
@@ -3888,7 +3889,7 @@ function toggleFilterSection(sectionName) {
     options?.classList.add("visible");
     arrow?.classList.add("expanded");
     section?.classList.add("active");
-    
+
     // タグセクションを展開するときはオプションを再レンダリング
     if (sectionName === "tag") {
       renderTagFilterOptions();
