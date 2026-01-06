@@ -4437,16 +4437,16 @@ body {
 }
 
 .kanban-card-memo:hover {
-  color: var(--primary-color);
-  background: rgba(59, 130, 246, 0.1);
+  color: var(--accent-purple);
+  background: rgba(139, 92, 246, 0.1);
 }
 
 .kanban-card-memo.has-memo {
-  color: var(--primary-color);
+  color: var(--accent-purple);
 }
 
 .kanban-card-memo.has-memo:hover {
-  background: rgba(59, 130, 246, 0.2);
+  background: rgba(139, 92, 246, 0.2);
 }
 
 .kanban-card-tag {
