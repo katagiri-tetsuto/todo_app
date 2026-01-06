@@ -1405,7 +1405,7 @@ body {
 
 .dashboard-task-grid .task-header {
   display: grid;
-  grid-template-columns: 1fr 100px 80px 140px 60px;
+  grid-template-columns: 1fr 30px 100px 80px 140px 50px 50px;
   gap: 8px;
   padding: 8px 12px;
   background: var(--bg-secondary);
@@ -1443,7 +1443,7 @@ body {
 
 .dashboard-task-grid .task-row {
   display: grid;
-  grid-template-columns: 1fr 100px 80px 140px 60px;
+  grid-template-columns: 1fr 30px 100px 80px 140px 50px 50px;
   gap: 8px;
   padding: 10px 12px;
   border-radius: 8px;
@@ -1454,7 +1454,7 @@ body {
 /* 未完了タスク用グリッド（進捗バー付き） */
 .dashboard-task-grid.incomplete-grid .task-header,
 .dashboard-task-grid.incomplete-grid .task-row {
-  grid-template-columns: 1fr 100px 80px 120px 60px;
+  grid-template-columns: 1fr 30px 100px 80px 120px 50px 50px;
 }
 
 .dashboard-task-grid .task-row:hover {
@@ -1466,8 +1466,23 @@ body {
   color: var(--text-primary);
 }
 
+.dashboard-task-grid .task-cell.name-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
 .dashboard-task-grid .task-name {
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-task-grid .task-cell.memo-cell {
+  justify-content: flex-start;
+  padding-left: 0;
 }
 
 .dashboard-task-grid .task-name.completed {
@@ -1597,6 +1612,37 @@ body {
 
 .dashboard-section-content {
   padding-left: 0;
+}
+
+/* ダッシュボードのメモ・タグセル */
+.dashboard-grid .memo-cell {
+  width: 50px;
+  min-width: 50px;
+  justify-content: center;
+}
+
+.dashboard-grid .tag-cell {
+  width: 120px;
+  min-width: 100px;
+}
+
+.dashboard-grid .memo-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dashboard-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.dashboard-tag-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80px;
 }
 
 /* セクションコンテナ */
@@ -4865,6 +4911,12 @@ body {
 
 #memoTextarea::placeholder {
   color: var(--text-muted);
+}
+
+#memoTextarea.readonly {
+  background: var(--bg-secondary);
+  cursor: default;
+  color: var(--text-secondary);
 }
 
 .memo-modal-footer {

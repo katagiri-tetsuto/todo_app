@@ -7014,15 +7014,17 @@ function showIncompleteTaskList(period) {
 
 // ダッシュボード用タスクグリッドをレンダリング
 function renderDashboardTaskGrid(taskList) {
-  // ヘッダー行（リストタブと同じ順序）
+  // ヘッダー行
   let html = `
     <div class="task-grid dashboard-grid">
       <div class="task-header">
         <div class="task-header-cell name-cell">タスク名</div>
+        <div class="task-header-cell memo-cell">メモ</div>
         <div class="task-header-cell duedate-cell">期限</div>
         <div class="task-header-cell priority-cell">優先度</div>
         <div class="task-header-cell completed-cell">完了日</div>
         <div class="task-header-cell link-cell">リンク</div>
+        <div class="task-header-cell tag-cell">タグ</div>
       </div>
   `;
 
@@ -7046,6 +7048,34 @@ function renderDashboardTaskGrid(taskList) {
         )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>`
       : "-";
 
+    // メモの表示（ダッシュボードでは読み取り専用で表示）
+    const memoHtml = task.memo
+      ? `<button class="memo-btn has-memo" onclick="event.stopPropagation(); openMemoModal(${
+          task.id
+        }, true)" title="${escapeHtml(task.memo)}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <line x1="10" y1="9" x2="8" y2="9"/>
+          </svg>
+        </button>`
+      : "-";
+
+    // タグの表示
+    const taskTag = task.tagId ? tags.find((t) => t.id === task.tagId) : null;
+    const tagHtml = taskTag
+      ? `<span class="dashboard-tag" style="color: ${
+          taskTag.color
+        }" title="${escapeHtml(taskTag.name)}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+            <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+          </svg>
+        </span>`
+      : "-";
+
     html += `
       <div class="task-row completed-task-row" data-task-id="${task.id}">
         <div class="task-cell name-cell">
@@ -7060,6 +7090,7 @@ function renderDashboardTaskGrid(taskList) {
               : ""
           }
         </div>
+        <div class="task-cell memo-cell">${memoHtml}</div>
         <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
         <div class="task-cell priority-cell">
           ${
@@ -7070,6 +7101,7 @@ function renderDashboardTaskGrid(taskList) {
         </div>
         <div class="task-cell completed-cell">${completedDate}</div>
         <div class="task-cell link-cell">${linkHtml}</div>
+        <div class="task-cell tag-cell">${tagHtml}</div>
       </div>
     `;
   });
@@ -7123,6 +7155,7 @@ function renderDashboardTaskGridBySection(tasksBySection) {
       <div class="task-grid dashboard-grid">
         <div class="task-header">
           ${getDashboardSortableHeader("name", "タスク名", "name-cell")}
+          <div class="task-header-cell memo-cell">メモ</div>
           ${getDashboardSortableHeader("dueDate", "期限", "duedate-cell")}
           ${getDashboardSortableHeader("priority", "優先度", "priority-cell")}
           ${getDashboardSortableHeader(
@@ -7131,6 +7164,7 @@ function renderDashboardTaskGridBySection(tasksBySection) {
             "completed-cell"
           )}
           <div class="task-header-cell link-cell">リンク</div>
+          <div class="task-header-cell tag-cell">タグ</div>
         </div>
     `;
 
@@ -7154,6 +7188,34 @@ function renderDashboardTaskGridBySection(tasksBySection) {
           )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>`
         : "-";
 
+      // メモの表示（ダッシュボードでは読み取り専用で表示）
+      const memoHtml = task.memo
+        ? `<button class="memo-btn has-memo" onclick="event.stopPropagation(); openMemoModal(${
+            task.id
+          }, true)" title="${escapeHtml(task.memo)}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <line x1="10" y1="9" x2="8" y2="9"/>
+            </svg>
+          </button>`
+        : "-";
+
+      // タグの表示
+      const taskTag = task.tagId ? tags.find((t) => t.id === task.tagId) : null;
+      const tagHtml = taskTag
+        ? `<span class="dashboard-tag" style="color: ${
+            taskTag.color
+          }" title="${escapeHtml(taskTag.name)}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+              <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+            </svg>
+          </span>`
+        : "-";
+
       html += `
         <div class="task-row completed-task-row" data-task-id="${task.id}">
           <div class="task-cell name-cell">
@@ -7168,6 +7230,7 @@ function renderDashboardTaskGridBySection(tasksBySection) {
                 : ""
             }
           </div>
+          <div class="task-cell memo-cell">${memoHtml}</div>
           <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
           <div class="task-cell priority-cell">
             ${
@@ -7178,6 +7241,7 @@ function renderDashboardTaskGridBySection(tasksBySection) {
           </div>
           <div class="task-cell completed-cell">${completedDate}</div>
           <div class="task-cell link-cell">${linkHtml}</div>
+          <div class="task-cell tag-cell">${tagHtml}</div>
         </div>
       `;
     });
@@ -7387,10 +7451,12 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
       <div class="task-grid dashboard-grid incomplete-grid">
         <div class="task-header">
           ${getDashboardSortableHeader("name", "タスク名", "name-cell")}
+          <div class="task-header-cell memo-cell">メモ</div>
           ${getDashboardSortableHeader("dueDate", "期限", "duedate-cell")}
           ${getDashboardSortableHeader("priority", "優先度", "priority-cell")}
           ${getDashboardSortableHeader("progress", "進捗", "progress-cell")}
           <div class="task-header-cell link-cell">リンク</div>
+          <div class="task-header-cell tag-cell">タグ</div>
         </div>
     `;
 
@@ -7411,6 +7477,34 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
           )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>`
         : "-";
 
+      // メモの表示（ダッシュボードでは読み取り専用で表示）
+      const memoHtml = task.memo
+        ? `<button class="memo-btn has-memo" onclick="event.stopPropagation(); openMemoModal(${
+            task.id
+          }, true)" title="${escapeHtml(task.memo)}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <line x1="10" y1="9" x2="8" y2="9"/>
+            </svg>
+          </button>`
+        : "-";
+
+      // タグの表示
+      const taskTag = task.tagId ? tags.find((t) => t.id === task.tagId) : null;
+      const tagHtml = taskTag
+        ? `<span class="dashboard-tag" style="color: ${
+            taskTag.color
+          }" title="${escapeHtml(taskTag.name)}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+              <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+            </svg>
+          </span>`
+        : "-";
+
       html += `
         <div class="task-row" data-task-id="${task.id}">
           <div class="task-cell name-cell">
@@ -7425,6 +7519,7 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
                 : ""
             }
           </div>
+          <div class="task-cell memo-cell">${memoHtml}</div>
           <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
           <div class="task-cell priority-cell">
             ${
@@ -7440,6 +7535,7 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
             <span class="dashboard-progress-value">${progressValue}%</span>
           </div>
           <div class="task-cell link-cell">${linkHtml}</div>
+          <div class="task-cell tag-cell">${tagHtml}</div>
         </div>
       `;
     });
@@ -7480,7 +7576,7 @@ let currentMemoTaskId = null;
  * メモモーダルを開く
  * @param {number} taskId - タスクID
  */
-function openMemoModal(taskId) {
+function openMemoModal(taskId, readOnly = false) {
   const task = tasks.find((t) => t.id === taskId);
   if (!task) return;
 
@@ -7489,12 +7585,26 @@ function openMemoModal(taskId) {
   const overlay = document.getElementById("memoModalOverlay");
   const title = document.getElementById("memoModalTitle");
   const textarea = document.getElementById("memoTextarea");
+  const saveBtn = document.getElementById("memoSaveBtn");
 
   title.textContent = task.name || "メモ";
   textarea.value = task.memo || "";
 
+  // 読み取り専用モードの設定
+  if (readOnly) {
+    textarea.readOnly = true;
+    textarea.classList.add("readonly");
+    if (saveBtn) saveBtn.style.display = "none";
+  } else {
+    textarea.readOnly = false;
+    textarea.classList.remove("readonly");
+    if (saveBtn) saveBtn.style.display = "";
+  }
+
   overlay.classList.add("visible");
-  textarea.focus();
+  if (!readOnly) {
+    textarea.focus();
+  }
 }
 
 /**
