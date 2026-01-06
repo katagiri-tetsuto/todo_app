@@ -4786,7 +4786,7 @@ let kanbanSearchQuery = "";
 let kanbanSectionFilter = "all";
 
 // カンバン用ソート状態
-let kanbanSortKey = null; // null, name, dueDate, priority, progress
+let kanbanSortKey = null; // null, name, dueDate, priority, progress, tag
 let kanbanSortAsc = true; // true: 昇順, false: 降順
 
 // カンバンソート処理
@@ -4870,6 +4870,18 @@ function sortKanbanTasks(tasksToSort) {
         const progressA = getTaskProgress(a);
         const progressB = getTaskProgress(b);
         comparison = progressA - progressB;
+        break;
+
+      case "tag":
+        const tagA = a.tagId ? tags.find((t) => t.id === a.tagId) : null;
+        const tagB = b.tagId ? tags.find((t) => t.id === b.tagId) : null;
+        const tagNameA = tagA ? tagA.name : "";
+        const tagNameB = tagB ? tagB.name : "";
+        // タグなしは最後に
+        if (!tagNameA && !tagNameB) comparison = 0;
+        else if (!tagNameA) comparison = 1;
+        else if (!tagNameB) comparison = -1;
+        else comparison = tagNameA.localeCompare(tagNameB, "ja");
         break;
 
       default:
