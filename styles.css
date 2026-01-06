@@ -4429,6 +4429,24 @@ body {
   height: 20px;
   color: var(--text-muted);
   border-radius: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.kanban-card-memo:hover {
+  color: var(--primary-color);
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.kanban-card-memo.has-memo {
+  color: var(--primary-color);
+}
+
+.kanban-card-memo.has-memo:hover {
+  background: rgba(59, 130, 246, 0.2);
 }
 
 .kanban-card-tag {

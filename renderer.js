@@ -5172,14 +5172,26 @@ function renderKanbanCard(task) {
       </a>`
     : "";
 
-  // メモアイコン
-  const memoHtml = task.memo
-    ? `<span class="kanban-card-memo" title="${escapeHtml(task.memo)}">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  // メモアイコン（リストビューと同様のロジック）
+  const memoHtml = `<button class="kanban-card-memo${
+    task.memo ? " has-memo" : ""
+  }" onclick="event.stopPropagation(); openMemoModal(${task.id})" title="${
+    task.memo ? "メモを編集" : "メモを追加"
+  }">
+    ${
+      task.memo
+        ? `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <line x1="10" y1="9" x2="8" y2="9"/>
+        </svg>`
+        : `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
-        </svg>
-      </span>`
-    : "";
+        </svg>`
+    }
+  </button>`;
 
   // タグアイコン
   const taskTag = task.tagId ? tags.find((t) => t.id === task.tagId) : null;
