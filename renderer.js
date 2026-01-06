@@ -1836,7 +1836,8 @@ function getDueStatus(dueDate) {
 
   if (diffDays < 0) return "overdue";
   if (diffDays === 0) return "today";
-  if (diffDays === 1) return "tomorrow";
+  if (diffDays <= 3) return "within3days";
+  if (diffDays <= 7) return "within7days";
   return "normal";
 }
 
@@ -5140,9 +5141,12 @@ function renderKanbanCard(task) {
     } else if (diffDays === 0) {
       dueClass = "today";
       dueText = "今日";
-    } else if (diffDays === 1) {
-      dueClass = "tomorrow";
-      dueText = "明日";
+    } else if (diffDays <= 3) {
+      dueClass = "within3days";
+      dueText = `${diffDays}日後`;
+    } else if (diffDays <= 7) {
+      dueClass = "within7days";
+      dueText = `${diffDays}日後`;
     } else {
       dueText = `${diffDays}日後`;
     }

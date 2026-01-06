@@ -20,9 +20,10 @@
   --priority-high: #f44336;
   --priority-medium: #ff9800;
   --priority-low: #808080;
-  --due-overdue: #d32f2f;
-  --due-today: #f57c00;
-  --due-tomorrow: #fbc02d;
+  --due-overdue: #ef4444;
+  --due-today: #f97316;
+  --due-within3days: #f59e0b;
+  --due-within7days: #38bdf8;
 }
 
 body {
@@ -2197,8 +2198,13 @@ body {
   color: white;
 }
 
-.due-badge.tomorrow {
-  background: var(--due-tomorrow);
+.due-badge.within3days {
+  background: var(--due-within3days);
+  color: #333;
+}
+
+.due-badge.within7days {
+  background: var(--due-within7days);
   color: #333;
 }
 
@@ -4575,18 +4581,23 @@ body {
 }
 
 .kanban-card-due.overdue {
-  background: rgba(211, 47, 47, 0.15);
+  background: rgba(239, 68, 68, 0.15);
   color: var(--due-overdue);
 }
 
 .kanban-card-due.today {
-  background: rgba(245, 124, 0, 0.15);
+  background: rgba(249, 115, 22, 0.15);
   color: var(--due-today);
 }
 
-.kanban-card-due.tomorrow {
-  background: rgba(251, 192, 45, 0.15);
-  color: var(--due-tomorrow);
+.kanban-card-due.within3days {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--due-within3days);
+}
+
+.kanban-card-due.within7days {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--due-within7days);
 }
 
 .kanban-card-due.empty,
