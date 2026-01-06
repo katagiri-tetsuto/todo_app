@@ -867,10 +867,10 @@ body {
   color: var(--text-primary);
 }
 
-.tag-color-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.tag-selector-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 

@@ -824,11 +824,13 @@ function showTagSelector(taskId, buttonEl) {
   if (!task) return;
 
   // タグリストをレンダリング
+  const tagIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>`;
+
   listEl.innerHTML = `
     <div class="tag-selector-item ${
       !task.tagId ? "selected" : ""
     }" onclick="setTaskTag(${taskId}, null)">
-      <span class="tag-color-dot" style="background: transparent; border: 1px dashed var(--text-tertiary)"></span>
+      <span class="tag-selector-icon" style="color: var(--text-tertiary)">${tagIcon}</span>
       <span>なし</span>
     </div>
     ${tags
@@ -837,7 +839,9 @@ function showTagSelector(taskId, buttonEl) {
       <div class="tag-selector-item ${
         task.tagId === tag.id ? "selected" : ""
       }" onclick="setTaskTag(${taskId}, ${tag.id})">
-        <span class="tag-color-dot" style="background: ${tag.color}"></span>
+        <span class="tag-selector-icon" style="color: ${
+          tag.color
+        }">${tagIcon}</span>
         <span>${escapeHtml(tag.name)}</span>
       </div>
     `
