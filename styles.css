@@ -711,14 +711,32 @@ body {
 }
 
 .tag-color-input {
-  width: 22px;
-  height: 22px;
+  width: 12px;
+  height: 12px;
   border: none;
   border-radius: 50%;
   cursor: pointer;
   background: transparent;
   padding: 0;
   flex-shrink: 0;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  overflow: hidden;
+}
+
+.tag-color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.tag-color-input::-webkit-color-swatch {
+  border: none;
+  border-radius: 50%;
+}
+
+.tag-color-input::-moz-color-swatch {
+  border: none;
+  border-radius: 50%;
 }
 
 .tag-delete-btn {
