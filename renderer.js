@@ -845,12 +845,37 @@ function showTagSelector(taskId, buttonEl) {
       .join("")}
   `;
 
-  // ポップアップを表示
+  // ポップアップを表示（初期位置設定）
   const rect = buttonEl.getBoundingClientRect();
-  popup.style.top = `${rect.bottom + 4}px`;
-  popup.style.left = `${rect.left}px`;
   popup.classList.add("active");
   popup.dataset.taskId = taskId;
+
+  // 画面外に見切れないよう位置を調整
+  requestAnimationFrame(() => {
+    const popupRect = popup.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    // 左位置を計算（右側に見切れる場合は左にずらす）
+    let left = rect.left;
+    if (left + popupRect.width > viewportWidth - 8) {
+      left = rect.right - popupRect.width;
+    }
+    if (left < 8) {
+      left = 8;
+    }
+    popup.style.left = `${left}px`;
+
+    // 上位置を計算（下側に見切れる場合は上に表示）
+    let top = rect.bottom + 4;
+    if (top + popupRect.height > viewportHeight - 8) {
+      top = rect.top - popupRect.height - 4;
+    }
+    if (top < 8) {
+      top = 8;
+    }
+    popup.style.top = `${top}px`;
+  });
 
   // 外側クリックで閉じる
   setTimeout(() => {
