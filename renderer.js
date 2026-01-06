@@ -868,7 +868,8 @@ function renderTagList() {
       <input type="color" class="tag-color-input" value="${tag.color}" 
         onchange="updateTagColor(${tag.id}, this.value)" title="色を変更">
       <input type="text" class="tag-name-input" value="${escapeHtml(tag.name)}" 
-        onchange="updateTagName(${tag.id}, this.value)" maxlength="20">
+        onchange="updateTagName(${tag.id}, this.value)" 
+        onkeydown="if(event.key==='Enter'){this.blur();}" maxlength="20">
       <button class="tag-delete-btn" onclick="deleteTag(${
         tag.id
       })" title="削除">×</button>
