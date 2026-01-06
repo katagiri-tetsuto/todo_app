@@ -677,8 +677,8 @@ body {
 .tag-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 0;
+  margin-bottom: 8px;
   max-height: 300px;
   overflow-y: auto;
 }
