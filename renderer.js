@@ -1587,6 +1587,13 @@ function hasSubtasks(taskId) {
   return tasks.some((t) => t.parentId === taskId);
 }
 
+// タスクが未完了のサブタスクを持つかどうかを判定
+function hasIncompleteSubtasks(taskId) {
+  return tasks.some(
+    (t) => t.parentId === taskId && !t.completed && getTaskProgress(t) < 100
+  );
+}
+
 // 子タスクの進捗率から親タスクの進捗を計算
 function calculateParentProgress(taskId) {
   const children = tasks.filter((t) => t.parentId === taskId);
@@ -5026,7 +5033,8 @@ function renderKanban() {
   renderKanbanFilterTabs();
 
   let incompleteTasks = tasks.filter(
-    (t) => !t.completed && getTaskProgress(t) < 100 && !hasSubtasks(t.id)
+    (t) =>
+      !t.completed && getTaskProgress(t) < 100 && !hasIncompleteSubtasks(t.id)
   );
 
   // セクションフィルター適用
