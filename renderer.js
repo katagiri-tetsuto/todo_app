@@ -753,6 +753,12 @@ function switchTagSet(setId) {
   saveTagSets();
   renderTagList();
   renderTagSetSelector();
+  
+  // タグフィルターをクリア（タグセットが変わったため）
+  activeFilters.tag.clear();
+  renderTagFilterOptions();
+  updateFilterCounts();
+  
   renderSections();
 }
 
@@ -953,7 +959,42 @@ function deleteTag(tagId) {
   saveTasks();
 
   renderTagList();
+  renderTagFilterOptions();
   renderSections();
+}
+
+// タグフィルターオプションをレンダリング
+function renderTagFilterOptions() {
+  const container = document.getElementById("tagFilterOptions");
+  if (!container) return;
+
+  const tagIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>`;
+
+  let html = `
+    <label class="filter-option">
+      <input type="checkbox" value="noTag"
+        ${activeFilters.tag.has("noTag") ? "checked" : ""}
+        onchange="updateFilter('tag', 'noTag', this.checked)">
+      <span class="tag-filter-icon" style="color: var(--text-tertiary)">${tagIcon}</span>
+      <span>タグなし</span>
+    </label>
+  `;
+
+  tags.forEach((tag) => {
+    html += `
+      <label class="filter-option">
+        <input type="checkbox" value="${tag.id}"
+          ${activeFilters.tag.has(String(tag.id)) ? "checked" : ""}
+          onchange="updateFilter('tag', '${tag.id}', this.checked)">
+        <span class="tag-filter-icon" style="color: ${
+          tag.color
+        }">${tagIcon}</span>
+        <span>${escapeHtml(tag.name)}</span>
+      </label>
+    `;
+  });
+
+  container.innerHTML = html;
 }
 
 // タスク用タグセレクターを表示
@@ -3794,6 +3835,7 @@ function toggleFilterPanel() {
   } else {
     panel.classList.add("visible");
     button.classList.add("active");
+    renderTagFilterOptions();
   }
 }
 
@@ -3812,15 +3854,19 @@ function setupFilterPanelClickOutside() {
 
 // フィルターセクションの展開/折りたたみ
 function toggleFilterSection(sectionName) {
-  const options = document.getElementById(`${sectionName}Options`);
+  // タグセクションは特別なID形式
+  const optionsId =
+    sectionName === "tag" ? "tagFilterOptions" : `${sectionName}Options`;
+  const options = document.getElementById(optionsId);
   const arrow = document.getElementById(`${sectionName}Arrow`);
-  const section = options.closest(".filter-section");
+  const section = options?.closest(".filter-section");
 
   // すべてのセクションを閉じる
-  const allSections = ["dueDate", "priority", "progress"];
+  const allSections = ["dueDate", "priority", "progress", "tag"];
   allSections.forEach((name) => {
     if (name !== sectionName) {
-      const otherOptions = document.getElementById(`${name}Options`);
+      const otherId = name === "tag" ? "tagFilterOptions" : `${name}Options`;
+      const otherOptions = document.getElementById(otherId);
       const otherArrow = document.getElementById(`${name}Arrow`);
       const otherSection = otherOptions?.closest(".filter-section");
       if (otherOptions) {
@@ -3834,14 +3880,19 @@ function toggleFilterSection(sectionName) {
 
   if (expandedFilterSections.has(sectionName)) {
     expandedFilterSections.delete(sectionName);
-    options.classList.remove("visible");
-    arrow.classList.remove("expanded");
+    options?.classList.remove("visible");
+    arrow?.classList.remove("expanded");
     section?.classList.remove("active");
   } else {
     expandedFilterSections.add(sectionName);
-    options.classList.add("visible");
-    arrow.classList.add("expanded");
+    options?.classList.add("visible");
+    arrow?.classList.add("expanded");
     section?.classList.add("active");
+    
+    // タグセクションを展開するときはオプションを再レンダリング
+    if (sectionName === "tag") {
+      renderTagFilterOptions();
+    }
   }
 }
 
@@ -3862,7 +3913,8 @@ function updateFilterCounts() {
   const totalCount =
     activeFilters.dueDate.size +
     activeFilters.priority.size +
-    activeFilters.progress.size;
+    activeFilters.progress.size +
+    activeFilters.tag.size;
 
   // メインボタンのカウント
   const filterCountEl = document.getElementById("filterCount");
@@ -3888,6 +3940,12 @@ function updateFilterCounts() {
     progressCount.textContent =
       activeFilters.progress.size > 0 ? `(${activeFilters.progress.size})` : "";
   }
+
+  const tagCount = document.getElementById("tagFilterCount");
+  if (tagCount) {
+    tagCount.textContent =
+      activeFilters.tag.size > 0 ? `(${activeFilters.tag.size})` : "";
+  }
 }
 
 // すべてのフィルターをクリア
@@ -3895,6 +3953,7 @@ function clearAllFilters() {
   activeFilters.dueDate.clear();
   activeFilters.priority.clear();
   activeFilters.progress.clear();
+  activeFilters.tag.clear();
 
   // チェックボックスをすべてオフに
   document
@@ -3913,7 +3972,8 @@ function matchesFilters(task) {
   if (
     activeFilters.dueDate.size === 0 &&
     activeFilters.priority.size === 0 &&
-    activeFilters.progress.size === 0
+    activeFilters.progress.size === 0 &&
+    activeFilters.tag.size === 0
   ) {
     return true;
   }
@@ -3921,6 +3981,7 @@ function matchesFilters(task) {
   let matchesDueDate = activeFilters.dueDate.size === 0;
   let matchesPriority = activeFilters.priority.size === 0;
   let matchesProgress = activeFilters.progress.size === 0;
+  let matchesTag = activeFilters.tag.size === 0;
 
   // 期限フィルターチェック
   if (activeFilters.dueDate.size > 0) {
@@ -3941,7 +4002,16 @@ function matchesFilters(task) {
     matchesProgress = activeFilters.progress.has(progressCategory);
   }
 
-  return matchesDueDate && matchesPriority && matchesProgress;
+  // タグフィルターチェック
+  if (activeFilters.tag.size > 0) {
+    if (activeFilters.tag.has("noTag")) {
+      matchesTag = !task.tagId || activeFilters.tag.has(String(task.tagId));
+    } else {
+      matchesTag = task.tagId && activeFilters.tag.has(String(task.tagId));
+    }
+  }
+
+  return matchesDueDate && matchesPriority && matchesProgress && matchesTag;
 }
 
 // 期限のカテゴリを取得

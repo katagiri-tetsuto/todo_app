@@ -557,6 +557,20 @@ body {
   color: var(--accent-green);
 }
 
+/* タグフィルターアイコン */
+.tag-filter-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  margin-right: 8px;
+}
+
+.tag-filter-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* セクション追加ボタン */
 .add-section-btn {
   padding: 3px 14px;

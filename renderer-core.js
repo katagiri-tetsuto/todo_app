@@ -117,6 +117,7 @@ let activeFilters = {
   dueDate: new Set(),
   priority: new Set(),
   progress: new Set(),
+  tag: new Set(),
 };
 
 /** フィルターパネルの展開状態 */
