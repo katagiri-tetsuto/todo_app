@@ -737,41 +737,26 @@ body {
 
 .tag-add-row {
   display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.2s;
 }
 
-.tag-add-row input[type="text"] {
-  flex: 1;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 8px 12px;
-  color: var(--text-primary);
+.tag-add-row:hover {
+  background: var(--bg-hover);
+}
+
+.tag-add-icon {
+  color: var(--accent-blue);
   font-size: 13px;
 }
 
-.tag-add-row input[type="color"] {
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background: transparent;
-}
-
-.tag-add-btn {
-  background: var(--accent-purple);
-  border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  color: white;
+.tag-add-text {
+  color: var(--accent-blue);
   font-size: 13px;
-  cursor: pointer;
-}
-
-.tag-add-btn:hover {
-  background: #7c3aed;
 }
 
 /* タスク行のタグ */

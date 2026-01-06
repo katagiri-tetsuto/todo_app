@@ -738,26 +738,40 @@ function renderTagList() {
     .join("");
 }
 
-// 新しいタグを追加
-function addNewTag() {
-  const nameInput = document.getElementById("newTagName");
-  const colorInput = document.getElementById("newTagColor");
-
-  const name = nameInput.value.trim();
-  if (!name) return;
+// 新しいタグ追加を開始
+function startAddingTag() {
+  const defaultColors = [
+    "#ef4444",
+    "#f97316",
+    "#eab308",
+    "#22c55e",
+    "#3b82f6",
+    "#8b5cf6",
+    "#ec4899",
+  ];
+  const randomColor =
+    defaultColors[Math.floor(Math.random() * defaultColors.length)];
 
   const newTag = {
     id: Date.now(),
-    name: name,
-    color: colorInput.value,
+    name: "新しいタグ",
+    color: randomColor,
   };
 
   tags.push(newTag);
   saveTags();
   renderTagList();
 
-  nameInput.value = "";
-  colorInput.value = "#8b5cf6";
+  // 追加後、新しいタグの名前入力にフォーカス
+  setTimeout(() => {
+    const newTagInput = document.querySelector(
+      `.tag-item[data-tag-id="${newTag.id}"] .tag-name-input`
+    );
+    if (newTagInput) {
+      newTagInput.select();
+      newTagInput.focus();
+    }
+  }, 50);
 }
 
 // タグ名を更新

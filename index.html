@@ -279,15 +279,9 @@
             </div>
             <div class="tag-manager-content">
               <div class="tag-list" id="tagList"></div>
-              <div class="tag-add-row">
-                <input
-                  type="text"
-                  id="newTagName"
-                  placeholder="新しいタグ名"
-                  maxlength="20"
-                />
-                <input type="color" id="newTagColor" value="#8b5cf6" />
-                <button class="tag-add-btn" onclick="addNewTag()">追加</button>
+              <div class="tag-add-row" onclick="startAddingTag()">
+                <span class="tag-add-icon">＋</span>
+                <span class="tag-add-text">新しいタグを追加</span>
               </div>
             </div>
           </div>
