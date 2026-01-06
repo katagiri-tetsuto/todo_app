@@ -3995,30 +3995,27 @@ function getDueDateCategory(dueDate) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
+  const dueDateObj = new Date(dueDate.replace(/\//g, "-"));
+  dueDateObj.setHours(0, 0, 0, 0);
 
+  const diffDays = Math.floor((dueDateObj - today) / (1000 * 60 * 60 * 24));
+
+  // 今週の終わり（日曜日）を計算
   const endOfWeek = new Date(today);
   const dayOfWeek = today.getDay();
   const daysUntilSunday = dayOfWeek === 0 ? 0 : 7 - dayOfWeek;
   endOfWeek.setDate(endOfWeek.getDate() + daysUntilSunday);
 
-  const startOfNextWeek = new Date(endOfWeek);
-  startOfNextWeek.setDate(startOfNextWeek.getDate() + 1);
+  // 来週の終わりを計算
+  const endOfNextWeek = new Date(endOfWeek);
+  endOfNextWeek.setDate(endOfNextWeek.getDate() + 7);
 
-  const endOfNextWeek = new Date(startOfNextWeek);
-  endOfNextWeek.setDate(endOfNextWeek.getDate() + 6);
-
-  const dueDateObj = new Date(dueDate.replace(/\//g, "-"));
-  dueDateObj.setHours(0, 0, 0, 0);
-
-  if (dueDateObj < today) return "overdue";
-  if (dueDateObj.getTime() === today.getTime()) return "today";
-  if (dueDateObj.getTime() === tomorrow.getTime()) return "tomorrow";
+  if (diffDays < 0) return "overdue";
+  if (diffDays === 0) return "today";
+  if (diffDays <= 3) return "within3days";
   if (dueDateObj <= endOfWeek) return "thisWeek";
-  if (dueDateObj >= startOfNextWeek && dueDateObj <= endOfNextWeek)
-    return "nextWeek";
-  return "future";
+  if (dueDateObj <= endOfNextWeek) return "nextWeek";
+  return "later";
 }
 
 // 進捗のカテゴリを取得

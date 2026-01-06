@@ -540,8 +540,8 @@
                       <label class="filter-option">
                         <input
                           type="checkbox"
-                          value="tomorrow"
-                          onchange="updateFilter('dueDate', 'tomorrow', this.checked)"
+                          value="within3days"
+                          onchange="updateFilter('dueDate', 'within3days', this.checked)"
                         />
                         <span class="filter-option-icon"
                           ><svg
@@ -561,7 +561,7 @@
                             <path d="M3 10h18" />
                             <path d="m9 16 2 2 4-4" /></svg
                         ></span>
-                        <span>明日</span>
+                        <span>3日以内</span>
                       </label>
                       <label class="filter-option">
                         <input
@@ -623,8 +623,8 @@
                       <label class="filter-option">
                         <input
                           type="checkbox"
-                          value="future"
-                          onchange="updateFilter('dueDate', 'future', this.checked)"
+                          value="later"
+                          onchange="updateFilter('dueDate', 'later', this.checked)"
                         />
                         <span class="filter-option-icon"
                           ><svg
@@ -644,7 +644,7 @@
                             <path d="M3 10h18" />
                             <path d="M17 14l-5 5-5-5" /></svg
                         ></span>
-                        <span>今後</span>
+                        <span>それ以降</span>
                       </label>
                       <label class="filter-option">
                         <input
