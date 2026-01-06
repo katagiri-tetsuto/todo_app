@@ -19,6 +19,8 @@ const SETTINGS_KEY = "settings";
 const BUCKETS_KEY = "buckets";
 const CURRENT_BUCKET_KEY = "currentBucketId";
 const TAGS_KEY = "tags";
+const TAG_SETS_KEY = "tagSets";
+const CURRENT_TAG_SET_KEY = "currentTagSetId";
 
 /** 優先度の定義 */
 const PRIORITIES = {
@@ -61,6 +63,12 @@ let sections = [];
 
 /** タグ配列 */
 let tags = [];
+
+/** タグセット配列 */
+let tagSets = [];
+
+/** 現在選択中のタグセットID */
+let currentTagSetId = null;
 
 /** 複数選択されたタスクID */
 let selectedTaskIds = new Set();

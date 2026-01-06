@@ -671,7 +671,55 @@ body {
 }
 
 .tag-manager-content {
-  padding: 16px 20px;
+  padding: 12px 20px;
+}
+
+/* タグセットセレクター */
+.tag-set-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tag-set-selector select {
+  flex: 1;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 5px 8px;
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tag-set-selector select:focus {
+  outline: none;
+  border-color: var(--accent-purple);
+}
+
+.tag-set-add-btn,
+.tag-set-delete-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 3px 8px;
+  transition: all 0.2s;
+}
+
+.tag-set-add-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-purple);
+  color: var(--accent-purple);
+}
+
+.tag-set-delete-btn:hover {
+  background: var(--bg-hover);
+  border-color: #ef4444;
+  color: #ef4444;
 }
 
 .tag-list {

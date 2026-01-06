@@ -677,32 +677,161 @@ function loadSections() {
    タグ管理 (Tags)
    ============================================================================= */
 
-// タグを読み込み
-function loadTags() {
-  const stored = localStorage.getItem(TAGS_KEY);
+// タグセットを読み込み
+function loadTagSets() {
+  const stored = localStorage.getItem(TAG_SETS_KEY);
+  const storedCurrentId = localStorage.getItem(CURRENT_TAG_SET_KEY);
+
   if (stored) {
-    tags = JSON.parse(stored);
+    tagSets = JSON.parse(stored);
+    currentTagSetId = storedCurrentId
+      ? parseInt(storedCurrentId)
+      : tagSets[0]?.id;
   } else {
-    // デフォルトタグを作成
-    tags = [
-      { id: 1, name: "重要", color: "#ef4444" },
-      { id: 2, name: "進行中", color: "#f59e0b" },
-      { id: 3, name: "レビュー", color: "#8b5cf6" },
-      { id: 4, name: "完了待ち", color: "#22c55e" },
+    // デフォルトのタグセットを作成
+    tagSets = [
+      {
+        id: 1,
+        name: "デフォルト",
+        tags: [
+          { id: 1, name: "重要", color: "#ef4444" },
+          { id: 2, name: "進行中", color: "#f59e0b" },
+          { id: 3, name: "レビュー", color: "#8b5cf6" },
+          { id: 4, name: "完了待ち", color: "#22c55e" },
+        ],
+      },
     ];
-    saveTags();
+    currentTagSetId = 1;
+    saveTagSets();
   }
+
+  // 現在のセットのタグをtagsに設定
+  updateCurrentTags();
+}
+
+// 現在のタグセットのタグをtags変数に反映
+function updateCurrentTags() {
+  const currentSet = tagSets.find((s) => s.id === currentTagSetId);
+  tags = currentSet ? currentSet.tags : [];
+}
+
+// タグセットを保存
+function saveTagSets() {
+  localStorage.setItem(TAG_SETS_KEY, JSON.stringify(tagSets));
+  localStorage.setItem(CURRENT_TAG_SET_KEY, currentTagSetId.toString());
+}
+
+// タグを読み込み（後方互換性のため残す）
+function loadTags() {
+  // 旧形式のタグデータがある場合はマイグレーション
+  const oldTags = localStorage.getItem(TAGS_KEY);
+  if (oldTags && !localStorage.getItem(TAG_SETS_KEY)) {
+    const parsedTags = JSON.parse(oldTags);
+    tagSets = [
+      {
+        id: 1,
+        name: "デフォルト",
+        tags: parsedTags,
+      },
+    ];
+    currentTagSetId = 1;
+    saveTagSets();
+    localStorage.removeItem(TAGS_KEY);
+  }
+
+  loadTagSets();
 }
 
 // タグを保存
 function saveTags() {
-  localStorage.setItem(TAGS_KEY, JSON.stringify(tags));
+  const currentSet = tagSets.find((s) => s.id === currentTagSetId);
+  if (currentSet) {
+    currentSet.tags = tags;
+    saveTagSets();
+  }
+}
+
+// タグセットを切り替え
+function switchTagSet(setId) {
+  currentTagSetId = parseInt(setId);
+  updateCurrentTags();
+  saveTagSets();
+  renderTagList();
+  renderTagSetSelector();
+  renderSections();
+}
+
+// 新しいタグセットを追加
+function addNewTagSet() {
+  const name = prompt(
+    "新しいタグセットの名前を入力してください:",
+    "新しいセット"
+  );
+  if (!name) return;
+
+  const newSet = {
+    id: Date.now(),
+    name: name,
+    tags: [],
+  };
+
+  tagSets.push(newSet);
+  currentTagSetId = newSet.id;
+  updateCurrentTags();
+  saveTagSets();
+  renderTagSetSelector();
+  renderTagList();
+}
+
+// 現在のタグセットを削除
+function deleteCurrentTagSet() {
+  if (tagSets.length <= 1) {
+    alert("最後のタグセットは削除できません。");
+    return;
+  }
+
+  const currentSet = tagSets.find((s) => s.id === currentTagSetId);
+  if (!confirm(`タグセット「${currentSet.name}」を削除しますか？`)) return;
+
+  // このセットのタグを使用しているタスクからタグを削除
+  const tagIds = currentSet.tags.map((t) => t.id);
+  tasks.forEach((task) => {
+    if (tagIds.includes(task.tagId)) {
+      task.tagId = null;
+    }
+  });
+  saveTasks();
+
+  tagSets = tagSets.filter((s) => s.id !== currentTagSetId);
+  currentTagSetId = tagSets[0].id;
+  updateCurrentTags();
+  saveTagSets();
+  renderTagSetSelector();
+  renderTagList();
+  renderSections();
+}
+
+// タグセットセレクターをレンダリング
+function renderTagSetSelector() {
+  const selectEl = document.getElementById("tagSetSelect");
+  if (!selectEl) return;
+
+  selectEl.innerHTML = tagSets
+    .map(
+      (set) => `
+      <option value="${set.id}" ${set.id === currentTagSetId ? "selected" : ""}>
+        ${escapeHtml(set.name)}
+      </option>
+    `
+    )
+    .join("");
 }
 
 // タグ管理モーダルを開く
 function openTagManager() {
   const overlay = document.getElementById("tagManagerOverlay");
   overlay.classList.add("active");
+  renderTagSetSelector();
   renderTagList();
 }
 

@@ -278,6 +278,26 @@
               </button>
             </div>
             <div class="tag-manager-content">
+              <div class="tag-set-selector">
+                <select
+                  id="tagSetSelect"
+                  onchange="switchTagSet(this.value)"
+                ></select>
+                <button
+                  class="tag-set-add-btn"
+                  onclick="addNewTagSet()"
+                  title="新しいセットを追加"
+                >
+                  ＋
+                </button>
+                <button
+                  class="tag-set-delete-btn"
+                  onclick="deleteCurrentTagSet()"
+                  title="現在のセットを削除"
+                >
+                  ×
+                </button>
+              </div>
               <div class="tag-list" id="tagList"></div>
               <div class="tag-add-row" onclick="startAddingTag()">
                 <span class="tag-add-icon">＋</span>
