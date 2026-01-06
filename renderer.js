@@ -827,6 +827,22 @@ function renderTagSetSelector() {
     .join("");
 }
 
+// 現在のタグセット名を変更
+function renameCurrentTagSet() {
+  const currentSet = tagSets.find((s) => s.id === currentTagSetId);
+  if (!currentSet) return;
+
+  const newName = prompt(
+    "タグセットの新しい名前を入力してください:",
+    currentSet.name
+  );
+  if (!newName || newName.trim() === "") return;
+
+  currentSet.name = newName.trim();
+  saveTagSets();
+  renderTagSetSelector();
+}
+
 // タグ管理モーダルを開く
 function openTagManager() {
   const overlay = document.getElementById("tagManagerOverlay");

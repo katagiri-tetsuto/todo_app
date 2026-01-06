@@ -679,7 +679,7 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 2px;
 }
 
 .tag-set-selector select {
@@ -720,6 +720,25 @@ body {
   background: var(--bg-hover);
   border-color: #ef4444;
   color: #ef4444;
+}
+
+.tag-set-rename-row {
+  margin-bottom: 12px;
+  margin-top: -4px;
+  padding-left: 11px;
+}
+
+.tag-set-rename-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent-blue);
+  font-size: 10px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tag-set-rename-btn:hover {
+  text-decoration: underline;
 }
 
 .tag-list {
