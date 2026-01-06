@@ -688,17 +688,12 @@ function loadTagSets() {
       ? parseInt(storedCurrentId)
       : tagSets[0]?.id;
   } else {
-    // デフォルトのタグセットを作成
+    // デフォルトのタグセットを作成（タグは空）
     tagSets = [
       {
         id: 1,
         name: "デフォルト",
-        tags: [
-          { id: 1, name: "重要", color: "#ef4444" },
-          { id: 2, name: "進行中", color: "#f59e0b" },
-          { id: 3, name: "レビュー", color: "#8b5cf6" },
-          { id: 4, name: "完了待ち", color: "#22c55e" },
-        ],
+        tags: [],
       },
     ];
     currentTagSetId = 1;
