@@ -722,11 +722,13 @@ function renderTagList() {
     .map(
       (tag) => `
     <div class="tag-item" data-tag-id="${tag.id}">
-      <span class="tag-color-preview" style="background: ${tag.color}"></span>
+      <span class="tag-icon-preview" style="color: ${tag.color}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+      </span>
+      <input type="color" class="tag-color-input" value="${tag.color}" 
+        onchange="updateTagColor(${tag.id}, this.value)" title="色を変更">
       <input type="text" class="tag-name-input" value="${escapeHtml(tag.name)}" 
         onchange="updateTagName(${tag.id}, this.value)" maxlength="20">
-      <input type="color" class="tag-color-input" value="${tag.color}" 
-        onchange="updateTagColor(${tag.id}, this.value)">
       <button class="tag-delete-btn" onclick="deleteTag(${
         tag.id
       })" title="削除">×</button>

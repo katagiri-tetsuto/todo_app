@@ -687,16 +687,17 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px;
+  padding: 4px 8px;
   background: var(--bg-tertiary);
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
-.tag-color-preview {
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
+.tag-icon-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  opacity: 0.8;
 }
 
 .tag-name-input {
@@ -704,27 +705,30 @@ body {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: 4px;
-  padding: 6px 10px;
+  padding: 4px 8px;
   color: var(--text-primary);
   font-size: 13px;
 }
 
 .tag-color-input {
-  width: 32px;
-  height: 32px;
+  width: 22px;
+  height: 22px;
   border: none;
-  border-radius: 4px;
+  border-radius: 50%;
   cursor: pointer;
   background: transparent;
+  padding: 0;
+  flex-shrink: 0;
 }
 
 .tag-delete-btn {
   background: none;
   border: none;
   color: var(--text-tertiary);
-  font-size: 16px;
+  font-size: 14px;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 2px 6px;
+  line-height: 1;
 }
 
 .tag-delete-btn:hover {
