@@ -1079,7 +1079,11 @@ function closeTagSelector() {
 // 外側クリックでタグセレクターを閉じる
 function closeTagSelectorOnOutsideClick(e) {
   const popup = document.getElementById("tagSelectorPopup");
-  if (!popup.contains(e.target) && !e.target.closest(".tag-btn")) {
+  if (
+    !popup.contains(e.target) &&
+    !e.target.closest(".tag-btn") &&
+    !e.target.closest(".kanban-card-tag")
+  ) {
     closeTagSelector();
   }
 }
@@ -1091,6 +1095,7 @@ function setTaskTag(taskId, tagId) {
     task.tagId = tagId;
     saveTasks();
     renderSections();
+    renderKanban();
   }
   closeTagSelector();
 }
@@ -5193,18 +5198,20 @@ function renderKanbanCard(task) {
     }
   </button>`;
 
-  // タグアイコン
+  // タグアイコン（リストビューと同様のロジック）
   const taskTag = task.tagId ? tags.find((t) => t.id === task.tagId) : null;
-  const tagHtml = taskTag
-    ? `<span class="kanban-card-tag" style="color: ${
-        taskTag.color
-      }" title="${escapeHtml(taskTag.name)}">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
-          <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
-        </svg>
-      </span>`
-    : "";
+  const tagHtml = `<button class="kanban-card-tag${
+    taskTag ? " has-tag" : ""
+  }" onclick="event.stopPropagation(); showTagSelector(${
+    task.id
+  }, this)" title="${taskTag ? escapeHtml(taskTag.name) : "タグを設定"}"${
+    taskTag ? ` style="color: ${taskTag.color}"` : ""
+  }>
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+    </svg>
+  </button>`;
 
   return `
     <div class="kanban-card" draggable="true" data-task-id="${task.id}">
