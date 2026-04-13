@@ -3517,7 +3517,7 @@ function startInlineEdit(cell) {
 function handleInlineKeydown(e) {
   if (e.key === "Enter") {
     e.preventDefault();
-    saveInlineEdit();
+    saveInlineEdit(true);
   } else if (e.key === "Escape") {
     e.preventDefault();
     cancelInlineEdit();
@@ -3526,12 +3526,15 @@ function handleInlineKeydown(e) {
 
 // インライン編集を保存
 let isSaving = false;
-function saveInlineEdit() {
+function saveInlineEdit(triggeredByEnter = false) {
   if (!editingCell || isSaving) return;
   isSaving = true;
 
   const { cell, field, id } = editingCell;
   const task = tasks.find((t) => t.id === id);
+  const savedSectionId = task ? task.sectionId : null;
+  const savedParentId = task ? task.parentId : null;
+  const wasNewTask = field === "name" && editingCell.originalValue === "";
 
   // イベントリスナーを削除
   const input = cell.querySelector("input, select");
@@ -3577,6 +3580,14 @@ function saveInlineEdit() {
   editingCell = null;
   renderTasks();
   isSaving = false;
+
+  // Enterキーで名前を保存した場合、続けて新しいタスクを作成
+  if (triggeredByEnter && field === "name" && task && task.name.trim() !== "") {
+    setTimeout(() => {
+      addTaskAt(id, "below", savedParentId || null, savedSectionId);
+    }, 50);
+    return;
+  }
 
   // 保留中の編集があれば開始
   if (pendingEditCell) {
