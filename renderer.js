@@ -7878,23 +7878,128 @@ function initMemoToolbar() {
 // メモツールバーの初期化実行
 initMemoToolbar();
 
-// Escキーでモーダルを閉じる
+// メモエディタのキーボードショートカット（Teams準拠）
 document.addEventListener("keydown", (e) => {
+  const memoOverlay = document.getElementById("memoModalOverlay");
+  if (!memoOverlay || !memoOverlay.classList.contains("visible")) return;
+
+  // Escキーでモーダルを閉じる
   if (e.key === "Escape") {
-    const memoOverlay = document.getElementById("memoModalOverlay");
-    if (memoOverlay && memoOverlay.classList.contains("visible")) {
-      closeMemoModal();
+    closeMemoModal();
+    return;
+  }
+
+  // Ctrl+Enterでメモを保存
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    saveMemo();
+    return;
+  }
+
+  const editor = document.getElementById("memoEditor");
+  if (!editor || document.activeElement !== editor) return;
+
+  // Ctrl+B: 太字
+  if ((e.ctrlKey || e.metaKey) && e.key === "b") {
+    e.preventDefault();
+    document.execCommand("bold", false, null);
+    return;
+  }
+
+  // Ctrl+I: 斜体
+  if ((e.ctrlKey || e.metaKey) && e.key === "i") {
+    e.preventDefault();
+    document.execCommand("italic", false, null);
+    return;
+  }
+
+  // Ctrl+U: 下線
+  if ((e.ctrlKey || e.metaKey) && e.key === "u") {
+    e.preventDefault();
+    document.execCommand("underline", false, null);
+    return;
+  }
+
+  // Ctrl+Shift+X: 取り消し線
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "X") {
+    e.preventDefault();
+    document.execCommand("strikeThrough", false, null);
+    return;
+  }
+
+  // Ctrl+Shift+7: 番号付きリスト
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "7") {
+    e.preventDefault();
+    document.execCommand("insertOrderedList", false, null);
+    return;
+  }
+
+  // Ctrl+Shift+8: 箇条書き
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "8") {
+    e.preventDefault();
+    document.execCommand("insertUnorderedList", false, null);
+    return;
+  }
+
+  // Ctrl+Shift+9: 引用
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "9") {
+    e.preventDefault();
+    document.execCommand("formatBlock", false, "blockquote");
+    return;
+  }
+
+  // Tab: リストのインデント（入れ子）
+  if (e.key === "Tab" && !e.ctrlKey && !e.metaKey) {
+    const sel = window.getSelection();
+    const li =
+      sel.anchorNode && sel.anchorNode.closest
+        ? sel.anchorNode.closest("li")
+        : sel.anchorNode.parentElement &&
+          sel.anchorNode.parentElement.closest("li");
+    if (li) {
+      e.preventDefault();
+      if (e.shiftKey) {
+        document.execCommand("outdent", false, null);
+      } else {
+        document.execCommand("indent", false, null);
+      }
+      return;
     }
   }
-});
 
-// Ctrl+Enterでメモを保存
-document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-    const memoOverlay = document.getElementById("memoModalOverlay");
-    if (memoOverlay && memoOverlay.classList.contains("visible")) {
-      saveMemo();
+  // Ctrl+K: リンクの挿入
+  if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+    e.preventDefault();
+    const selection = window.getSelection();
+    const selectedText = selection.toString();
+
+    const url = prompt("URLを入力してください:", "https://");
+    if (url && url !== "https://") {
+      try {
+        const parsed = new URL(url);
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          alert("http://またはhttps://で始まるURLを入力してください。");
+          return;
+        }
+      } catch {
+        alert("有効なURLを入力してください。");
+        return;
+      }
+
+      if (selectedText) {
+        document.execCommand("createLink", false, url);
+        const links = editor.querySelectorAll("a");
+        links.forEach((link) => {
+          if (link.href === url) {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          }
+        });
+      } else {
+        const linkHtml = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`;
+        document.execCommand("insertHTML", false, linkHtml);
+      }
     }
+    return;
   }
 });
 
