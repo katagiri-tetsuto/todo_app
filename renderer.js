@@ -1719,6 +1719,12 @@ function sortTasksHierarchically(taskList) {
             const bOrder = priorityOrder[b.priority] ?? 4;
             comparison = aOrder - bOrder;
             break;
+          case "status":
+            const statusOrder = { "in-progress": 0, open: 1, on_hold: 2 };
+            const aStatusOrder = statusOrder[a.status || "open"] ?? 3;
+            const bStatusOrder = statusOrder[b.status || "open"] ?? 3;
+            comparison = aStatusOrder - bStatusOrder;
+            break;
           case "progress":
             comparison = getTaskProgress(a) - getTaskProgress(b);
             break;
@@ -2992,6 +2998,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
       ${getSortableHeader("name", "タスクの名前")}
       ${getSortableHeader("dueDate", "期限")}
       ${getSortableHeader("priority", "優先度")}
+      ${getSortableHeader("status", "ステータス")}
       ${getSortableHeader("progress", "進捗")}
       <div class="col-link">リンク</div>
       <div class="col-actions"></div>
@@ -3058,6 +3065,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
   const hasActiveFilters =
     activeFilters.dueDate.size > 0 ||
     activeFilters.priority.size > 0 ||
+    activeFilters.status.size > 0 ||
     activeFilters.progress.size > 0 ||
     activeFilters.tag.size > 0;
   if (hasActiveFilters) {
@@ -3260,6 +3268,17 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
                   : `<span class="priority-badge none">-</span>`
               }
             </div>
+            <div class="task-status editable" data-field="status" data-id="${
+              task.id
+            }">
+              ${(() => {
+                const statusKey = task.status || "open";
+                const statusObj = STATUSES[statusKey];
+                return statusObj
+                  ? `<span class="status-badge ${statusObj.class}">${statusObj.label}</span>`
+                  : `<span class="status-badge status-open">未対応</span>`;
+              })()}
+            </div>
             <div class="task-progress" data-field="progress" data-id="${
               task.id
             }">
@@ -3441,6 +3460,35 @@ function startInlineEdit(cell) {
         select.showPicker();
       } catch (e) {
         // showPickerがサポートされていない場合はクリックをシミュレート
+        const event = new MouseEvent("mousedown", { bubbles: true });
+        select.dispatchEvent(event);
+      }
+    }, 0);
+
+    select.addEventListener("change", saveInlineEdit);
+    select.addEventListener("blur", saveInlineEdit);
+    select.addEventListener("keydown", handleInlineKeydown);
+  } else if (field === "status") {
+    const select = document.createElement("select");
+    select.className = "inline-select";
+    select.innerHTML = `
+      <option value="open" ${
+        (task.status || "open") === "open" ? "selected" : ""
+      }>未対応</option>
+      <option value="in-progress" ${
+        task.status === "in-progress" ? "selected" : ""
+      }>対応中</option>
+      <option value="on_hold" ${
+        task.status === "on_hold" ? "selected" : ""
+      }>保留</option>
+    `;
+    cell.innerHTML = "";
+    cell.appendChild(select);
+    select.focus();
+    setTimeout(() => {
+      try {
+        select.showPicker();
+      } catch (e) {
         const event = new MouseEvent("mousedown", { bubbles: true });
         select.dispatchEvent(event);
       }
@@ -3911,6 +3959,7 @@ function updateFilterCounts() {
   const totalCount =
     activeFilters.dueDate.size +
     activeFilters.priority.size +
+    activeFilters.status.size +
     activeFilters.progress.size +
     activeFilters.tag.size;
 
@@ -3933,6 +3982,12 @@ function updateFilterCounts() {
       activeFilters.priority.size > 0 ? `(${activeFilters.priority.size})` : "";
   }
 
+  const statusCount = document.getElementById("statusFilterCount");
+  if (statusCount) {
+    statusCount.textContent =
+      activeFilters.status.size > 0 ? `(${activeFilters.status.size})` : "";
+  }
+
   const progressCount = document.getElementById("progressFilterCount");
   if (progressCount) {
     progressCount.textContent =
@@ -3950,6 +4005,7 @@ function updateFilterCounts() {
 function clearAllFilters() {
   activeFilters.dueDate.clear();
   activeFilters.priority.clear();
+  activeFilters.status.clear();
   activeFilters.progress.clear();
   activeFilters.tag.clear();
 
@@ -3970,6 +4026,7 @@ function matchesFilters(task) {
   if (
     activeFilters.dueDate.size === 0 &&
     activeFilters.priority.size === 0 &&
+    activeFilters.status.size === 0 &&
     activeFilters.progress.size === 0 &&
     activeFilters.tag.size === 0
   ) {
@@ -3978,6 +4035,7 @@ function matchesFilters(task) {
 
   let matchesDueDate = activeFilters.dueDate.size === 0;
   let matchesPriority = activeFilters.priority.size === 0;
+  let matchesStatus = activeFilters.status.size === 0;
   let matchesProgress = activeFilters.progress.size === 0;
   let matchesTag = activeFilters.tag.size === 0;
 
@@ -3991,6 +4049,12 @@ function matchesFilters(task) {
   if (activeFilters.priority.size > 0) {
     const priorityValue = task.priority || "none";
     matchesPriority = activeFilters.priority.has(priorityValue);
+  }
+
+  // ステータスフィルターチェック
+  if (activeFilters.status.size > 0) {
+    const statusValue = task.status || "open";
+    matchesStatus = activeFilters.status.has(statusValue);
   }
 
   // 進捗フィルターチェック
@@ -4009,7 +4073,13 @@ function matchesFilters(task) {
     }
   }
 
-  return matchesDueDate && matchesPriority && matchesProgress && matchesTag;
+  return (
+    matchesDueDate &&
+    matchesPriority &&
+    matchesStatus &&
+    matchesProgress &&
+    matchesTag
+  );
 }
 
 // 期限のカテゴリを取得
@@ -7062,6 +7132,7 @@ function renderDashboardTaskGrid(taskList) {
         <div class="task-header-cell memo-cell">メモ</div>
         <div class="task-header-cell duedate-cell">期限</div>
         <div class="task-header-cell priority-cell">優先度</div>
+        <div class="task-header-cell status-cell">ステータス</div>
         <div class="task-header-cell completed-cell">完了日</div>
         <div class="task-header-cell link-cell">リンク</div>
         <div class="task-header-cell tag-cell">タグ</div>
@@ -7133,6 +7204,15 @@ function renderDashboardTaskGrid(taskList) {
               ? `<span class="priority-dot ${priority.dot}"></span><span>${priority.label}</span>`
               : `<span>-</span>`
           }
+        </div>
+        <div class="task-cell status-cell">
+          ${(() => {
+            const sk = task.status || "open";
+            const so = STATUSES[sk];
+            return so
+              ? `<span class="status-badge ${so.class}">${so.label}</span>`
+              : `<span class="status-badge status-open">未対応</span>`;
+          })()}
         </div>
         <div class="task-cell completed-cell">${completedDate}</div>
         <div class="task-cell link-cell">${linkHtml}</div>
@@ -7229,6 +7309,7 @@ function renderDashboardTaskGridBySection(tasksBySection) {
           <div class="task-header-cell memo-cell">メモ</div>
           ${getDashboardSortableHeader("dueDate", "期限", "duedate-cell")}
           ${getDashboardSortableHeader("priority", "優先度", "priority-cell")}
+          <div class="task-header-cell status-cell">ステータス</div>
           ${getDashboardSortableHeader(
             "completedAt",
             "完了日",
@@ -7309,6 +7390,15 @@ function renderDashboardTaskGridBySection(tasksBySection) {
                 ? `<span class="priority-dot ${priority.dot}"></span><span>${priority.label}</span>`
                 : `<span>-</span>`
             }
+          </div>
+          <div class="task-cell status-cell">
+            ${(() => {
+              const sk = task.status || "open";
+              const so = STATUSES[sk];
+              return so
+                ? `<span class="status-badge ${so.class}">${so.label}</span>`
+                : `<span class="status-badge status-open">未対応</span>`;
+            })()}
           </div>
           <div class="task-cell completed-cell">${completedDate}</div>
           <div class="task-cell link-cell">${linkHtml}</div>
@@ -7577,6 +7667,7 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
           <div class="task-header-cell memo-cell">メモ</div>
           ${getDashboardSortableHeader("dueDate", "期限", "duedate-cell")}
           ${getDashboardSortableHeader("priority", "優先度", "priority-cell")}
+          <div class="task-header-cell status-cell">ステータス</div>
           ${getDashboardSortableHeader("progress", "進捗", "progress-cell")}
           <div class="task-header-cell link-cell">リンク</div>
           <div class="task-header-cell tag-cell">タグ</div>
@@ -7650,6 +7741,15 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
                 ? `<span class="priority-dot ${priority.dot}"></span><span>${priority.label}</span>`
                 : `<span>-</span>`
             }
+          </div>
+          <div class="task-cell status-cell">
+            ${(() => {
+              const sk = task.status || "open";
+              const so = STATUSES[sk];
+              return so
+                ? `<span class="status-badge ${so.class}">${so.label}</span>`
+                : `<span class="status-badge status-open">未対応</span>`;
+            })()}
           </div>
           <div class="task-cell progress-cell">
             <div class="dashboard-progress-bar">

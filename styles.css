@@ -1405,7 +1405,7 @@ body {
 
 .dashboard-task-grid .task-header {
   display: grid;
-  grid-template-columns: 1fr 30px 100px 80px 140px 50px 50px;
+  grid-template-columns: 1fr 30px 100px 80px 70px 140px 50px 50px;
   gap: 8px;
   padding: 8px 12px;
   background: var(--bg-secondary);
@@ -1443,7 +1443,7 @@ body {
 
 .dashboard-task-grid .task-row {
   display: grid;
-  grid-template-columns: 1fr 30px 100px 80px 140px 50px 50px;
+  grid-template-columns: 1fr 30px 100px 80px 70px 140px 50px 50px;
   gap: 8px;
   padding: 10px 12px;
   border-radius: 8px;
@@ -1454,7 +1454,7 @@ body {
 /* 未完了タスク用グリッド（進捗バー付き） */
 .dashboard-task-grid.incomplete-grid .task-header,
 .dashboard-task-grid.incomplete-grid .task-row {
-  grid-template-columns: 1fr 30px 100px 80px 120px 50px 50px;
+  grid-template-columns: 1fr 30px 100px 80px 70px 120px 50px 50px;
 }
 
 .dashboard-task-grid .task-row:hover {
@@ -2330,6 +2330,43 @@ body {
   border: 1px dashed var(--text-muted);
 }
 
+/* ステータス */
+.task-status {
+  width: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-size: 12px;
+}
+
+.col-status {
+  width: 80px;
+  cursor: pointer;
+}
+
+.status-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-badge.status-open {
+  background: rgba(158, 158, 158, 0.2);
+  color: #9e9e9e;
+}
+
+.status-badge.status-in-progress {
+  background: rgba(66, 165, 245, 0.2);
+  color: #42a5f5;
+}
+
+.status-badge.status-on-hold {
+  background: rgba(255, 167, 38, 0.2);
+  color: #ffa726;
+}
+
 .task-progress {
   width: 175px;
   font-size: 12px;
@@ -2751,6 +2788,7 @@ body {
 
 .task-due.editable,
 .task-priority.editable,
+.task-status.editable,
 .task-progress.editable,
 .task-link.editable {
   padding: 2px 4px;

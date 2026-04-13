@@ -1167,6 +1167,71 @@
                       </label>
                     </div>
                   </div>
+                  <!-- ステータスフィルター -->
+                  <div class="filter-section">
+                    <button
+                      class="filter-section-header"
+                      onclick="toggleFilterSection('status')"
+                    >
+                      <span class="filter-section-icon"
+                        ><svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <circle cx="12" cy="12" r="10" />
+                          <path d="M12 6v6l4 2" /></svg
+                      ></span>
+                      <span class="filter-section-name">ステータス</span>
+                      <span
+                        class="filter-section-count"
+                        id="statusFilterCount"
+                      ></span>
+                      <span class="filter-section-arrow" id="statusArrow"
+                        >›</span
+                      >
+                    </button>
+                    <div class="filter-section-options" id="statusOptions">
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="open"
+                          onchange="
+                            updateFilter('status', 'open', this.checked)
+                          "
+                        />
+                        <span class="status-badge status-open">未対応</span>
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="in-progress"
+                          onchange="
+                            updateFilter('status', 'in-progress', this.checked)
+                          "
+                        />
+                        <span class="status-badge status-in-progress"
+                          >対応中</span
+                        >
+                      </label>
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          value="on_hold"
+                          onchange="
+                            updateFilter('status', 'on_hold', this.checked)
+                          "
+                        />
+                        <span class="status-badge status-on-hold">保留</span>
+                      </label>
+                    </div>
+                  </div>
                   <!-- 進捗フィルター -->
                   <div class="filter-section">
                     <button

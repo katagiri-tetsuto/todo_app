@@ -30,6 +30,13 @@ const PRIORITIES = {
   low: { label: "低", dot: "low" },
 };
 
+/** ステータスの定義 */
+const STATUSES = {
+  open: { label: "未対応", class: "status-open" },
+  "in-progress": { label: "対応中", class: "status-in-progress" },
+  on_hold: { label: "保留", class: "status-on-hold" },
+};
+
 /* =============================================================================
    2. 状態管理 (State)
    ============================================================================= */
@@ -116,6 +123,7 @@ let kanbanFilterTabsScrollPosition = 0;
 let activeFilters = {
   dueDate: new Set(),
   priority: new Set(),
+  status: new Set(),
   progress: new Set(),
   tag: new Set(),
 };

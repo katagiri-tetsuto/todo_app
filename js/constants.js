@@ -20,3 +20,10 @@ export const PRIORITIES = {
   medium: { label: "中", dot: "medium" },
   low: { label: "低", dot: "low" },
 };
+
+// ステータスの定義
+export const STATUSES = {
+  open: { label: "未対応", class: "status-open" },
+  "in-progress": { label: "対応中", class: "status-in-progress" },
+  on_hold: { label: "保留", class: "status-on-hold" },
+};
