@@ -7014,6 +7014,46 @@ function showIncompleteTaskList(period) {
 
 // ダッシュボード用タスクグリッドをレンダリング
 function renderDashboardTaskGrid(taskList) {
+  // 階層構造で並べ替え
+  const buildHierarchicalList = (taskInfoList) => {
+    const taskIdSet = new Set(taskInfoList.map((t) => t.id));
+    const taskInfoMap = new Map();
+    taskInfoList.forEach((t) => taskInfoMap.set(t.id, t));
+    const result = [];
+    const visited = new Set();
+
+    const addWithChildren = (taskId) => {
+      if (visited.has(taskId)) return;
+      visited.add(taskId);
+      if (taskInfoMap.has(taskId)) {
+        result.push(taskInfoMap.get(taskId));
+      }
+      taskInfoList.forEach((t) => {
+        const task = tasks.find((tt) => tt.id === t.id);
+        if (task && task.parentId === taskId) {
+          addWithChildren(t.id);
+        }
+      });
+    };
+
+    taskInfoList.forEach((t) => {
+      const task = tasks.find((tt) => tt.id === t.id);
+      if (!task) return;
+      const isRoot = !task.parentId || !taskIdSet.has(task.parentId);
+      if (isRoot) addWithChildren(t.id);
+    });
+
+    taskInfoList.forEach((t) => {
+      if (!visited.has(t.id)) result.push(t);
+    });
+
+    return result;
+  };
+
+  const hierarchicalTasks = dashboardSortState.column
+    ? taskList
+    : buildHierarchicalList(taskList);
+
   // ヘッダー行
   let html = `
     <div class="task-grid dashboard-grid">
@@ -7029,7 +7069,7 @@ function renderDashboardTaskGrid(taskList) {
   `;
 
   // タスク行を生成
-  taskList.forEach((taskInfo) => {
+  hierarchicalTasks.forEach((taskInfo) => {
     const task = tasks.find((t) => t.id === taskInfo.id);
     if (!task) return;
 
@@ -7038,6 +7078,7 @@ function renderDashboardTaskGrid(taskList) {
       : "-";
 
     const priority = PRIORITIES[task.priority];
+    const taskDepth = getTaskDepth(task);
 
     // リンクの表示
     const linkHtml = task.link
@@ -7078,17 +7119,11 @@ function renderDashboardTaskGrid(taskList) {
 
     html += `
       <div class="task-row completed-task-row" data-task-id="${task.id}">
-        <div class="task-cell name-cell">
+        <div class="task-cell name-cell" style="padding-left: ${taskDepth * 18}px;">
+          ${taskDepth > 0 ? '<span class="dashboard-subtask-indicator">└</span>' : ""}
           <span class="task-name">${escapeHtml(
             task.title || task.name || "",
           )}</span>
-          ${
-            taskInfo.parentName
-              ? `<span class="task-parent-info">(親: ${escapeHtml(
-                  taskInfo.parentName,
-                )})</span>`
-              : ""
-          }
         </div>
         <div class="task-cell memo-cell">${memoHtml}</div>
         <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
@@ -7134,6 +7169,42 @@ function renderDashboardTaskGridBySection(tasksBySection) {
     </div>`;
   };
 
+  // 階層構造で並べ替え
+  const buildHierarchicalList = (sectionTasks) => {
+    const taskIdSet = new Set(sectionTasks.map((t) => t.id));
+    const taskInfoMap = new Map();
+    sectionTasks.forEach((t) => taskInfoMap.set(t.id, t));
+    const result = [];
+    const visited = new Set();
+
+    const addWithChildren = (taskId) => {
+      if (visited.has(taskId)) return;
+      visited.add(taskId);
+      if (taskInfoMap.has(taskId)) {
+        result.push(taskInfoMap.get(taskId));
+      }
+      sectionTasks.forEach((t) => {
+        const task = tasks.find((tt) => tt.id === t.id);
+        if (task && task.parentId === taskId) {
+          addWithChildren(t.id);
+        }
+      });
+    };
+
+    sectionTasks.forEach((t) => {
+      const task = tasks.find((tt) => tt.id === t.id);
+      if (!task) return;
+      const isRoot = !task.parentId || !taskIdSet.has(task.parentId);
+      if (isRoot) addWithChildren(t.id);
+    });
+
+    sectionTasks.forEach((t) => {
+      if (!visited.has(t.id)) result.push(t);
+    });
+
+    return result;
+  };
+
   // sections配列の順序でセクションを表示
   sections.forEach((section) => {
     const sectionTasks = tasksBySection.get(section.id);
@@ -7168,8 +7239,13 @@ function renderDashboardTaskGridBySection(tasksBySection) {
         </div>
     `;
 
+    // 階層順にタスクを並べ替え
+    const hierarchicalTasks = dashboardSortState.column
+      ? sectionTasks
+      : buildHierarchicalList(sectionTasks);
+
     // タスク行を生成
-    sectionTasks.forEach((taskInfo) => {
+    hierarchicalTasks.forEach((taskInfo) => {
       const task = tasks.find((t) => t.id === taskInfo.id);
       if (!task) return;
 
@@ -7178,6 +7254,7 @@ function renderDashboardTaskGridBySection(tasksBySection) {
         : "-";
 
       const priority = PRIORITIES[task.priority];
+      const taskDepth = getTaskDepth(task);
 
       // リンクの表示
       const linkHtml = task.link
@@ -7218,17 +7295,11 @@ function renderDashboardTaskGridBySection(tasksBySection) {
 
       html += `
         <div class="task-row completed-task-row" data-task-id="${task.id}">
-          <div class="task-cell name-cell">
+          <div class="task-cell name-cell" style="padding-left: ${taskDepth * 18}px;">
+            ${taskDepth > 0 ? '<span class="dashboard-subtask-indicator">└</span>' : ""}
             <span class="task-name">${escapeHtml(
               task.title || task.name || "",
             )}</span>
-            ${
-              taskInfo.parentName
-                ? `<span class="task-parent-info">(親: ${escapeHtml(
-                    taskInfo.parentName,
-                  )})</span>`
-                : ""
-            }
           </div>
           <div class="task-cell memo-cell">${memoHtml}</div>
           <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>
@@ -7430,6 +7501,58 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
     </div>`;
   };
 
+  // タスクIDのセットを作成（現在表示対象のタスク）
+  const buildTaskIdSet = (sectionTasks) => {
+    const idSet = new Set();
+    sectionTasks.forEach((t) => idSet.add(t.id));
+    return idSet;
+  };
+
+  // 階層構造でタスクを並べ替え
+  const buildHierarchicalList = (sectionTasks) => {
+    const taskIdSet = buildTaskIdSet(sectionTasks);
+    const taskInfoMap = new Map();
+    sectionTasks.forEach((t) => taskInfoMap.set(t.id, t));
+
+    // 表示対象タスクの親をたどり、表示対象内のルートを見つける
+    const result = [];
+    const visited = new Set();
+
+    const addWithChildren = (taskId) => {
+      if (visited.has(taskId)) return;
+      visited.add(taskId);
+      if (taskInfoMap.has(taskId)) {
+        result.push(taskInfoMap.get(taskId));
+      }
+      // 子タスクを探して追加
+      sectionTasks.forEach((t) => {
+        const task = tasks.find((tt) => tt.id === t.id);
+        if (task && task.parentId === taskId) {
+          addWithChildren(t.id);
+        }
+      });
+    };
+
+    // ルートタスク（親がいないか、親が表示対象にないもの）を最初に
+    sectionTasks.forEach((t) => {
+      const task = tasks.find((tt) => tt.id === t.id);
+      if (!task) return;
+      const isRoot = !task.parentId || !taskIdSet.has(task.parentId);
+      if (isRoot) {
+        addWithChildren(t.id);
+      }
+    });
+
+    // 残り（孤立タスク）
+    sectionTasks.forEach((t) => {
+      if (!visited.has(t.id)) {
+        result.push(t);
+      }
+    });
+
+    return result;
+  };
+
   // sections配列の順序でセクションを表示
   sections.forEach((section) => {
     const sectionTasks = tasksBySection.get(section.id);
@@ -7460,13 +7583,19 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
         </div>
     `;
 
+    // 階層順にタスクを並べ替え
+    const hierarchicalTasks = dashboardSortState.column
+      ? sectionTasks
+      : buildHierarchicalList(sectionTasks);
+
     // タスク行を生成
-    sectionTasks.forEach((taskInfo) => {
+    hierarchicalTasks.forEach((taskInfo) => {
       const task = tasks.find((t) => t.id === taskInfo.id);
       if (!task) return;
 
       const priority = PRIORITIES[task.priority];
       const progressValue = getTaskProgress(task);
+      const taskDepth = getTaskDepth(task);
 
       // リンクの表示
       const linkHtml = task.link
@@ -7507,17 +7636,11 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
 
       html += `
         <div class="task-row" data-task-id="${task.id}">
-          <div class="task-cell name-cell">
+          <div class="task-cell name-cell" style="padding-left: ${taskDepth * 18}px;">
+            ${taskDepth > 0 ? '<span class="dashboard-subtask-indicator">└</span>' : ""}
             <span class="task-name">${escapeHtml(
               task.title || task.name || "",
             )}</span>
-            ${
-              taskInfo.parentName
-                ? `<span class="task-parent-info">(親: ${escapeHtml(
-                    taskInfo.parentName,
-                  )})</span>`
-                : ""
-            }
           </div>
           <div class="task-cell memo-cell">${memoHtml}</div>
           <div class="task-cell duedate-cell">${task.dueDate || "-"}</div>

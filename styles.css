@@ -1495,6 +1495,13 @@ body {
   margin-left: 8px;
 }
 
+.dashboard-subtask-indicator {
+  color: var(--text-muted);
+  margin-right: 4px;
+  font-size: 12px;
+  line-height: 1;
+}
+
 .dashboard-task-grid .link-cell {
   display: flex;
   justify-content: center;
