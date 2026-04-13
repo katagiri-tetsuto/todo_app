@@ -24,7 +24,7 @@ async function init() {
 
     if (storedVersion !== currentAppVersion.version) {
       console.log(
-        `App version changed: ${storedVersion} -> ${currentAppVersion.version}`
+        `App version changed: ${storedVersion} -> ${currentAppVersion.version}`,
       );
 
       // 自動バックアップを作成して、バージョン更新を記録
@@ -97,7 +97,7 @@ function createNewBucket(name) {
   };
   localStorage.setItem(
     `sections_${bucket.id}`,
-    JSON.stringify([defaultSection])
+    JSON.stringify([defaultSection]),
   );
   localStorage.setItem(`tasks_${bucket.id}`, JSON.stringify([]));
 
@@ -148,7 +148,7 @@ function deleteBucket(bucketId) {
 
   if (
     !confirm(
-      `「${bucket.name}」を削除しますか？\nこのバケット内のすべてのタスクとセクションも削除されます。`
+      `「${bucket.name}」を削除しますか？\nこのバケット内のすべてのタスクとセクションも削除されます。`,
     )
   ) {
     return;
@@ -249,14 +249,14 @@ function renderBucketList() {
           const taskCount = getTaskCountForBucket(bucket.id);
           const sectionCount = getSectionCountForBucket(bucket.id);
           const createdDate = new Date(bucket.createdAt).toLocaleDateString(
-            "ja-JP"
+            "ja-JP",
           );
           return `
             <div class="bucket-card ${
               isActive ? "active" : ""
             }" data-bucket-id="${bucket.id}" onclick="switchBucket(${
-            bucket.id
-          })">
+              bucket.id
+            })">
               <div class="bucket-card-header">
                 <div class="bucket-card-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -361,7 +361,7 @@ function getTaskCountForBucket(bucketId) {
       const incompleteTasks = bucketTasks.filter((t) => !t.completed);
       // 子タスクを持つタスクのIDを収集（未完了タスクの中で）
       const parentIds = new Set(
-        incompleteTasks.filter((t) => t.parentId).map((t) => t.parentId)
+        incompleteTasks.filter((t) => t.parentId).map((t) => t.parentId),
       );
       // 未完了かつ子タスクを持たないタスクのみカウント
       return incompleteTasks.filter((t) => !parentIds.has(t.id)).length;
@@ -409,14 +409,14 @@ function editBucketName(bucketId) {
 
   // カード形式を優先して検索
   let card = document.querySelector(
-    `.bucket-card[data-bucket-id="${bucketId}"]`
+    `.bucket-card[data-bucket-id="${bucketId}"]`,
   );
   let nameElement = card ? card.querySelector(".bucket-card-name") : null;
 
   // リスト形式にフォールバック
   if (!nameElement) {
     const item = document.querySelector(
-      `.bucket-list-item[data-bucket-id="${bucketId}"]`
+      `.bucket-list-item[data-bucket-id="${bucketId}"]`,
     );
     nameElement = item ? item.querySelector(".bucket-item-name") : null;
   }
@@ -472,7 +472,7 @@ function switchView(view) {
   const dashboardContainer = document.getElementById("dashboardContainer");
   const kanbanContainer = document.getElementById("kanbanContainer");
   const filterBar = document.querySelector(
-    ".filter-bar:not(.kanban-filter-bar):not(.dashboard-filter-bar)"
+    ".filter-bar:not(.kanban-filter-bar):not(.dashboard-filter-bar)",
   );
   const kanbanFilterBar = document.getElementById("kanbanFilterBar");
   const dashboardFilterBar = document.getElementById("dashboardFilterBar");
@@ -588,20 +588,20 @@ function saveCollapsedState() {
   if (currentBucketId) {
     localStorage.setItem(
       `collapsedTasks_${currentBucketId}`,
-      JSON.stringify([...collapsedTasks])
+      JSON.stringify([...collapsedTasks]),
     );
     localStorage.setItem(
       `collapsedSections_${currentBucketId}`,
-      JSON.stringify([...collapsedSections])
+      JSON.stringify([...collapsedSections]),
     );
   }
   localStorage.setItem(
     COLLAPSED_TASKS_KEY,
-    JSON.stringify([...collapsedTasks])
+    JSON.stringify([...collapsedTasks]),
   );
   localStorage.setItem(
     COLLAPSED_SECTIONS_KEY,
-    JSON.stringify([...collapsedSections])
+    JSON.stringify([...collapsedSections]),
   );
 }
 
@@ -615,7 +615,7 @@ function renderFilterTabs() {
           currentSectionFilter === section.id ? " active" : ""
         }" data-section-id="${section.id}" onclick="filterBySection(${
           section.id
-        })">${escapeHtml(section.name)}</button>`
+        })">${escapeHtml(section.name)}</button>`,
     )
     .join("");
 
@@ -785,7 +785,7 @@ function switchTagSet(setId) {
 function addNewTagSet() {
   const name = prompt(
     "新しいタグセットの名前を入力してください:",
-    "新しいセット"
+    "新しいセット",
   );
   if (!name) return;
 
@@ -842,7 +842,7 @@ function renderTagSetSelector() {
       <option value="${set.id}" ${set.id === currentTagSetId ? "selected" : ""}>
         ${escapeHtml(set.name)}
       </option>
-    `
+    `,
     )
     .join("");
 }
@@ -854,7 +854,7 @@ function renameCurrentTagSet() {
 
   const newName = prompt(
     "タグセットの新しい名前を入力してください:",
-    currentSet.name
+    currentSet.name,
   );
   if (!newName || newName.trim() === "") return;
 
@@ -899,7 +899,7 @@ function renderTagList() {
         tag.id
       })" title="削除">×</button>
     </div>
-  `
+  `,
     )
     .join("");
 }
@@ -931,7 +931,7 @@ function startAddingTag() {
   // 追加後、新しいタグの名前入力にフォーカス
   setTimeout(() => {
     const newTagInput = document.querySelector(
-      `.tag-item[data-tag-id="${newTag.id}"] .tag-name-input`
+      `.tag-item[data-tag-id="${newTag.id}"] .tag-name-input`,
     );
     if (newTagInput) {
       newTagInput.select();
@@ -1045,7 +1045,7 @@ function showTagSelector(taskId, buttonEl) {
         }">${tagIcon}</span>
         <span>${escapeHtml(tag.name)}</span>
       </div>
-    `
+    `,
       )
       .join("")}
   `;
@@ -1242,7 +1242,7 @@ function toggleTask(id) {
                 });
                 child.dueDate = getNextRecurrenceDate(
                   child.dueDate,
-                  child.recurrence
+                  child.recurrence,
                 );
               }
               child.completed = false;
@@ -1614,7 +1614,7 @@ function hasSubtasks(taskId) {
 // タスクが未完了のサブタスクを持つかどうかを判定
 function hasIncompleteSubtasks(taskId) {
   return tasks.some(
-    (t) => t.parentId === taskId && !t.completed && getTaskProgress(t) < 100
+    (t) => t.parentId === taskId && !t.completed && getTaskProgress(t) < 100,
   );
 }
 
@@ -1632,8 +1632,8 @@ function calculateParentProgress(taskId) {
         childProgress !== null
           ? childProgress
           : typeof child.progress === "number"
-          ? child.progress
-          : 0;
+            ? child.progress
+            : 0;
     } else {
       totalProgress += typeof child.progress === "number" ? child.progress : 0;
     }
@@ -1794,7 +1794,7 @@ function addSubtask(parentId) {
   // 新しいサブタスクの名前をすぐに編集モードにする
   setTimeout(() => {
     const newCell = document.querySelector(
-      `.task-name[data-id="${subtask.id}"]`
+      `.task-name[data-id="${subtask.id}"]`,
     );
     if (newCell) {
       startInlineEdit(newCell);
@@ -1838,7 +1838,7 @@ function addTaskAt(referenceId, position, parentId, sectionId) {
   // 新しいタスクの名前をすぐに編集モードにする
   setTimeout(() => {
     const newCell = document.querySelector(
-      `.task-name[data-id="${newTask.id}"]`
+      `.task-name[data-id="${newTask.id}"]`,
     );
     if (newCell) {
       startInlineEdit(newCell);
@@ -1944,7 +1944,7 @@ function getNextRecurrenceDate(currentDate, recurrence) {
         const lastDay = new Date(
           nextDate.getFullYear(),
           nextDate.getMonth() + 1,
-          0
+          0,
         ).getDate();
         if (dayOfMonth > lastDay) {
           nextDate.setDate(lastDay);
@@ -2112,7 +2112,7 @@ function showCalendarPicker(cell, task) {
     const calendarEnd = new Date(
       displayYear,
       displayMonth + 1,
-      remainingCellsTemp
+      remainingCellsTemp,
     );
 
     // 繰り返し日付を計算
@@ -2122,7 +2122,7 @@ function showCalendarPicker(cell, task) {
             task.dueDate,
             task.recurrence,
             calendarStart,
-            calendarEnd
+            calendarEnd,
           )
         : new Set();
 
@@ -2151,7 +2151,7 @@ function showCalendarPicker(cell, task) {
       let classes = "calendar-day other-month";
       if (isRecurrence || isManualDate) classes += " recurrence";
       calendarDays += `<div class="${classes}" data-date="${displayYear}-${String(
-        displayMonth
+        displayMonth,
       ).padStart(2, "0")}-${String(day).padStart(2, "0")}">${day}</div>`;
     }
 
@@ -2161,7 +2161,7 @@ function showCalendarPicker(cell, task) {
       dateObj.setHours(0, 0, 0, 0);
       const dateStr = `${displayYear}-${String(displayMonth + 1).padStart(
         2,
-        "0"
+        "0",
       )}-${String(day).padStart(2, "0")}`;
       const isToday = dateObj.getTime() === today.getTime();
       const isSelected =
@@ -2187,13 +2187,13 @@ function showCalendarPicker(cell, task) {
       let classes = "calendar-day other-month";
       if (isRecurrence || isManualDate) classes += " recurrence";
       calendarDays += `<div class="${classes}" data-date="${displayYear}-${String(
-        displayMonth + 2
+        displayMonth + 2,
       ).padStart(2, "0")}-${String(day).padStart(2, "0")}">${day}</div>`;
     }
 
     const selectedDateStr = selectedDate
       ? `${String(selectedDate.getMonth() + 1).padStart(2, "0")}/${String(
-          selectedDate.getDate()
+          selectedDate.getDate(),
         ).padStart(2, "0")}/${String(selectedDate.getFullYear()).slice(-2)}`
       : "";
 
@@ -2255,8 +2255,8 @@ function showCalendarPicker(cell, task) {
       <div class="calendar-nav">
         <button class="calendar-nav-btn prev">＜</button>
         <span class="calendar-month-year">${displayYear}年 ${
-      displayMonth + 1
-    }月</span>
+          displayMonth + 1
+        }月</span>
         <button class="calendar-nav-btn next">＞</button>
       </div>
       <div class="calendar-weekdays">
@@ -2307,7 +2307,7 @@ function showCalendarPicker(cell, task) {
                   (d) =>
                     `<div class="custom-dropdown-item${
                       periodicDays === d ? " selected" : ""
-                    }" data-value="${d}">${d}</div>`
+                    }" data-value="${d}">${d}</div>`,
                 )
                 .join("")}
             </div>
@@ -2326,7 +2326,7 @@ function showCalendarPicker(cell, task) {
                     (i) =>
                       `<div class="custom-dropdown-item${
                         customInterval === i ? " selected" : ""
-                      }" data-value="${i}">${i}</div>`
+                      }" data-value="${i}">${i}</div>`,
                   )
                   .join("")}
               </div>
@@ -2380,7 +2380,7 @@ function showCalendarPicker(cell, task) {
                     (d) =>
                       `<div class="custom-dropdown-item${
                         customDayOfMonth === d ? " selected" : ""
-                      }" data-value="${d}">${d}</div>`
+                      }" data-value="${d}">${d}</div>`,
                   )
                   .join("")}
               </div>
@@ -2404,7 +2404,7 @@ function showCalendarPicker(cell, task) {
 
     if (type === "periodic") {
       const daysDropdown = picker.querySelector(
-        ".periodic-days-dropdown .custom-dropdown-selected"
+        ".periodic-days-dropdown .custom-dropdown-selected",
       );
       return {
         type: "periodic",
@@ -2412,7 +2412,7 @@ function showCalendarPicker(cell, task) {
       };
     } else if (type === "custom") {
       const intervalDropdown = picker.querySelector(
-        ".interval-dropdown .custom-dropdown-selected"
+        ".interval-dropdown .custom-dropdown-selected",
       );
       const unitSelect = picker.querySelector(".custom-unit-select");
       const unit = unitSelect.value;
@@ -2428,7 +2428,7 @@ function showCalendarPicker(cell, task) {
         };
       } else {
         const dayOfMonthDropdown = picker.querySelector(
-          ".dayofmonth-dropdown .custom-dropdown-selected"
+          ".dayofmonth-dropdown .custom-dropdown-selected",
         );
         return {
           type: "custom",
@@ -2610,7 +2610,7 @@ function showCalendarPicker(cell, task) {
             dates.sort(
               (a, b) =>
                 new Date(a.replace(/\//g, "-")) -
-                new Date(b.replace(/\//g, "-"))
+                new Date(b.replace(/\//g, "-")),
             );
           }
 
@@ -2634,7 +2634,7 @@ function showCalendarPicker(cell, task) {
 
     // クリアボタン（選択日付の横）
     const clearSelectedBtn = picker.querySelector(
-      ".calendar-selected-date .clear-date-btn"
+      ".calendar-selected-date .clear-date-btn",
     );
     if (clearSelectedBtn) {
       clearSelectedBtn.addEventListener("click", (e) => {
@@ -2767,7 +2767,7 @@ function addNewSection() {
   // 新しいセクションの名前をすぐに編集モードにする
   setTimeout(() => {
     const newCell = document.querySelector(
-      `.section-name[data-section-id="${section.id}"]`
+      `.section-name[data-section-id="${section.id}"]`,
     );
     if (newCell) {
       startSectionNameEdit(newCell);
@@ -2782,7 +2782,7 @@ function deleteSection(sectionId) {
   if (sectionTasks.length > 0) {
     if (
       !confirm(
-        `このセクションには ${sectionTasks.length} 個のタスクがあります。セクションとタスクをすべて削除しますか？`
+        `このセクションには ${sectionTasks.length} 個のタスクがあります。セクションとタスクをすべて削除しますか？`,
       )
     ) {
       return;
@@ -2875,20 +2875,20 @@ function renderSections() {
   sectionsContainer.innerHTML = filteredSections
     .map((section) => {
       const sectionTasks = tasks.filter(
-        (t) => t.sectionId === section.id && !t.parentId
+        (t) => t.sectionId === section.id && !t.parentId,
       );
       const allSectionTasks = tasks.filter((t) => t.sectionId === section.id);
       const isCollapsed = collapsedSections.has(section.id);
 
       // 未完了かつ子タスクを持たないタスクのみカウント
       const incompleteSectionTasks = allSectionTasks.filter(
-        (t) => !t.completed
+        (t) => !t.completed,
       );
       const sectionParentIds = new Set(
-        incompleteSectionTasks.filter((t) => t.parentId).map((t) => t.parentId)
+        incompleteSectionTasks.filter((t) => t.parentId).map((t) => t.parentId),
       );
       const sectionTaskCount = incompleteSectionTasks.filter(
-        (t) => !sectionParentIds.has(t.id)
+        (t) => !sectionParentIds.has(t.id),
       ).length;
 
       return `
@@ -2899,13 +2899,13 @@ function renderSections() {
             <button class="section-collapse-btn ${
               isCollapsed ? "collapsed" : ""
             }" onclick="event.stopPropagation(); toggleSectionCollapse(${
-        section.id
-      })">▼</button>
+              section.id
+            })">▼</button>
             <span class="section-name editable" data-section-id="${
               section.id
             }" onclick="event.stopPropagation(); startSectionNameEdit(this)">${
-        escapeHtml(section.name) || "無題のセクション"
-      }</span>
+              escapeHtml(section.name) || "無題のセクション"
+            }</span>
             <span class="section-task-count">${sectionTaskCount}</span>
             <div class="section-actions">
               <button class="section-action-btn delete" onclick="event.stopPropagation(); deleteSection(${
@@ -3044,7 +3044,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
       if (progress >= 100) {
         // 未完了の子タスクがあるかチェック
         const hasIncompleteChildren = tasks.some(
-          (t) => t.parentId === task.id && getTaskProgress(t) < 100
+          (t) => t.parentId === task.id && getTaskProgress(t) < 100,
         );
         if (hasIncompleteChildren) return true;
 
@@ -3080,7 +3080,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
     // タスクとその子孫に未完了タスクが含まれるかチェック
     const hasIncompleteDescendant = (taskId) => {
       const children = originalVisibleTasks.filter(
-        (t) => t.parentId === taskId
+        (t) => t.parentId === taskId,
       );
       for (const child of children) {
         const progress = getTaskProgress(child);
@@ -3104,7 +3104,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
     // 再帰的に階層をソートしながら構築
     const buildSortedHierarchy = (parentId) => {
       const children = originalVisibleTasks.filter(
-        (t) => t.parentId === parentId
+        (t) => t.parentId === parentId,
       );
       // 子タスクを完了状態でソート（未完了が先）
       children.sort((a, b) => {
@@ -3187,18 +3187,18 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
         <div class="task-row-wrapper${
           selectedTaskIds.has(task.id) ? " task-selected" : ""
         }" data-id="${task.id}" data-depth="${taskDepth}" data-parent-id="${
-        task.parentId || ""
-      }" data-section-id="${sectionId}">
+          task.parentId || ""
+        }" data-section-id="${sectionId}">
           <div class="add-task-above" style="left: ${-2 + taskDepth * 22}px;">
             <button class="add-row-btn" onclick="addTaskAt(${
               task.id
             }, 'above', ${
-        isSubtask ? task.parentId : "null"
-      }, ${sectionId})" title="上にタスクを追加">＋</button>
+              isSubtask ? task.parentId : "null"
+            }, ${sectionId})" title="上にタスクを追加">＋</button>
           </div>
           <div class="task-row" data-id="${task.id}" style="padding-left: ${
-        taskDepth * 22
-      }px;">
+            taskDepth * 22
+          }px;">
             <div class="subtask-marker ${
               taskDepth > 0 ? "has-parent" : ""
             }" style="--rows-to-parent: ${rowsToParent};"></div>
@@ -3206,8 +3206,8 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
               <input type="checkbox" ${
                 task.completed ? "checked" : ""
               } onclick="return handleCheckboxClick(event, ${
-        task.id
-      })" onchange="toggleTask(${task.id})">
+                task.id
+              })" onchange="toggleTask(${task.id})">
               <span class="custom-checkbox"></span>
             </div>
             <div class="subtask-btn-container">
@@ -3216,14 +3216,14 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
             <div class="task-name editable ${
               task.completed ? "completed" : ""
             }" data-field="name" data-id="${
-        task.id
-      }" draggable="true">${escapeHtml(task.name)}</div>
+              task.id
+            }" draggable="true">${escapeHtml(task.name)}</div>
             <div class="task-memo">
               <button class="memo-btn${
                 task.memo ? " has-memo" : ""
               }" onclick="openMemoModal(${task.id})" title="${
-        task.memo ? "メモを編集" : "メモを追加"
-      }">
+                task.memo ? "メモを編集" : "メモを追加"
+              }">
                 ${
                   task.memo
                     ? `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg>`
@@ -3244,7 +3244,7 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
                       (typeof task.recurrence === "object" ||
                         task.recurrence !== "none")
                         ? `<span class="recurrence-icon" title="${getRecurrenceLabel(
-                            task.recurrence
+                            task.recurrence,
                           )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>`
                         : ""
                     }`
@@ -3265,10 +3265,10 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
             }">
               <div class="progress-bar-container">
                 <input type="range" class="progress-slider" min="0" max="100" value="${progressValue}" data-id="${
-        task.id
-      }" onchange="updateProgress(${
-        task.id
-      }, this.value)" oninput="updateProgressDisplay(this)">
+                  task.id
+                }" onchange="updateProgress(${
+                  task.id
+                }, this.value)" oninput="updateProgressDisplay(this)">
                 <span class="progress-value${
                   progressValue === 100 ? " completed" : ""
                 }">${progressValue}%</span>
@@ -3278,9 +3278,9 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
               ${
                 task.link
                   ? `<a href="${escapeHtml(
-                      task.link
+                      task.link,
                     )}" target="_blank" class="link-icon" onclick="event.stopPropagation()" title="${escapeHtml(
-                      task.link
+                      task.link,
                     )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a><span class="link-edit editable" data-field="link" data-id="${
                       task.id
                     }">${escapeHtml(task.link)}</span>`
@@ -3313,8 +3313,8 @@ function renderTaskGrid(sectionId, sectionRootTasks) {
             <button class="add-row-btn" onclick="addTaskAt(${
               task.id
             }, 'below', ${
-        isSubtask ? task.parentId : "null"
-      }, ${sectionId})" title="下にタスクを追加">＋</button>
+              isSubtask ? task.parentId : "null"
+            }, ${sectionId})" title="下にタスクを追加">＋</button>
           </div>
         </div>
       `;
@@ -3535,7 +3535,7 @@ function saveInlineEdit() {
     const { field: pendingField, id: pendingId } = pendingEditCell;
     pendingEditCell = null;
     const newCell = document.querySelector(
-      `.editable[data-field="${pendingField}"][data-id="${pendingId}"]`
+      `.editable[data-field="${pendingField}"][data-id="${pendingId}"]`,
     );
     if (newCell) {
       startInlineEdit(newCell);
@@ -3768,13 +3768,13 @@ function scrollFilterTabs(direction) {
   if (direction === "left") {
     filterTabsScrollPosition = Math.max(
       0,
-      filterTabsScrollPosition - scrollAmount
+      filterTabsScrollPosition - scrollAmount,
     );
   } else {
     const maxScroll = Math.max(0, tabsWidth - containerWidth);
     filterTabsScrollPosition = Math.min(
       maxScroll,
-      filterTabsScrollPosition + scrollAmount
+      filterTabsScrollPosition + scrollAmount,
     );
   }
 
@@ -4129,7 +4129,7 @@ function setupSectionDragAndDrop() {
         "section-drag-collapsed",
         "section-drop-target",
         "section-drop-above",
-        "section-drop-below"
+        "section-drop-below",
       );
     });
 
@@ -4160,7 +4160,7 @@ function setupSectionDragAndDrop() {
         s.classList.remove(
           "section-drop-target",
           "section-drop-above",
-          "section-drop-below"
+          "section-drop-below",
         );
       }
     });
@@ -4179,7 +4179,7 @@ function setupSectionDragAndDrop() {
       section.classList.remove(
         "section-drop-target",
         "section-drop-above",
-        "section-drop-below"
+        "section-drop-below",
       );
     }
   });
@@ -4233,7 +4233,7 @@ let draggingTaskSectionId = null;
 function addTaskToSelection(taskId) {
   selectedTaskIds.add(taskId);
   const wrapper = document.querySelector(
-    `.task-row-wrapper[data-id="${taskId}"]`
+    `.task-row-wrapper[data-id="${taskId}"]`,
   );
   if (wrapper) {
     wrapper.classList.add("task-selected");
@@ -4243,7 +4243,7 @@ function addTaskToSelection(taskId) {
 function removeTaskFromSelection(taskId) {
   selectedTaskIds.delete(taskId);
   const wrapper = document.querySelector(
-    `.task-row-wrapper[data-id="${taskId}"]`
+    `.task-row-wrapper[data-id="${taskId}"]`,
   );
   if (wrapper) {
     wrapper.classList.remove("task-selected");
@@ -4280,7 +4280,7 @@ function getSelectedTaskIdsInRenderOrder() {
   }
 
   const wrappers = Array.from(
-    document.querySelectorAll(".task-row-wrapper[data-id]")
+    document.querySelectorAll(".task-row-wrapper[data-id]"),
   );
   return wrappers
     .map((wrapper) => parseInt(wrapper.dataset.id, 10))
@@ -4305,7 +4305,7 @@ function setupTaskDragAndDrop() {
       }
 
       const interactiveTarget = e.target.closest(
-        "button, input, select, textarea, a, .task-checkbox, .progress-bar-container"
+        "button, input, select, textarea, a, .task-checkbox, .progress-bar-container",
       );
       if (interactiveTarget) {
         return;
@@ -4326,7 +4326,7 @@ function setupTaskDragAndDrop() {
         ensureTaskSelection(taskId);
       }
     },
-    true
+    true,
   );
 
   container.addEventListener(
@@ -4356,7 +4356,7 @@ function setupTaskDragAndDrop() {
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData("application/task", draggingTaskId);
     },
-    true
+    true,
   );
 
   container.addEventListener(
@@ -4373,7 +4373,7 @@ function setupTaskDragAndDrop() {
           "task-dragging",
           "task-drop-target",
           "task-drop-above",
-          "task-drop-below"
+          "task-drop-below",
         );
         tw.style.removeProperty("--drop-indent");
       });
@@ -4382,7 +4382,7 @@ function setupTaskDragAndDrop() {
       draggingTaskIds = [];
       draggingTaskSectionId = null;
     },
-    true
+    true,
   );
 
   container.addEventListener(
@@ -4416,7 +4416,7 @@ function setupTaskDragAndDrop() {
           tw.classList.remove(
             "task-drop-target",
             "task-drop-above",
-            "task-drop-below"
+            "task-drop-below",
           );
           tw.style.removeProperty("--drop-indent");
         }
@@ -4427,7 +4427,7 @@ function setupTaskDragAndDrop() {
       taskWrapper.classList.toggle("task-drop-below", !isAbove);
       taskWrapper.style.setProperty("--drop-indent", targetDepth);
     },
-    true
+    true,
   );
 
   container.addEventListener(
@@ -4438,12 +4438,12 @@ function setupTaskDragAndDrop() {
         taskWrapper.classList.remove(
           "task-drop-target",
           "task-drop-above",
-          "task-drop-below"
+          "task-drop-below",
         );
         taskWrapper.style.removeProperty("--drop-indent");
       }
     },
-    true
+    true,
   );
 
   container.addEventListener(
@@ -4498,7 +4498,7 @@ function setupTaskDragAndDrop() {
             (t) =>
               t.sectionId === sectionId &&
               t.parentId === parentId &&
-              !draggingTaskIds.includes(t.id)
+              !draggingTaskIds.includes(t.id),
           )
           .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
         siblings.forEach((sibling, index) => {
@@ -4522,7 +4522,7 @@ function setupTaskDragAndDrop() {
         (t) =>
           t.sectionId === newSectionId &&
           t.parentId === newParentId &&
-          !draggingTaskIds.includes(t.id)
+          !draggingTaskIds.includes(t.id),
       );
       newSiblings.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       newSiblings.forEach((t, i) => {
@@ -4550,7 +4550,7 @@ function setupTaskDragAndDrop() {
       saveTasks();
       renderSections();
     },
-    true
+    true,
   );
 }
 
@@ -4681,7 +4681,7 @@ function updateStorageUsage() {
     <div class="storage-info">
       <div class="storage-stats">
         <span>使用量: <strong>${formatSizeKB(
-          totalSize
+          totalSize,
         )}</strong> / ${maxSizeKB} KB</span>
         <span>タスク: <strong>${taskCount}</strong>件 (完了: ${completedCount}件)</span>
       </div>
@@ -4841,7 +4841,7 @@ function sortKanban(sortKey) {
   });
   if (kanbanSortKey) {
     const dirEl = document.getElementById(
-      `sortDir${capitalizeFirst(kanbanSortKey)}`
+      `sortDir${capitalizeFirst(kanbanSortKey)}`,
     );
     if (dirEl) {
       if (kanbanSortAsc) {
@@ -4921,7 +4921,7 @@ function toggleKanbanSearch() {
     if (searchBtn)
       searchBtn.classList.toggle(
         "active",
-        searchBox.classList.contains("visible")
+        searchBox.classList.contains("visible"),
       );
     if (searchBox.classList.contains("visible")) {
       searchInput.focus();
@@ -4964,7 +4964,7 @@ function filterKanbanBySection(sectionId) {
 // カンバン用フィルタータブをスクロール
 function scrollKanbanFilterTabs(direction) {
   const container = document.querySelector(
-    "#kanbanFilterBar .filter-tabs-container"
+    "#kanbanFilterBar .filter-tabs-container",
   );
   const filterTabs = document.querySelector("#kanbanFilterBar .filter-tabs");
   if (!container || !filterTabs) return;
@@ -4977,12 +4977,12 @@ function scrollKanbanFilterTabs(direction) {
   if (direction === "left") {
     kanbanFilterTabsScrollPosition = Math.max(
       0,
-      kanbanFilterTabsScrollPosition - scrollAmount
+      kanbanFilterTabsScrollPosition - scrollAmount,
     );
   } else {
     kanbanFilterTabsScrollPosition = Math.min(
       maxScroll,
-      kanbanFilterTabsScrollPosition + scrollAmount
+      kanbanFilterTabsScrollPosition + scrollAmount,
     );
   }
 
@@ -4993,14 +4993,14 @@ function scrollKanbanFilterTabs(direction) {
 // カンバンのスクロールボタンの有効/無効を更新
 function updateKanbanFilterScrollButtons() {
   const container = document.querySelector(
-    "#kanbanFilterBar .filter-tabs-container"
+    "#kanbanFilterBar .filter-tabs-container",
   );
   const filterTabs = document.querySelector("#kanbanFilterBar .filter-tabs");
   const leftBtn = document.querySelector(
-    "#kanbanFilterBar .filter-scroll-left"
+    "#kanbanFilterBar .filter-scroll-left",
   );
   const rightBtn = document.querySelector(
-    "#kanbanFilterBar .filter-scroll-right"
+    "#kanbanFilterBar .filter-scroll-right",
   );
 
   if (!container || !filterTabs || !leftBtn || !rightBtn) return;
@@ -5068,20 +5068,20 @@ function renderKanban() {
 
   let incompleteTasks = tasks.filter(
     (t) =>
-      !t.completed && getTaskProgress(t) < 100 && !hasIncompleteSubtasks(t.id)
+      !t.completed && getTaskProgress(t) < 100 && !hasIncompleteSubtasks(t.id),
   );
 
   // セクションフィルター適用
   if (kanbanSectionFilter !== "all") {
     incompleteTasks = incompleteTasks.filter(
-      (t) => t.sectionId === kanbanSectionFilter
+      (t) => t.sectionId === kanbanSectionFilter,
     );
   }
 
   // 検索フィルター適用
   if (kanbanSearchQuery) {
     incompleteTasks = incompleteTasks.filter((t) =>
-      t.name.toLowerCase().includes(kanbanSearchQuery)
+      t.name.toLowerCase().includes(kanbanSearchQuery),
     );
   }
 
@@ -5111,10 +5111,10 @@ function renderKanban() {
   // 各列をレンダリング
   Object.keys(columns).forEach((columnId) => {
     const columnContent = document.getElementById(
-      `kanbanColumn${capitalizeFirst(columnId)}`
+      `kanbanColumn${capitalizeFirst(columnId)}`,
     );
     const columnCount = document.getElementById(
-      `kanbanCount${capitalizeFirst(columnId)}`
+      `kanbanCount${capitalizeFirst(columnId)}`,
     );
 
     if (columnContent) {
@@ -5197,9 +5197,9 @@ function renderKanbanCard(task) {
   // リンクアイコン
   const linkHtml = task.link
     ? `<a href="${escapeHtml(
-        task.link
+        task.link,
       )}" target="_blank" class="kanban-card-link" onclick="event.stopPropagation()" title="${escapeHtml(
-        task.link
+        task.link,
       )}">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
@@ -5253,8 +5253,8 @@ function renderKanbanCard(task) {
               <input type="checkbox" ${
                 task.completed ? "checked" : ""
               } onclick="event.stopPropagation()" onchange="toggleKanbanTask(${
-    task.id
-  })">
+                task.id
+              })">
               <span class="custom-checkbox"></span>
             </div>
             <div class="kanban-card-title ${
@@ -5264,7 +5264,7 @@ function renderKanbanCard(task) {
           ${
             sectionName
               ? `<div class="kanban-card-section">${escapeHtml(
-                  sectionName
+                  sectionName,
                 )}</div>`
               : ""
           }
@@ -5355,7 +5355,7 @@ function toggleKanbanTask(taskId) {
                 });
                 child.dueDate = getNextRecurrenceDate(
                   child.dueDate,
-                  child.recurrence
+                  child.recurrence,
                 );
               }
               child.completed = false;
@@ -5643,7 +5643,7 @@ function setupKanbanCardDragEventsOptimized() {
         card.classList.add("dragging");
       }
     },
-    true
+    true,
   );
 
   kanbanContainer.addEventListener(
@@ -5654,7 +5654,7 @@ function setupKanbanCardDragEventsOptimized() {
         card.classList.remove("dragging");
       }
     },
-    true
+    true,
   );
 
   kanbanContainer.addEventListener("click", (e) => {
@@ -5713,7 +5713,7 @@ function updateKanbanTaskPosition(taskId, newColumnId) {
 
   // 新しい列に追加
   const newColumnContent = document.getElementById(
-    `kanbanColumn${capitalizeFirst(newColumnId)}`
+    `kanbanColumn${capitalizeFirst(newColumnId)}`,
   );
   if (newColumnContent) {
     // 空のメッセージを削除（あれば）
@@ -5733,10 +5733,10 @@ function updateKanbanColumnCounts() {
   const columns = ["unassigned", "today", "thisWeek", "nextWeek", "later"];
   columns.forEach((columnId) => {
     const columnContent = document.getElementById(
-      `kanbanColumn${capitalizeFirst(columnId)}`
+      `kanbanColumn${capitalizeFirst(columnId)}`,
     );
     const columnCount = document.getElementById(
-      `kanbanCount${capitalizeFirst(columnId)}`
+      `kanbanCount${capitalizeFirst(columnId)}`,
     );
     if (columnContent && columnCount) {
       const count = columnContent.querySelectorAll(".kanban-card").length;
@@ -5767,7 +5767,7 @@ function toggleDashboardSearch() {
     if (searchBtn)
       searchBtn.classList.toggle(
         "active",
-        searchBox.classList.contains("visible")
+        searchBox.classList.contains("visible"),
       );
     if (searchBox.classList.contains("visible")) {
       const searchInput = document.getElementById("dashboardSearchInput");
@@ -5813,7 +5813,7 @@ function renderDashboardFilterTabs() {
           dashboardSectionFilter === section.id ? "active" : ""
         }" data-filter="${section.id}" onclick="filterDashboardBySection(${
           section.id
-        })">${escapeHtml(section.name)}</button>`
+        })">${escapeHtml(section.name)}</button>`,
     )
     .join("");
 
@@ -5826,7 +5826,7 @@ function renderDashboardFilterTabs() {
 // ダッシュボードのフィルタータブスクロール
 function scrollDashboardFilterTabs(direction) {
   const container = document.querySelector(
-    "#dashboardFilterBar .filter-tabs-container"
+    "#dashboardFilterBar .filter-tabs-container",
   );
   const filterTabs = document.querySelector("#dashboardFilterBar .filter-tabs");
   if (!container || !filterTabs) return;
@@ -5839,12 +5839,12 @@ function scrollDashboardFilterTabs(direction) {
   if (direction === "left") {
     dashboardFilterTabsScrollPosition = Math.max(
       0,
-      dashboardFilterTabsScrollPosition - scrollAmount
+      dashboardFilterTabsScrollPosition - scrollAmount,
     );
   } else {
     dashboardFilterTabsScrollPosition = Math.min(
       maxScroll,
-      dashboardFilterTabsScrollPosition + scrollAmount
+      dashboardFilterTabsScrollPosition + scrollAmount,
     );
   }
 
@@ -5855,14 +5855,14 @@ function scrollDashboardFilterTabs(direction) {
 // ダッシュボードのスクロールボタンの有効/無効を更新
 function updateDashboardFilterScrollButtons() {
   const container = document.querySelector(
-    "#dashboardFilterBar .filter-tabs-container"
+    "#dashboardFilterBar .filter-tabs-container",
   );
   const filterTabs = document.querySelector("#dashboardFilterBar .filter-tabs");
   const leftBtn = document.querySelector(
-    "#dashboardFilterBar .filter-scroll-left"
+    "#dashboardFilterBar .filter-scroll-left",
   );
   const rightBtn = document.querySelector(
-    "#dashboardFilterBar .filter-scroll-right"
+    "#dashboardFilterBar .filter-scroll-right",
   );
 
   if (!container || !filterTabs || !leftBtn || !rightBtn) return;
@@ -5904,14 +5904,14 @@ function getFilteredTasksForDashboard() {
   // セクションフィルター
   if (dashboardSectionFilter !== "all") {
     filteredTasks = filteredTasks.filter(
-      (t) => t.sectionId === dashboardSectionFilter
+      (t) => t.sectionId === dashboardSectionFilter,
     );
   }
 
   // 検索フィルター
   if (dashboardSearchQuery) {
     filteredTasks = filteredTasks.filter((t) =>
-      t.name.toLowerCase().includes(dashboardSearchQuery)
+      t.name.toLowerCase().includes(dashboardSearchQuery),
     );
   }
 
@@ -6046,7 +6046,7 @@ function updateCompletedChart() {
         const completedDay = new Date(
           completedDate.getFullYear(),
           completedDate.getMonth(),
-          completedDate.getDate()
+          completedDate.getDate(),
         );
 
         if (completedDay >= today) {
@@ -6076,7 +6076,7 @@ function updateCompletedChart() {
     monthCount,
     threeMonthsCount,
     allCount,
-    1
+    1,
   );
 
   // Y軸の目盛りを計算
@@ -6134,7 +6134,7 @@ function updateCustomBar(yAxisMax, step) {
     const startDay = new Date(
       startDate.getFullYear(),
       startDate.getMonth(),
-      startDate.getDate()
+      startDate.getDate(),
     );
     const endDay = new Date(
       endDate.getFullYear(),
@@ -6143,7 +6143,7 @@ function updateCustomBar(yAxisMax, step) {
       23,
       59,
       59,
-      999
+      999,
     );
 
     // カスタム期間の完了タスクをカウント（子タスクを持たないタスクのみ）
@@ -6184,7 +6184,7 @@ function updateCustomBar(yAxisMax, step) {
         if (b) {
           maxValue = Math.max(
             maxValue,
-            parseInt(b.getAttribute("data-value") || "0", 10)
+            parseInt(b.getAttribute("data-value") || "0", 10),
           );
         }
       });
@@ -6261,7 +6261,7 @@ function showCustomDatePicker(type, element) {
       const dateObj = new Date(displayYear, displayMonth, day);
       const dateStr = `${displayYear}-${String(displayMonth + 1).padStart(
         2,
-        "0"
+        "0",
       )}-${String(day).padStart(2, "0")}`;
       const isToday = dateObj.getTime() === today.getTime();
       const isSelected =
@@ -6288,7 +6288,7 @@ function showCustomDatePicker(type, element) {
           ${
             selectedDate
               ? `<span class="selected-date-text">${formatDateDisplay(
-                  selectedDate
+                  selectedDate,
                 )}</span><button class="clear-date-btn">×</button>`
               : ""
           }
@@ -6297,8 +6297,8 @@ function showCustomDatePicker(type, element) {
       <div class="calendar-nav">
         <button class="calendar-nav-btn prev">＜</button>
         <span class="calendar-month-year">${displayYear}年 ${
-      displayMonth + 1
-    }月</span>
+          displayMonth + 1
+        }月</span>
         <button class="calendar-nav-btn next">＞</button>
       </div>
       <div class="calendar-weekdays">
@@ -6340,7 +6340,7 @@ function showCustomDatePicker(type, element) {
         e.stopPropagation();
         const today = new Date();
         const dateStr = `${today.getFullYear()}-${String(
-          today.getMonth() + 1
+          today.getMonth() + 1,
         ).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
         input.value = dateStr;
         display.textContent = formatDateDisplay(today);
@@ -6389,7 +6389,7 @@ function showCustomDatePicker(type, element) {
   function formatDateDisplay(date) {
     return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(
       2,
-      "0"
+      "0",
     )}/${String(date.getDate()).padStart(2, "0")}`;
   }
 
@@ -6467,7 +6467,7 @@ function updateIncompleteChart() {
           const dueDateOnly = new Date(
             dueDate.getFullYear(),
             dueDate.getMonth(),
-            dueDate.getDate()
+            dueDate.getDate(),
           );
 
           if (dueDateOnly < today) {
@@ -6507,7 +6507,7 @@ function updateIncompleteChart() {
     threeDaysCount,
     weekCount,
     monthCount,
-    1
+    1,
   );
 
   // Y軸の目盛りを計算
@@ -6565,7 +6565,7 @@ function updateCustomIncompleteBar(yAxisMax, step) {
     const startDay = new Date(
       startDate.getFullYear(),
       startDate.getMonth(),
-      startDate.getDate()
+      startDate.getDate(),
     );
     const endDay = new Date(
       endDate.getFullYear(),
@@ -6574,7 +6574,7 @@ function updateCustomIncompleteBar(yAxisMax, step) {
       23,
       59,
       59,
-      999
+      999,
     );
 
     // カスタム期間の未完了タスクをカウント（期限がカスタム期間内のもの）- 子タスクを持たないタスクのみ
@@ -6621,7 +6621,7 @@ function updateCustomIncompleteBar(yAxisMax, step) {
         if (b) {
           maxValue = Math.max(
             maxValue,
-            parseInt(b.getAttribute("data-value") || "0", 10)
+            parseInt(b.getAttribute("data-value") || "0", 10),
           );
         }
       });
@@ -6644,7 +6644,7 @@ function parseDate(dateStr) {
     return new Date(
       parseInt(parts[0]),
       parseInt(parts[1]) - 1,
-      parseInt(parts[2])
+      parseInt(parts[2]),
     );
   }
   return null;
@@ -6701,7 +6701,7 @@ function showCompletedTaskList(period) {
         23,
         59,
         59,
-        999
+        999,
       );
     }
   }
@@ -6736,7 +6736,7 @@ function showCompletedTaskList(period) {
         const completedDay = new Date(
           completedDate.getFullYear(),
           completedDate.getMonth(),
-          completedDate.getDate()
+          completedDate.getDate(),
         );
 
         switch (period) {
@@ -6769,7 +6769,7 @@ function showCompletedTaskList(period) {
     // 子タスクも収集
     if (task.children && task.children.length > 0) {
       task.children.forEach((child) =>
-        collectCompletedTasks(child, task.title)
+        collectCompletedTasks(child, task.title),
       );
     }
   };
@@ -6819,7 +6819,7 @@ function showCompletedTaskList(period) {
 
   // ダッシュボード内のリストセクションを表示
   const dashboardListSection = document.getElementById(
-    "dashboardTaskListSection"
+    "dashboardTaskListSection",
   );
   if (dashboardListSection) {
     dashboardListSection.style.display = "block";
@@ -6878,7 +6878,7 @@ function showIncompleteTaskList(period) {
         23,
         59,
         59,
-        999
+        999,
       );
     }
   }
@@ -6915,7 +6915,7 @@ function showIncompleteTaskList(period) {
           const dueDateOnly = new Date(
             dueDate.getFullYear(),
             dueDate.getMonth(),
-            dueDate.getDate()
+            dueDate.getDate(),
           );
 
           switch (period) {
@@ -6956,7 +6956,7 @@ function showIncompleteTaskList(period) {
     // 子タスクも収集
     if (task.children && task.children.length > 0) {
       task.children.forEach((child) =>
-        collectIncompleteTasks(child, task.title)
+        collectIncompleteTasks(child, task.title),
       );
     }
   };
@@ -7004,7 +7004,7 @@ function showIncompleteTaskList(period) {
 
   // ダッシュボード内のリストセクションを表示
   const dashboardListSection = document.getElementById(
-    "dashboardTaskListSection"
+    "dashboardTaskListSection",
   );
   if (dashboardListSection) {
     dashboardListSection.style.display = "block";
@@ -7042,9 +7042,9 @@ function renderDashboardTaskGrid(taskList) {
     // リンクの表示
     const linkHtml = task.link
       ? `<a href="${escapeHtml(
-          task.link
+          task.link,
         )}" target="_blank" class="link-icon" title="${escapeHtml(
-          task.link
+          task.link,
         )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>`
       : "-";
 
@@ -7080,12 +7080,12 @@ function renderDashboardTaskGrid(taskList) {
       <div class="task-row completed-task-row" data-task-id="${task.id}">
         <div class="task-cell name-cell">
           <span class="task-name">${escapeHtml(
-            task.title || task.name || ""
+            task.title || task.name || "",
           )}</span>
           ${
             taskInfo.parentName
               ? `<span class="task-parent-info">(親: ${escapeHtml(
-                  taskInfo.parentName
+                  taskInfo.parentName,
                 )})</span>`
               : ""
           }
@@ -7161,7 +7161,7 @@ function renderDashboardTaskGridBySection(tasksBySection) {
           ${getDashboardSortableHeader(
             "completedAt",
             "完了日",
-            "completed-cell"
+            "completed-cell",
           )}
           <div class="task-header-cell link-cell">リンク</div>
           <div class="task-header-cell tag-cell">タグ</div>
@@ -7182,9 +7182,9 @@ function renderDashboardTaskGridBySection(tasksBySection) {
       // リンクの表示
       const linkHtml = task.link
         ? `<a href="${escapeHtml(
-            task.link
+            task.link,
           )}" target="_blank" class="link-icon" title="${escapeHtml(
-            task.link
+            task.link,
           )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>`
         : "-";
 
@@ -7220,12 +7220,12 @@ function renderDashboardTaskGridBySection(tasksBySection) {
         <div class="task-row completed-task-row" data-task-id="${task.id}">
           <div class="task-cell name-cell">
             <span class="task-name">${escapeHtml(
-              task.title || task.name || ""
+              task.title || task.name || "",
             )}</span>
             ${
               taskInfo.parentName
                 ? `<span class="task-parent-info">(親: ${escapeHtml(
-                    taskInfo.parentName
+                    taskInfo.parentName,
                   )})</span>`
                 : ""
             }
@@ -7471,9 +7471,9 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
       // リンクの表示
       const linkHtml = task.link
         ? `<a href="${escapeHtml(
-            task.link
+            task.link,
           )}" target="_blank" class="link-icon" title="${escapeHtml(
-            task.link
+            task.link,
           )}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>`
         : "-";
 
@@ -7509,12 +7509,12 @@ function renderDashboardIncompleteTaskGridBySection(tasksBySection) {
         <div class="task-row" data-task-id="${task.id}">
           <div class="task-cell name-cell">
             <span class="task-name">${escapeHtml(
-              task.title || task.name || ""
+              task.title || task.name || "",
             )}</span>
             ${
               taskInfo.parentName
                 ? `<span class="task-parent-info">(親: ${escapeHtml(
-                    taskInfo.parentName
+                    taskInfo.parentName,
                   )})</span>`
                 : ""
             }
@@ -7573,6 +7573,103 @@ function formatDateTime(date) {
 let currentMemoTaskId = null;
 
 /**
+ * メモのHTMLをサニタイズ（許可されたタグのみ残す）
+ */
+function sanitizeMemoHtml(html) {
+  const allowedTags = [
+    "B",
+    "STRONG",
+    "I",
+    "EM",
+    "U",
+    "S",
+    "STRIKE",
+    "DEL",
+    "UL",
+    "OL",
+    "LI",
+    "BLOCKQUOTE",
+    "A",
+    "BR",
+    "P",
+    "DIV",
+    "SPAN",
+    "FONT",
+  ];
+  const allowedAttrs = {
+    A: ["href", "target", "rel"],
+    SPAN: ["style"],
+    FONT: ["color"],
+  };
+  const allowedStyleProps = ["color", "background-color", "background"];
+
+  const tempDiv = document.createElement("div");
+  tempDiv.innerHTML = html;
+
+  // script, iframe 等の危険なタグを除去
+  const dangerousTags = tempDiv.querySelectorAll(
+    "script, iframe, object, embed, form, input, style",
+  );
+  dangerousTags.forEach((el) => el.remove());
+
+  // イベントハンドラ属性を除去
+  const allElements = tempDiv.querySelectorAll("*");
+  allElements.forEach((el) => {
+    const tagName = el.tagName;
+    if (!allowedTags.includes(tagName)) {
+      // 許可されていないタグはテキストに置換
+      el.replaceWith(...el.childNodes);
+      return;
+    }
+    // 許可されていない属性を除去
+    const attrs = Array.from(el.attributes);
+    attrs.forEach((attr) => {
+      const name = attr.name.toLowerCase();
+      // on* イベントハンドラは常に除去
+      if (name.startsWith("on")) {
+        el.removeAttribute(attr.name);
+        return;
+      }
+      const tagAllowed = allowedAttrs[tagName] || [];
+      if (!tagAllowed.includes(name)) {
+        el.removeAttribute(attr.name);
+        return;
+      }
+      // style属性のフィルタリング
+      if (name === "style") {
+        const style = el.style;
+        const cleanStyles = [];
+        allowedStyleProps.forEach((prop) => {
+          if (style.getPropertyValue(prop)) {
+            cleanStyles.push(`${prop}: ${style.getPropertyValue(prop)}`);
+          }
+        });
+        if (cleanStyles.length > 0) {
+          el.setAttribute("style", cleanStyles.join("; "));
+        } else {
+          el.removeAttribute("style");
+        }
+      }
+      // href属性のjavascript:チェック
+      if (name === "href") {
+        const href = attr.value.trim().toLowerCase();
+        if (href.startsWith("javascript:") || href.startsWith("data:")) {
+          el.removeAttribute("href");
+        }
+      }
+    });
+
+    // Aタグにrel=noopener target=_blankを強制
+    if (tagName === "A") {
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  return tempDiv.innerHTML;
+}
+
+/**
  * メモモーダルを開く
  * @param {number} taskId - タスクID
  */
@@ -7584,26 +7681,29 @@ function openMemoModal(taskId, readOnly = false) {
 
   const overlay = document.getElementById("memoModalOverlay");
   const title = document.getElementById("memoModalTitle");
-  const textarea = document.getElementById("memoTextarea");
+  const editor = document.getElementById("memoEditor");
   const saveBtn = document.getElementById("memoSaveBtn");
+  const toolbar = document.getElementById("memoToolbar");
 
   title.textContent = task.name || "メモ";
-  textarea.value = task.memo || "";
+  editor.innerHTML = task.memo || "";
 
   // 読み取り専用モードの設定
   if (readOnly) {
-    textarea.readOnly = true;
-    textarea.classList.add("readonly");
+    editor.contentEditable = "false";
+    editor.classList.add("readonly");
     if (saveBtn) saveBtn.style.display = "none";
+    if (toolbar) toolbar.style.display = "none";
   } else {
-    textarea.readOnly = false;
-    textarea.classList.remove("readonly");
+    editor.contentEditable = "true";
+    editor.classList.remove("readonly");
     if (saveBtn) saveBtn.style.display = "";
+    if (toolbar) toolbar.style.display = "";
   }
 
   overlay.classList.add("visible");
   if (!readOnly) {
-    textarea.focus();
+    editor.focus();
   }
 }
 
@@ -7619,6 +7719,11 @@ function closeMemoModal(event) {
   const overlay = document.getElementById("memoModalOverlay");
   overlay.classList.remove("visible");
   currentMemoTaskId = null;
+
+  // カラーパレットを閉じる
+  document
+    .querySelectorAll(".memo-color-palette.visible")
+    .forEach((p) => p.classList.remove("visible"));
 }
 
 /**
@@ -7630,10 +7735,14 @@ function saveMemo() {
   const task = tasks.find((t) => t.id === currentMemoTaskId);
   if (!task) return;
 
-  const textarea = document.getElementById("memoTextarea");
-  const memoText = textarea.value.trim();
+  const editor = document.getElementById("memoEditor");
+  const memoHtml = editor.innerHTML.trim();
 
-  task.memo = memoText || null;
+  // サニタイズしてから保存
+  const sanitized = sanitizeMemoHtml(memoHtml);
+  // 空チェック: タグだけで中身がない場合はnull
+  const textContent = editor.textContent.trim();
+  task.memo = textContent ? sanitized : null;
   task.updatedAt = new Date().toISOString();
 
   saveTasks();
@@ -7641,6 +7750,133 @@ function saveMemo() {
   renderSections();
   renderKanban();
 }
+
+/**
+ * メモツールバーの初期化
+ */
+function initMemoToolbar() {
+  // 基本フォーマットボタン
+  document
+    .querySelectorAll(".memo-toolbar-btn[data-command]")
+    .forEach((btn) => {
+      btn.addEventListener("mousedown", (e) => {
+        e.preventDefault(); // フォーカスを奪わない
+        const command = btn.dataset.command;
+        const value = btn.dataset.value || null;
+        document.execCommand(command, false, value);
+      });
+    });
+
+  // ハイライトカラー
+  const highlightBtn = document.getElementById("highlightColorBtn");
+  const highlightPalette = document.getElementById("highlightPalette");
+  if (highlightBtn && highlightPalette) {
+    highlightBtn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      // 他のパレットを閉じる
+      document.querySelectorAll(".memo-color-palette.visible").forEach((p) => {
+        if (p !== highlightPalette) p.classList.remove("visible");
+      });
+      highlightPalette.classList.toggle("visible");
+    });
+
+    highlightPalette
+      .querySelectorAll(".memo-color-swatch")
+      .forEach((swatch) => {
+        swatch.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const color = swatch.dataset.color;
+          if (color === "transparent") {
+            document.execCommand("removeFormat", false, null);
+          } else {
+            document.execCommand("hiliteColor", false, color);
+          }
+          highlightPalette.classList.remove("visible");
+        });
+      });
+  }
+
+  // フォントカラー
+  const fontColorBtn = document.getElementById("fontColorBtn");
+  const fontColorPalette = document.getElementById("fontColorPalette");
+  if (fontColorBtn && fontColorPalette) {
+    fontColorBtn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll(".memo-color-palette.visible").forEach((p) => {
+        if (p !== fontColorPalette) p.classList.remove("visible");
+      });
+      fontColorPalette.classList.toggle("visible");
+    });
+
+    fontColorPalette
+      .querySelectorAll(".memo-color-swatch")
+      .forEach((swatch) => {
+        swatch.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const color = swatch.dataset.color;
+          document.execCommand("foreColor", false, color);
+          fontColorPalette.classList.remove("visible");
+        });
+      });
+  }
+
+  // リンク挿入
+  const insertLinkBtn = document.getElementById("insertLinkBtn");
+  if (insertLinkBtn) {
+    insertLinkBtn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      const selection = window.getSelection();
+      const selectedText = selection.toString();
+
+      const url = prompt("URLを入力してください:", "https://");
+      if (url && url !== "https://") {
+        // URLのバリデーション
+        try {
+          const parsed = new URL(url);
+          if (!["http:", "https:"].includes(parsed.protocol)) {
+            alert("http://またはhttps://で始まるURLを入力してください。");
+            return;
+          }
+        } catch {
+          alert("有効なURLを入力してください。");
+          return;
+        }
+
+        if (selectedText) {
+          document.execCommand("createLink", false, url);
+          // target, rel属性を付与
+          const editor = document.getElementById("memoEditor");
+          const links = editor.querySelectorAll("a");
+          links.forEach((link) => {
+            if (link.href === url) {
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+            }
+          });
+        } else {
+          const linkHtml = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`;
+          document.execCommand("insertHTML", false, linkHtml);
+        }
+      }
+    });
+  }
+
+  // エディタ外クリックでパレットを閉じる
+  document.addEventListener("mousedown", (e) => {
+    if (!e.target.closest(".memo-toolbar-dropdown")) {
+      document
+        .querySelectorAll(".memo-color-palette.visible")
+        .forEach((p) => p.classList.remove("visible"));
+    }
+  });
+}
+
+// メモツールバーの初期化実行
+initMemoToolbar();
 
 // Escキーでモーダルを閉じる
 document.addEventListener("keydown", (e) => {

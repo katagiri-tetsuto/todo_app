@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
@@ -198,7 +198,9 @@
                 <a
                   href="#"
                   class="author-link"
-                  onclick="openExternal('https://www.linkedin.com/in/tetsuto-katagiri')"
+                  onclick="
+                    openExternal('https://www.linkedin.com/in/tetsuto-katagiri')
+                  "
                   title="LinkedIn"
                 >
                   <svg
@@ -253,10 +255,324 @@
               </button>
             </div>
             <div class="memo-modal-content">
-              <textarea
-                id="memoTextarea"
-                placeholder="メモを入力..."
-              ></textarea>
+              <div class="memo-toolbar" id="memoToolbar">
+                <button
+                  type="button"
+                  class="memo-toolbar-btn"
+                  data-command="bold"
+                  title="太字 (Ctrl+B)"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z" />
+                    <path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="memo-toolbar-btn"
+                  data-command="strikeThrough"
+                  title="取り消し線"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M16 4H9a3 3 0 0 0-3 3 3 3 0 0 0 3 3h6a3 3 0 0 1 3 3 3 3 0 0 1-3 3H7"
+                    />
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                  </svg>
+                </button>
+                <span class="memo-toolbar-separator"></span>
+                <button
+                  type="button"
+                  class="memo-toolbar-btn"
+                  data-command="insertUnorderedList"
+                  title="箇条書き"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <line x1="9" y1="6" x2="20" y2="6" />
+                    <line x1="9" y1="12" x2="20" y2="12" />
+                    <line x1="9" y1="18" x2="20" y2="18" />
+                    <circle cx="4" cy="6" r="1.5" fill="currentColor" />
+                    <circle cx="4" cy="12" r="1.5" fill="currentColor" />
+                    <circle cx="4" cy="18" r="1.5" fill="currentColor" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="memo-toolbar-btn"
+                  data-command="insertOrderedList"
+                  title="番号付きリスト"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <line x1="10" y1="6" x2="21" y2="6" />
+                    <line x1="10" y1="12" x2="21" y2="12" />
+                    <line x1="10" y1="18" x2="21" y2="18" />
+                    <text
+                      x="2"
+                      y="8"
+                      font-size="8"
+                      fill="currentColor"
+                      stroke="none"
+                      font-family="sans-serif"
+                    >
+                      1
+                    </text>
+                    <text
+                      x="2"
+                      y="14"
+                      font-size="8"
+                      fill="currentColor"
+                      stroke="none"
+                      font-family="sans-serif"
+                    >
+                      2
+                    </text>
+                    <text
+                      x="2"
+                      y="20"
+                      font-size="8"
+                      fill="currentColor"
+                      stroke="none"
+                      font-family="sans-serif"
+                    >
+                      3
+                    </text>
+                  </svg>
+                </button>
+                <span class="memo-toolbar-separator"></span>
+                <div class="memo-toolbar-dropdown">
+                  <button
+                    type="button"
+                    class="memo-toolbar-btn"
+                    id="highlightColorBtn"
+                    title="ハイライトカラー"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="m9 11-6 6v3h9l3-3" />
+                      <path
+                        d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"
+                      />
+                    </svg>
+                  </button>
+                  <div class="memo-color-palette" id="highlightPalette">
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#ffff00"
+                      style="background: #ffff00"
+                      title="黄"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#00ff00"
+                      style="background: #00ff00"
+                      title="緑"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#00ffff"
+                      style="background: #00ffff"
+                      title="シアン"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#ff69b4"
+                      style="background: #ff69b4"
+                      title="ピンク"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#ffa500"
+                      style="background: #ffa500"
+                      title="オレンジ"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="transparent"
+                      title="クリア"
+                      style="
+                        background: repeating-conic-gradient(
+                            #ccc 0% 25%,
+                            #fff 0% 50%
+                          )
+                          50%/12px 12px;
+                      "
+                    ></button>
+                  </div>
+                </div>
+                <div class="memo-toolbar-dropdown">
+                  <button
+                    type="button"
+                    class="memo-toolbar-btn"
+                    id="fontColorBtn"
+                    title="フォントの色"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4 20h16" />
+                      <path d="m6 16 6-12 6 12" />
+                      <path d="M8.5 12h7" />
+                    </svg>
+                  </button>
+                  <div class="memo-color-palette" id="fontColorPalette">
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#ffffff"
+                      style="background: #ffffff"
+                      title="白"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#ff4444"
+                      style="background: #ff4444"
+                      title="赤"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#4fc3f7"
+                      style="background: #4fc3f7"
+                      title="青"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#4caf50"
+                      style="background: #4caf50"
+                      title="緑"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#ff9800"
+                      style="background: #ff9800"
+                      title="オレンジ"
+                    ></button>
+                    <button
+                      type="button"
+                      class="memo-color-swatch"
+                      data-color="#d500f9"
+                      style="background: #d500f9"
+                      title="紫"
+                    ></button>
+                  </div>
+                </div>
+                <span class="memo-toolbar-separator"></span>
+                <button
+                  type="button"
+                  class="memo-toolbar-btn"
+                  data-command="formatBlock"
+                  data-value="blockquote"
+                  title="引用"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21z"
+                    />
+                    <path
+                      d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3z"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="memo-toolbar-btn"
+                  id="insertLinkBtn"
+                  title="リンクの挿入"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                    />
+                    <path
+                      d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <div
+                id="memoEditor"
+                class="memo-editor"
+                contenteditable="true"
+                data-placeholder="メモを入力..."
+              ></div>
             </div>
             <div class="memo-modal-footer">
               <button
@@ -494,7 +810,9 @@
                         <input
                           type="checkbox"
                           value="overdue"
-                          onchange="updateFilter('dueDate', 'overdue', this.checked)"
+                          onchange="
+                            updateFilter('dueDate', 'overdue', this.checked)
+                          "
                         />
                         <span class="filter-option-icon"
                           ><svg
@@ -520,7 +838,9 @@
                         <input
                           type="checkbox"
                           value="today"
-                          onchange="updateFilter('dueDate', 'today', this.checked)"
+                          onchange="
+                            updateFilter('dueDate', 'today', this.checked)
+                          "
                         />
                         <span class="filter-option-icon"
                           ><svg
@@ -547,7 +867,9 @@
                         <input
                           type="checkbox"
                           value="within3days"
-                          onchange="updateFilter('dueDate', 'within3days', this.checked)"
+                          onchange="
+                            updateFilter('dueDate', 'within3days', this.checked)
+                          "
                         />
                         <span class="filter-option-icon"
                           ><svg
@@ -573,7 +895,9 @@
                         <input
                           type="checkbox"
                           value="thisWeek"
-                          onchange="updateFilter('dueDate', 'thisWeek', this.checked)"
+                          onchange="
+                            updateFilter('dueDate', 'thisWeek', this.checked)
+                          "
                         />
                         <span class="filter-option-icon"
                           ><svg
@@ -604,7 +928,9 @@
                         <input
                           type="checkbox"
                           value="nextWeek"
-                          onchange="updateFilter('dueDate', 'nextWeek', this.checked)"
+                          onchange="
+                            updateFilter('dueDate', 'nextWeek', this.checked)
+                          "
                         />
                         <span class="filter-option-icon"
                           ><svg
@@ -630,7 +956,9 @@
                         <input
                           type="checkbox"
                           value="later"
-                          onchange="updateFilter('dueDate', 'later', this.checked)"
+                          onchange="
+                            updateFilter('dueDate', 'later', this.checked)
+                          "
                         />
                         <span class="filter-option-icon"
                           ><svg
@@ -656,7 +984,9 @@
                         <input
                           type="checkbox"
                           value="noDueDate"
-                          onchange="updateFilter('dueDate', 'noDueDate', this.checked)"
+                          onchange="
+                            updateFilter('dueDate', 'noDueDate', this.checked)
+                          "
                         />
                         <span class="filter-option-icon"
                           ><svg
@@ -718,7 +1048,9 @@
                         <input
                           type="checkbox"
                           value="urgent"
-                          onchange="updateFilter('priority', 'urgent', this.checked)"
+                          onchange="
+                            updateFilter('priority', 'urgent', this.checked)
+                          "
                         />
                         <span class="priority-dot urgent"></span>
                         <span>緊急</span>
@@ -727,7 +1059,9 @@
                         <input
                           type="checkbox"
                           value="high"
-                          onchange="updateFilter('priority', 'high', this.checked)"
+                          onchange="
+                            updateFilter('priority', 'high', this.checked)
+                          "
                         />
                         <span class="priority-dot high"></span>
                         <span>高</span>
@@ -736,7 +1070,9 @@
                         <input
                           type="checkbox"
                           value="medium"
-                          onchange="updateFilter('priority', 'medium', this.checked)"
+                          onchange="
+                            updateFilter('priority', 'medium', this.checked)
+                          "
                         />
                         <span class="priority-dot medium"></span>
                         <span>中</span>
@@ -745,7 +1081,9 @@
                         <input
                           type="checkbox"
                           value="low"
-                          onchange="updateFilter('priority', 'low', this.checked)"
+                          onchange="
+                            updateFilter('priority', 'low', this.checked)
+                          "
                         />
                         <span class="priority-dot low"></span>
                         <span>低</span>
@@ -754,7 +1092,9 @@
                         <input
                           type="checkbox"
                           value="none"
-                          onchange="updateFilter('priority', 'none', this.checked)"
+                          onchange="
+                            updateFilter('priority', 'none', this.checked)
+                          "
                         />
                         <span class="priority-dot none"></span>
                         <span>-</span>
@@ -796,7 +1136,9 @@
                         <input
                           type="checkbox"
                           value="notStarted"
-                          onchange="updateFilter('progress', 'notStarted', this.checked)"
+                          onchange="
+                            updateFilter('progress', 'notStarted', this.checked)
+                          "
                         />
                         <span class="progress-icon not-started">○</span>
                         <span>未着手</span>
@@ -805,7 +1147,9 @@
                         <input
                           type="checkbox"
                           value="bochibochi"
-                          onchange="updateFilter('progress', 'bochibochi', this.checked)"
+                          onchange="
+                            updateFilter('progress', 'bochibochi', this.checked)
+                          "
                         />
                         <span class="progress-icon bochibochi">◔</span>
                         <span>ぼちぼち</span>
@@ -814,7 +1158,9 @@
                         <input
                           type="checkbox"
                           value="sokosoko"
-                          onchange="updateFilter('progress', 'sokosoko', this.checked)"
+                          onchange="
+                            updateFilter('progress', 'sokosoko', this.checked)
+                          "
                         />
                         <span class="progress-icon sokosoko">◑</span>
                         <span>そこそこ</span>
@@ -823,7 +1169,9 @@
                         <input
                           type="checkbox"
                           value="hobobobo"
-                          onchange="updateFilter('progress', 'hobobobo', this.checked)"
+                          onchange="
+                            updateFilter('progress', 'hobobobo', this.checked)
+                          "
                         />
                         <span class="progress-icon hobobobo">◕</span>
                         <span>ほぼほぼ</span>
@@ -832,7 +1180,9 @@
                         <input
                           type="checkbox"
                           value="completed"
-                          onchange="updateFilter('progress', 'completed', this.checked)"
+                          onchange="
+                            updateFilter('progress', 'completed', this.checked)
+                          "
                         />
                         <span class="progress-icon completed">●</span>
                         <span>完了</span>
