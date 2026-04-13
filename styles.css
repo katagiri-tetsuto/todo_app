@@ -1867,22 +1867,22 @@ body {
 }
 
 .col-due {
-  width: 123px;
+  width: 115px;
   cursor: pointer;
 }
 
 .col-priority {
-  width: 93px;
+  width: 90px;
   cursor: pointer;
 }
 
 .col-progress {
-  width: 185px;
+  width: 175px;
   cursor: pointer;
 }
 
 .col-link {
-  width: 115px;
+  width: 135px;
 }
 
 .col-actions {
