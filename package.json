@@ -1,5 +1,5 @@
 {
-  "name": "task-manager",
+  "name": "beaver",
   "version": "1.2.0",
   "description": "シンプルなタスク管理デスクトップアプリケーション",
   "main": "main.js",
@@ -27,8 +27,8 @@
     "lucide": "^0.555.0"
   },
   "build": {
-    "appId": "com.taskapp.desktop",
-    "productName": "task-app",
+    "appId": "com.beaver.desktop",
+    "productName": "Beaver",
     "directories": {
       "output": "${env.TEMP}/todo-app-dist"
     },
@@ -46,7 +46,7 @@
           ]
         }
       ],
-      "icon": "assets/icon.ico",
+      "icon": "assets/to-do-app.ico",
       "signAndEditExecutable": false
     },
     "nsis": {
@@ -54,8 +54,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "task-app",
-      "uninstallDisplayName": "task-app",
+      "shortcutName": "Beaver",
+      "uninstallDisplayName": "Beaver",
       "deleteAppDataOnUninstall": false
     },
     "mac": {

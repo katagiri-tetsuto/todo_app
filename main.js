@@ -33,8 +33,8 @@ function initializeVersion() {
           ],
         },
         null,
-        2
-      )
+        2,
+      ),
     );
   }
 }
@@ -223,7 +223,7 @@ function createWindow() {
       enableRemoteModule: false,
       nodeIntegration: false,
     },
-    icon: path.join(__dirname, "assets/icon.png"),
+    icon: path.join(__dirname, "assets/to-do-app.ico"),
     autoHideMenuBar: true,
   });
 
