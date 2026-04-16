@@ -3582,7 +3582,12 @@ function saveInlineEdit(triggeredByEnter = false) {
   isSaving = false;
 
   // Enterキーで名前を保存した場合、続けて新しいタスクを作成
-  if (triggeredByEnter && field === "name" && task && task.name.trim() !== "") {
+  if (
+    triggeredByEnter === true &&
+    field === "name" &&
+    task &&
+    task.name.trim() !== ""
+  ) {
     setTimeout(() => {
       addTaskAt(id, "below", savedParentId || null, savedSectionId);
     }, 50);

@@ -25,7 +25,7 @@
   "dependencies": {},
   "build": {
     "appId": "com.beaver.desktop",
-    "productName": "Beaver",
+    "productName": "タスク管理app【Beaver】α-release",
     "directories": {
       "output": "${env.TEMP}/todo-app-dist"
     },
