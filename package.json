@@ -1,7 +1,7 @@
 {
   "name": "beaver",
   "version": "1.2.0",
-  "description": "シンプルなタスク管理デスクトップアプリケーション",
+  "description": "タスク管理app【Beaver】α-release",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -57,8 +57,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Beaver",
-      "uninstallDisplayName": "Beaver",
+      "shortcutName": "タスク管理app【Beaver】α-release",
+      "uninstallDisplayName": "タスク管理app【Beaver】α-release",
       "deleteAppDataOnUninstall": false
     },
     "mac": {
